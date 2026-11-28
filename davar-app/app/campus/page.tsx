@@ -107,7 +107,7 @@ export default async function CampusDashboard() {
   const derniereLecture = derniereLectureAvecActivite?.ressource ?? null;
   const couvertureReprise = derniereLecture?.coverKey ? await urlLecture(derniereLecture.coverKey, 600) : null;
   const descriptionProchaineAction = prochaineLecon?.kind === 'exercise'
-    ? 'Envoyez votre travail, votre coach le corrigera.'
+    ? 'Entraînez-vous sur cette notion, puis vérifiez vos réponses.'
     : prochaineLecon?.kind === 'live'
       ? 'Accédez à cette séance depuis votre formation.'
       : prochaineLeconModule?.summary?.trim() || 'Ouvrez le prochain cours de votre parcours.';

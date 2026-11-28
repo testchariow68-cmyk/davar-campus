@@ -23,7 +23,7 @@ export default async function MesExercicesPage() {
       <div className="page-head">
         <div>
           <h1>Mes exercices</h1>
-          <p>Des travaux corrigés personnellement par votre coach.</p>
+          <p>Des exercices d’entraînement pour mettre vos acquis en pratique, sans bloquer votre progression.</p>
         </div>
       </div>
 
@@ -48,7 +48,7 @@ export default async function MesExercicesPage() {
             </div>
             {exercice.repondu ? (
               <span className="badge b-green">
-                Corrigé{exercice.pct !== null ? ` · ${exercice.pct} %` : ''}
+                Répondu{exercice.pct !== null ? ` · ${exercice.pct} %` : ''}
               </span>
             ) : (
               <span className="badge">À faire</span>

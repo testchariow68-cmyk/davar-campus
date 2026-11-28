@@ -1,28 +1,26 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Emoji visibles sans dépendre des polices installées sur l'appareil.
+ * Emoji visibles dans le campus.
  *
- * Les glyphes sont servis localement : un navigateur sans Apple Color Emoji,
- * Segoe UI Emoji ou Noto Color Emoji conserve donc un vrai dessin couleur.
- * Les mains et la salutation utilisent explicitement la variante de teint
- * brun/métissé demandée. Les anciennes réactions sans modificateur restent
- * reconnues et réutilisent le même asset local.
+ * Les réactions utilisent les assets locaux pour rester lisibles sur tous les
+ * appareils. Les salutations, elles, gardent les caractères exacts demandés,
+ * notamment la variante de teint brun/métissé de 👋🏽.
  */
 const ASSETS: Record<string, string> = {
-  '👋': '1f44b-1f3fd.svg',
+  // Salutations exactes du prototype, rendues avec leur asset Twemoji local.
+  '🌚': '1f31a.svg',
   '👋🏽': '1f44b-1f3fd.svg',
+  '🌤️': '1f324.svg',
+  '🌛': '1f31b.svg',
+  // Réactions du cours.
+  '👋': '1f44b-1f3fd.svg',
   '👍': '1f44d-1f3fd.svg',
   '❤️': '2764.svg',
   '🔥': '1f525.svg',
   '👏': '1f44f-1f3fd.svg',
   '😂': '1f602.svg',
   '🤩': '1f929.svg',
-  '🌙': '1f319.svg',
-  '🌛': '1f31b.svg',
-  '☀️': '2600-fe0f.svg',
-  '🌤️': '1f324-fe0f.svg',
-  '🌇': '1f307.svg',
 };
 
 export function Emoji({

@@ -17,7 +17,7 @@ const ENTREES: Array<{ titre: string; lignes: Entree[] }> = [
     titre: 'Mon parcours',
     lignes: [
       { href: '/campus/formations', icone: 'cap', libelle: 'Mes formations', description: 'Vos formations achetées' },
-      { href: '/campus/exercices', icone: 'edit', libelle: 'Mes exercices', description: 'Travaux corrigés par votre coach' },
+      { href: '/campus/exercices', icone: 'edit', libelle: 'Mes exercices', description: 'Exercices pour vous entraîner à votre rythme' },
       {
         href: '/campus/evaluations',
         icone: 'clipboard',
