@@ -1338,6 +1338,21 @@ body:has(.ticker) .container{padding-bottom:64px}
   align-items: center;
 }
 
+/* La marque reste lisible sur les pages d'inscription et de connexion :
+   l'anneau est le symbole, DAVAR ACADÉMIE est le nom qui l'accompagne. */
+.lg-brand-name {
+  margin-top: 8px;
+  color: #F3E9D2;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(14px, 1.6vw, 20px);
+  font-weight: 800;
+  letter-spacing: clamp(2px, .32vw, 4px);
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+}
+
 /* L'anneau de l'animation d'ouverture, sans les écritures. Assez grand pour
    qu'on le voie, pas assez pour qu'il mange la page. Aucun fond rapporté,
    aucune bordure, aucun rayon : le dessin suffit. */
