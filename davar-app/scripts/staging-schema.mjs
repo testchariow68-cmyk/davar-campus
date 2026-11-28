@@ -223,8 +223,22 @@ const MIGRATIONS = [
     ddl: 2, // dernière ouverture des ressources multimédias et son index
     creates: ['resource_activity'],
   },
+  {
+    version: 29,
+    file: '029_ressources_ordre_etudiant.sqlite.sql',
+    sha256: '6d4191d6c4ec18d2511a1cedab8323e0aec8e4de1303437cf947dded56a1c005',
+    ddl: 2, // ordre personnel des ressources, avec son index par étudiant et catégorie
+    creates: ['resource_user_order'],
+  },
+  {
+    version: 30,
+    file: '030_certificats_annulation.sqlite.sql',
+    sha256: 'fc4346fe19495ef1ff0311b5ba357bd6cafea5681bdbcedbf4e283be773d0e8e',
+    ddl: 1, // colonne additive : annulation explicitement demandée par l’étudiant
+    creates: [],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 58; // 027 ajoute les interactions, 028 la dernière ouverture des multimédias
+const EXPECTED_TABLE_COUNT = 59; // 028 ajoute l’activité, 029 l’ordre, 030 une colonne additive
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

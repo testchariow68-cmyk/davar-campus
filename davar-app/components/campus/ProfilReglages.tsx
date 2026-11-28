@@ -201,7 +201,7 @@ export function ProfilReglages({
     const parametres = await fetchDerivationParameters(email);
     if (!parametres.ok || parametres.parameters.scheme !== 'client-v1') {
       setEnCours(null);
-      annoncer('Dérivation impossible dans ce navigateur.', false);
+      annoncer('Nous ne pouvons pas changer votre code pour le moment.', false);
       return;
     }
     try {
@@ -225,7 +225,7 @@ export function ProfilReglages({
       }
     } catch {
       setEnCours(null);
-      annoncer('Dérivation impossible dans ce navigateur.', false);
+      annoncer('Nous ne pouvons pas changer votre code pour le moment.', false);
     }
   }
 
@@ -269,13 +269,12 @@ export function ProfilReglages({
             </div>
           ) : (
             <div className="xs faint">
-              Photo de profil : disponible dès que le stockage des fichiers est relié. En attendant, vos initiales
-              s’affichent.
+              Votre photo pourra être ajoutée ici prochainement. Vos initiales s’affichent en attendant.
             </div>
           )}
 
           <div className="field">
-            <label htmlFor="pfNom">Nom complet (21 caractères au plus)</label>
+            <label htmlFor="pfNom">Nom complet (Ce nom apparaît sur vos certificats)</label>
             <input
               className="inp"
               id="pfNom"
@@ -283,7 +282,7 @@ export function ProfilReglages({
               value={nom}
               onChange={(evenement) => setNom(evenement.target.value)}
             />
-            <div className="hint">Ce nom apparaît sur vos certificats.</div>
+            <div className="hint">21 caractères au plus.</div>
           </div>
 
           <div className="field">
@@ -397,7 +396,7 @@ export function ProfilReglages({
             onClick={changerCode}
             disabled={enCours === 'code' || !ancien || !nouveau || !confirmation}
           >
-            <Icon nom="lock" taille={14} /> {enCours === 'code' ? 'Dérivation…' : 'Changer le code secret'}
+            <Icon nom="lock" taille={14} /> {enCours === 'code' ? 'Mise à jour…' : 'Changer le code secret'}
           </button>
           <div className="xs faint mt8">
             Le calcul se fait dans votre navigateur : votre code secret ne quitte jamais votre appareil.

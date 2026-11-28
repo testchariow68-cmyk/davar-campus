@@ -40,7 +40,7 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
     const reponse = await fetch('/api/campus/notifications', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action, id }),
+      body: JSON.stringify({ action, id, surface: 'page' }),
     });
     const donnees = (await reponse.json().catch(() => ({}))) as { notifications?: NotificationAffichee[] };
     if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
@@ -86,7 +86,10 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
             onClick={() => ouvrir(notification)}
             title={notification.route ? 'Ouvrir la page concernée' : undefined}
           >
-            <b>{notification.titre}</b>
+            <div className="row between" style={{ gap: 8 }}>
+              <b>{notification.titre}</b>
+              {!notification.lue && <span className="notification-new-signal">Nouveau</span>}
+            </div>
             <span className="xs muted">{notification.corps}</span>
             <span className="xs faint">{jour(notification.atMs)}</span>
             {notification.route && <Icon nom="chevR" taille={13} />}

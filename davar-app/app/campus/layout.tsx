@@ -13,6 +13,7 @@ import { formationActivePour, listTrainingsApercu, listUserTrainings, progressio
 import { passageEtudiant } from '@/lib/server/assiduite';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
 import { lirePreferences } from '@/lib/server/profil';
+import { stockagePret, urlLecture } from '@/lib/server/stockage';
 import { EchelleAffichage } from '@/components/campus/EchelleAffichage';
 import { lireReglages } from '@/lib/server/settings';
 import { annoncesDepuisReglages, annonceViseLUtilisateur, plateformesNonSuivies } from '@/lib/server/social';
@@ -89,6 +90,12 @@ export default async function CampusLayout({ children }: { children: React.React
     : await listUserTrainings(session.db, user.id);
   const active = formationActivePour(formations, preferences.formationActiveId);
   const pourcentActive = active ? progressionFormation(active).pct : 0;
+  const photoProfilUrl =
+    preferences.photoCle && stockagePret()
+      ? await urlLecture(preferences.photoCle, 300)
+      : user.displayName.trim().toLocaleLowerCase('fr-FR') === 'awa visiteuse'
+        ? '/demo/awa-visiteuse.jpg'
+        : null;
 
   const annonces = annoncesDepuisReglages(reglages).filter((annonce) => annonceViseLUtilisateur(annonce, reel.role));
   // Règle du prototype : le Super Admin ne voit jamais le bandeau social.
@@ -106,6 +113,7 @@ export default async function CampusLayout({ children }: { children: React.React
           email={user.email}
           formation={active?.title ?? null}
           pourcent={pourcentActive}
+          photoUrl={photoProfilUrl}
         />
 
         <div className="cp-main">
@@ -123,6 +131,7 @@ export default async function CampusLayout({ children }: { children: React.React
                 pourcent={pourcentActive}
                 initiale={initiale}
                 variante="mobile"
+                photoUrl={photoProfilUrl}
               />
               <div style={{ position: 'relative' }}>
                 <BellMenu
@@ -139,7 +148,7 @@ export default async function CampusLayout({ children }: { children: React.React
                 />
               </div>
               <ThemeButton variante="mobile" />
-              <UserMenu nom={user.displayName} email={user.email} variante="avatar" />
+              <UserMenu nom={user.displayName} email={user.email} variante="avatar" photoUrl={photoProfilUrl} />
             </div>
           </header>
 

@@ -27,9 +27,11 @@ function ilYA(atMs: number): string {
  * la liste au clic, et la règle du propriétaire : une notification lue
  * disparaît 48 heures plus tard.
  */
+const LIMITE_CLOCHE = 3;
+
 export function BellMenu({ initiales, nonLuesInitiales }: { initiales: NotificationAffichee[]; nonLuesInitiales: number }) {
   const [ouvert, setOuvert] = useState(false);
-  const [liste, setListe] = useState(initiales);
+  const [liste, setListe] = useState(initiales.slice(0, LIMITE_CLOCHE));
   const [nonLues, setNonLues] = useState(nonLuesInitiales);
   const zone = useRef<HTMLDivElement | null>(null);
 
@@ -46,11 +48,11 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
       const reponse = await fetch('/api/campus/notifications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, id }),
+        body: JSON.stringify({ action, id, surface: 'bell' }),
       });
       const donnees = (await reponse.json().catch(() => ({}))) as { nonLues?: number; notifications?: NotificationAffichee[] };
       if (typeof donnees.nonLues === 'number') setNonLues(donnees.nonLues);
-      if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
+      if (Array.isArray(donnees.notifications)) setListe(donnees.notifications.slice(0, LIMITE_CLOCHE));
     } catch {
       /* le clic suivant retentera */
     }
@@ -87,6 +89,7 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
               <Icon nom={notification.kind === 'coach' ? 'message' : notification.kind === 'ai' ? 'sparkles' : 'bell'} taille={15} />
               <span className="wrap">
                 <b style={{ fontSize: 12.5 }}>{notification.titre}</b>
+                {!notification.lue && <span className="notification-new-signal">Nouveau</span>}
                 {notification.corps && <div className="xs muted">{notification.corps}</div>}
                 <div className="xs faint">{ilYA(notification.atMs)}</div>
               </span>

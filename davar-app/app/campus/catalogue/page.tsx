@@ -36,7 +36,7 @@ export default async function CataloguePage() {
       <div className="page-head">
         <div>
           <h1>Découvrir plus de formations</h1>
-          <p>Des formations que vous ne possédez pas encore, prêtes à rejoindre votre campus.</p>
+          <p>Trouvez la prochaine compétence qu’il vous faut avec des parcours conçus pour passer à l’action.</p>
         </div>
       </div>
 

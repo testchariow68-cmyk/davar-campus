@@ -14,12 +14,14 @@ export function UserMenu({
   email,
   variante = 'barre',
   couleur,
+  photoUrl,
 }: {
   nom: string;
   email: string;
   /** « avatar » : le bouton du bandeau, comme `cpUserMenu()` du prototype. */
   variante?: 'barre' | 'avatar';
   couleur?: string;
+  photoUrl?: string | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
@@ -57,8 +59,11 @@ export function UserMenu({
         title="Mon compte"
         aria-label="Mon compte"
       >
-        <span className="avatar" style={{ background: couleur ?? 'var(--violet)' }} aria-hidden="true">
-          {initiale}
+        <span className="avatar" style={{ background: couleur ?? 'var(--violet)', overflow: 'hidden' }} aria-hidden="true">
+          {photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photoUrl} alt="" />
+          ) : initiale}
         </span>
       </button>
 

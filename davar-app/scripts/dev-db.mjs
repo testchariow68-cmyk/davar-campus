@@ -147,6 +147,7 @@ async function empty() {
       { sql: 'DELETE FROM lesson_reactions' },
       { sql: 'DELETE FROM lesson_assets' },
       { sql: 'DELETE FROM resource_activity' },
+      { sql: 'DELETE FROM resource_user_order' },
       { sql: 'DELETE FROM media_progress' },
       { sql: 'DELETE FROM lesson_completions' },
       { sql: 'DELETE FROM enrollments' },

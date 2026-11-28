@@ -26,8 +26,9 @@ export async function POST(request: Request) {
     } else {
       return jsonNoStore({ error: 'action_inconnue' }, 400);
     }
+    const limite = body?.surface === 'bell' ? 3 : 20;
     const [liste, nonLues] = await Promise.all([
-      listerNotifications(session.db, session.user.id, maintenant),
+      listerNotifications(session.db, session.user.id, maintenant, limite),
       compterNonLues(session.db, session.user.id, maintenant),
     ]);
     return jsonNoStore({ ok: true, nonLues, notifications: liste });

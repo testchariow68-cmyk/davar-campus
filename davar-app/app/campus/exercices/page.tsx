@@ -23,7 +23,7 @@ export default async function MesExercicesPage() {
       <div className="page-head">
         <div>
           <h1>Mes exercices</h1>
-          <p>Des exercices d’entraînement pour mettre vos acquis en pratique, sans bloquer votre progression.</p>
+          <p>Testez votre compréhension, consultez votre correction et identifiez les points à renforcer, sans incidence sur votre progression.</p>
         </div>
       </div>
 
