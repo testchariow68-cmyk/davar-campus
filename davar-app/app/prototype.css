@@ -967,9 +967,18 @@ html,body{overflow-x:hidden}
 [data-theme="light"] .tasel-menu{box-shadow:0 18px 44px rgba(40,25,80,.18)}
 
 /* --- Batch 12 : lecteur maximisé + réglages --- */
-.p-tools{margin-left:auto;display:flex;gap:6px}
+.p-tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+.p-tools .fs-btn{margin-left:0}
 .fs-btn em{font-style:normal;font-size:9.5px;background:var(--gold);color:#20150A;border-radius:6px;padding:1px 4px;font-weight:800}
-.p-sheet{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);background:rgba(10,8,16,.93);backdrop-filter:blur(8px);
+.p-more{position:relative;display:inline-flex}
+.p-more-trigger{min-width:31px;justify-content:center;padding-inline:7px}
+.p-more-menu{position:absolute;right:0;bottom:calc(100% + 8px);min-width:168px;padding:5px;background:rgba(10,8,16,.96);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);border-radius:11px;box-shadow:0 12px 28px rgba(0,0,0,.3);z-index:8}
+.p-more-item{width:100%;display:flex;align-items:center;gap:8px;padding:8px 9px;border:0;border-radius:7px;background:transparent;color:#fff;text-align:left;font-size:12px;font-weight:700;cursor:pointer}
+.p-more-item:hover,.p-more-item:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.p-more-item span{flex:1}
+.p-more-item em{font-style:normal;font-size:9.5px;background:var(--gold);color:#20150A;border-radius:6px;padding:1px 4px;font-weight:800}
+.p-sheet{position:absolute;right:10px;left:auto;width:min(340px,calc(100% - 20px));bottom:calc(100% + 8px);background:rgba(10,8,16,.93);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:9px;z-index:6}
 .ps-lb{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:800;margin-bottom:5px}
 .ps-chips{display:flex;gap:6px;flex-wrap:wrap}

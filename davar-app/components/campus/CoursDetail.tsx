@@ -295,6 +295,8 @@ function PlayerUI({
   const [vitesse, setVitesse] = useState(1);
   const [audio, setAudio] = useState<'fr' | 'en'>('fr');
   const [reglages, setReglages] = useState(false);
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const menuRef = useRef<HTMLSpanElement | null>(null);
   const finEnvoyee = useRef(false);
 
   useEffect(() => {
@@ -323,6 +325,22 @@ function PlayerUI({
     setLecture(false);
     finEnvoyee.current = false;
   }, [titre]);
+
+  useEffect(() => {
+    if (!menuOuvert) return undefined;
+    function fermerSiExterieur(event: PointerEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOuvert(false);
+    }
+    function fermerAvecEchap(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOuvert(false);
+    }
+    document.addEventListener('pointerdown', fermerSiExterieur);
+    document.addEventListener('keydown', fermerAvecEchap);
+    return () => {
+      document.removeEventListener('pointerdown', fermerSiExterieur);
+      document.removeEventListener('keydown', fermerAvecEchap);
+    };
+  }, [menuOuvert]);
 
   const simulable = !url;
   const temps = total > 0 ? (pourcent / 100) * total : 0;
@@ -369,15 +387,39 @@ function PlayerUI({
           </span>
         )}
         <span className="p-tools">
-          <button className="fs-btn" onClick={() => setReglages((ouvert) => !ouvert)} title="Réglages de lecture" aria-label="Réglages de lecture">
-            <Icon nom="settings" taille={14} />
-            {vitesse !== 1 && <em>{vitesse}×</em>}
-          </button>
           {!url && (
             <button className="fs-btn" onClick={pleinEcran} title="Plein écran" aria-label="Plein écran">
               <Icon nom="expand" taille={14} />
             </button>
           )}
+          <span className="p-more" ref={menuRef}>
+            <button
+              className="fs-btn p-more-trigger"
+              onClick={() => setMenuOuvert((ouvert) => !ouvert)}
+              title="Plus d’options"
+              aria-label="Plus d’options"
+              aria-haspopup="menu"
+              aria-expanded={menuOuvert}
+            >
+              <Icon nom="more" taille={16} />
+            </button>
+            {menuOuvert && (
+              <div className="p-more-menu" role="menu" aria-label="Options du lecteur">
+                <button
+                  className="p-more-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setReglages((ouvert) => !ouvert);
+                    setMenuOuvert(false);
+                  }}
+                >
+                  <Icon nom="settings" taille={14} />
+                  <span>Paramètres</span>
+                  {vitesse !== 1 && <em>{vitesse}×</em>}
+                </button>
+              </div>
+            )}
+          </span>
         </span>
       </div>
       {reglages && (
