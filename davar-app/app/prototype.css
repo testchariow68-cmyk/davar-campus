@@ -1015,12 +1015,6 @@ html,body{overflow-x:hidden}
 .emoji-row{display:flex;gap:6px;width:100%}
 .emoji-ins{font-size:16px;background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:8px}
 .emoji-ins:hover{background:rgba(127,127,127,.14)}
-/* Téléphone tourné (paysage) : même confort que l’ordinateur, vidéo en grand */
-@media (orientation:landscape) and (max-height:520px){
-  .mod-grid{grid-template-columns:minmax(0,1fr) 300px}
-  .player-stage{min-height:0}
-  .cp-content{padding:10px 14px}
-}
 /* Plein écran de repli (API Fullscreen refusée : aperçu dans iframe restreinte) */
 .player-stage.fs-css{position:fixed;inset:0;z-index:1300;background:#000;border-radius:0;padding:0;min-height:0}
 .player-stage.fs-css .player-box{width:100%;height:100%;aspect-ratio:auto;border-radius:0;transform-origin:50% 50%}
@@ -1904,7 +1898,7 @@ img, video, iframe, object { max-width: 100%; }
   .admin-shell .sidebar .brand { scroll-snap-align: start; }
   .admin-shell .sidebar .sb-item { scroll-snap-align: start; }
 }
-@media (max-width: 600px) and (orientation: portrait) {
+@media (max-width: 600px) {
   .admin-shell .sidebar { min-height: 58px; padding: 6px; gap: 3px; }
   .admin-shell .sidebar .brand { width: 42px; min-width: 42px; justify-content: center; gap: 0; padding: 2px 4px; }
   .admin-shell .sidebar .sb-logo { width: 28px; height: 28px; }
@@ -1919,40 +1913,9 @@ img, video, iframe, object { max-width: 100%; }
   .admin-shell .sidebar .sb-item { padding: 7px 8px; gap: 7px; font-size: 12px; }
 }
 
-/* Paysage téléphone : le prototype laisse la barre de navigation ouverte et
-   compacte. Les liens restent les mêmes et restent des liens normaux ; seuls
-   leurs libellés se replient en icônes pour rendre la hauteur disponible au
-   contenu. Les titres des liens conservent le nom au toucher/survol. */
-@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
-  .admin-shell .sidebar { min-height: 52px; padding: 5px 7px; gap: 3px; }
-  .admin-shell .sidebar .brand { padding: 2px 6px; }
-  .admin-shell .sidebar .sb-logo { width: 30px; height: 30px; }
-  .admin-shell .sidebar .brand-txt { display: none; }
-  .admin-shell .sidebar .sb-item { width: 40px; height: 40px; padding: 5px; justify-content: center; gap: 0; }
-  .admin-shell .sidebar .sb-item > span:not(.cnt) { display: none; }
-  .admin-shell .sidebar .sb-item .cnt { position: absolute; transform: translate(14px, -14px); padding: 1px 4px; }
-  .admin-shell .sidebar .sb-item { position: relative; }
-  .admin-shell .admin-top { min-height: 52px; padding-block: 6px; }
-  .admin-shell .admin-content { padding-top: 14px; }
-  .admin-shell .admin-top h2 { font-size: 14px; }
-
-  /* Téléphone paysage : on ne laisse pas le rail de 80 px manger la moitié
-     de la largeur utile. Le menu officiel remonte dans l'en-tête, tandis que
-     les deux colonnes de synthèse profitent de la largeur disponible. */
-  .cp-app .rail { display: none; }
-  .cp-app .cp-main { margin-left: 0; }
-  .cp-app .d-lg-none { display: inline-flex; }
-  .cp-app .cp-top { min-height: 48px; padding-block: 5px; }
-  .cp-app .cp-content { padding-block: 12px; }
-  .cp-app .cp-hero { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
-  .cp-app .cp-hello { padding: 16px 20px; }
-  .cp-app .cp-hello p { margin-block: 7px 12px; }
-  .cp-app .cp-active { padding-block: 10px 4px; }
-  .cp-app .cp-grid2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; }
-  .cp-app .cp-next { margin-bottom: 12px; padding-block: 10px; }
-  .cp-app .ticker { min-height: 38px; height: 38px; }
-  .cp-app .ticker-track { height: 38px; }
-}
+/* Les écrans étroits gardent la même navigation et le même rail : aucune
+   règle ne dépend de l’orientation. Les composants se réorganisent selon leur
+   largeur disponible et peuvent donc suivre une rotation naturellement. */
 
 /* Tableau de bord : une reprise reste lisible quand la largeur devient étroite.
    Aucun titre, descriptif, type de média ou temps ne doit être tronqué. */
@@ -2065,11 +2028,11 @@ img, video, iframe, object { max-width: 100%; }
 .course-lesson-switcher { min-width: 0; }
 .course-lesson-switcher > * { min-width: 0; }
 
-/* Sur téléphone et tablette portrait, Programme devient un panneau compact
-   sous le titre du cours. Une question ? suit les ressources, au lieu de
-   rester dans une colonne latérale trop éloignée du contenu. Le paysage reste
-   volontairement inchangé jusqu’à validation de sa proposition dédiée. */
-@media (max-width: 1020px) and (orientation: portrait) {
+/* Sur les écrans étroits, Programme devient un panneau compact sous le
+   titre du cours. Une question ? suit les ressources, au lieu de rester dans
+   une colonne latérale trop éloignée du contenu. La rotation ne crée aucune
+   mise en page spéciale : seule la largeur disponible décide. */
+@media (max-width: 1020px) {
   .mod-grid { grid-template-columns: minmax(0, 1fr); }
   .course-program-mobile, .course-question-mobile { display: block; }
   .course-program-mobile { margin-bottom: 10px; }
@@ -2351,17 +2314,35 @@ img, video, iframe, object { max-width: 100%; }
 }
 .rail .brand-txt span { display: block; }
 
-/* Le fond et la bordure du FAB restent ceux du prototype. Seul le symbole
-   de maison reçoit l'accent doré demandé : le bouton lui-même ne change pas. */
+/* Le FAB utilise un verre dépoli neutre dans les deux thèmes : seul le
+   dessin de maison porte l'accent violet. Le fond reste lisible sur le clair
+   comme sur le sombre sans devenir un pavé violet. */
 .fab-home,
 [data-theme="light"] .fab-home,
+[data-theme="dark"] .fab-home,
+[data-palette]:not([data-palette="violet"]) .fab-home {
+  background: color-mix(in srgb, var(--card) 68%, transparent) !important;
+  color: var(--violet) !important;
+  border: 1px solid color-mix(in srgb, var(--line) 76%, var(--violet) 24%) !important;
+  backdrop-filter: blur(12px) saturate(115%);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
 [data-theme="dark"] .fab-home {
-  color: #E8D9B4;
+  background: rgba(24, 19, 36, .68) !important;
+  color: #A78BFA !important;
+  border-color: rgba(167, 139, 250, .44) !important;
+}
+[data-theme="light"] .fab-home {
+  background: rgba(255, 255, 255, .68) !important;
+  color: #6D28D9 !important;
+  border-color: rgba(109, 40, 217, .28) !important;
 }
 .fab-home:hover,
 [data-theme="light"] .fab-home:hover,
 [data-theme="dark"] .fab-home:hover {
-  color: #F7D77A;
+  background: color-mix(in srgb, var(--card) 76%, transparent) !important;
+  color: var(--violet2) !important;
 }
 
 /* Le Menu reprend sa couleur neutre antérieure ; le violet reste réservé
@@ -2436,8 +2417,7 @@ img, video, iframe, object { max-width: 100%; }
 
 /* « J'y vais » reste à droite de sa ligne sur les formats intermédiaires,
    au lieu d'être repoussé au milieu par une largeur arbitraire. */
-@media (min-width: 768px) and (max-width: 1180px),
-       (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 768px) and (max-width: 1180px) {
   .cp-next > .row {
     display: flex;
     width: 100%;
@@ -2478,44 +2458,25 @@ img, video, iframe, object { max-width: 100%; }
   }
 }
 
-/* Au téléphone paysage, deux colonnes courtes utilisent mieux les 390 px de
-   hauteur ; la barre de prochaine action garde son bouton à droite. */
-@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
-  .cp-app .cp-content { padding: 12px 16px 14px; }
-  .cp-app .cp-hero {
-    grid-template-columns: minmax(0,1.55fr) minmax(0,1fr);
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .cp-app .cp-hello { padding: 14px 16px; }
-  .cp-app .cp-hello h1 { font-size: 20px; }
-  .cp-app .cp-hello p { margin: 6px 0 10px; }
-  .cp-app .cp-active { padding: 12px; }
-  .cp-app .cp-grid2 { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 14px; }
-  .cp-app .cp-next { margin-bottom: 12px; padding: 10px 12px; }
-}
-
-/* Animations d'ouverture : une hauteur courte ne doit pas recevoir un logo
-   calibré sur la largeur, tandis qu'une tablette portrait doit respirer. */
-@media (orientation: landscape) and (max-height: 520px) {
-  .splash-logo { width: min(300px, 58svh, 76vw); }
-  .splash-halo { width: min(330px, 68svh, 76vw); }
-  .login-glass .lg-anneau { width: clamp(64px, 18svh, 104px); }
-  .login-glass .gcard { margin-top: clamp(12px, 3vh, 26px); padding-block: 18px; }
-  .login-glass .lg-pied { margin-top: 14px; }
-}
-@media (orientation: portrait) and (min-width: 768px) and (max-width: 1020px) {
-  .splash-logo { width: min(500px, 52vw, 48svh); }
-  .splash-halo { width: min(560px, 58vw, 58svh); }
-  .login-glass .lg-anneau { width: min(220px, 32vw, 22svh); }
-  .login-glass .gcard { width: min(100%, 720px); }
-}
-
+/* Les tailles des logos d’ouverture suivent la largeur utile et les
+   contraintes générales de la page ; aucune règle ne force un mode paysage. */
 /* L'emoji local suit la salutation tout en gardant une taille discrète dans
    le titre : la teinte de main brun chaud vient de l'asset fourni et non de la
    couleur du bouton. */
-.cp-hello .greeting-wave { width: 1.08em; height: 1.08em; }
-.admin-content .greeting-wave { width: 1.15em; height: 1.15em; }
+.cp-hello h1 {
+  display: flex;
+  align-items: center;
+  gap: .28em;
+  flex-wrap: wrap;
+}
+.cp-hello .greeting-wave {
+  display: block;
+  flex: 0 0 1.08em;
+  width: 1.08em;
+  height: 1.08em;
+  object-fit: contain;
+}
+.admin-content .greeting-wave { width: 1.15em; height: 1.15em; object-fit: contain; }
 
 .ticker-admin-list { display: flex; flex-direction: column; gap: 10px; }
 .ticker-admin-item { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 92%, var(--violet-soft)); }

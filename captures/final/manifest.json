@@ -1,20 +1,10 @@
 {
-  "generatedAt": "2026-11-28T20:54:42.625Z",
+  "generatedAt": "2026-11-28T21:21:33.598Z",
   "files": [
     {
-      "file": "00-animation-ouverture-tablette-paysage.png",
+      "file": "00-animation-ouverture-tablette.png",
       "label": "Animation d’ouverture",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "splash": true
-      }
-    },
-    {
-      "file": "00-animation-ouverture-telephone-paysage.png",
-      "label": "Animation d’ouverture",
-      "device": "Téléphone paysage",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
@@ -32,6 +22,16 @@
       }
     },
     {
+      "file": "00-animation-ouverture-telephone-paysage.png",
+      "label": "Animation d’ouverture",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "splash": true
+      }
+    },
+    {
       "file": "00-animation-ouverture-ordinateur.png",
       "label": "Animation d’ouverture",
       "device": "Ordinateur",
@@ -42,39 +42,13 @@
       }
     },
     {
-      "file": "00-animation-ouverture-tablette.png",
+      "file": "00-animation-ouverture-tablette-paysage.png",
       "label": "Animation d’ouverture",
-      "device": "Tablette portrait",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "splash": true
-      }
-    },
-    {
-      "file": "A01-connexion-telephone.png",
-      "label": "Connexion",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "greetingText": null
-      }
-    },
-    {
-      "file": "A01-connexion-tablette.png",
-      "label": "Connexion",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "greetingText": null
       }
     },
     {
@@ -87,7 +61,8 @@
         "url": "/connexion",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -100,7 +75,22 @@
         "url": "/connexion",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "A01-connexion-tablette.png",
+      "label": "Connexion",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/connexion",
+        "brand": "DAVAR ACADÉMIE",
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -113,7 +103,22 @@
         "url": "/connexion",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "A01-connexion-telephone.png",
+      "label": "Connexion",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/connexion",
+        "brand": "DAVAR ACADÉMIE",
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -126,33 +131,8 @@
         "url": "/inscription",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
-      }
-    },
-    {
-      "file": "A02-inscription-tablette-paysage.png",
-      "label": "Inscription",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "greetingText": null
-      }
-    },
-    {
-      "file": "A02-inscription-ordinateur.png",
-      "label": "Inscription",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -165,7 +145,8 @@
         "url": "/inscription",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -178,20 +159,36 @@
         "url": "/inscription",
         "brand": "DAVAR ACADÉMIE",
         "greeting": null,
-        "greetingText": null
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
-      "file": "01-accueil-telephone-paysage.png",
-      "label": "Accueil",
-      "device": "Téléphone paysage",
+      "file": "A02-inscription-tablette-paysage.png",
+      "label": "Inscription",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "greetingText": "28 novembre 2026 · 20:53Bonsoir, Awa Vous en êtes à 0 % de « Devenir un excellent orateur ». Votre prochaine étape est prête. Commencer"
+        "url": "/inscription",
+        "brand": "DAVAR ACADÉMIE",
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "A02-inscription-ordinateur.png",
+      "label": "Inscription",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/inscription",
+        "brand": "DAVAR ACADÉMIE",
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -204,20 +201,8 @@
         "url": "/campus",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "28 novembre 2026 · 20:53Bonsoir, Awa Vous en êtes à 0 % de « Devenir un excellent orateur ». Votre prochaine étape est prête. Commencer"
-      }
-    },
-    {
-      "file": "01-accueil-ordinateur.png",
-      "label": "Accueil",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "greetingText": "28 novembre 2026 · 20:54Bonsoir, Awa Vous en êtes à 0 % de « Devenir un excellent orateur ». Votre prochaine étape est prête. Commencer"
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -230,7 +215,22 @@
         "url": "/campus",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "28 novembre 2026 · 20:53Bonsoir, Awa Vous en êtes à 0 % de « Devenir un excellent orateur ». Votre prochaine étape est prête. Commencer"
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "01-accueil-ordinateur.png",
+      "label": "Accueil",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -243,67 +243,22 @@
         "url": "/campus",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "28 novembre 2026 · 20:54Bonsoir, Awa Vous en êtes à 0 % de « Devenir un excellent orateur ». Votre prochaine étape est prête. Commencer"
-      }
-    },
-    {
-      "file": "02-formations-tablette-paysage.png",
-      "label": "Mes formations",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formations",
-        "hasAssistantIA": false,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "02-formations-telephone.png",
-      "label": "Mes formations",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "02-formations-ordinateur.png",
-      "label": "Mes formations",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "02-formations-telephone-paysage.png",
-      "label": "Mes formations",
+      "file": "01-accueil-telephone-paysage.png",
+      "label": "Accueil",
       "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/formations",
-        "hasAssistantIA": false,
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -314,26 +269,66 @@
       "errors": [],
       "checks": {
         "url": "/campus/formations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "03-catalogue-ordinateur.png",
-      "label": "Catalogue",
+      "file": "02-formations-telephone.png",
+      "label": "Mes formations",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "02-formations-ordinateur.png",
+      "label": "Mes formations",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/catalogue",
-        "hasAssistantIA": false,
+        "url": "/campus/formations",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "02-formations-telephone-paysage.png",
+      "label": "Mes formations",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "02-formations-tablette-paysage.png",
+      "label": "Mes formations",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -344,11 +339,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -359,11 +353,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "03-catalogue-ordinateur.png",
+      "label": "Catalogue",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/catalogue",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -374,11 +381,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -389,71 +395,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "04-exercices-telephone-paysage.png",
-      "label": "Mes exercices",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "04-exercices-ordinateur.png",
-      "label": "Mes exercices",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "04-exercices-tablette-paysage.png",
-      "label": "Mes exercices",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "04-exercices-tablette.png",
-      "label": "Mes exercices",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -464,71 +409,66 @@
       "errors": [],
       "checks": {
         "url": "/campus/exercices",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "05-evaluations-telephone-paysage.png",
-      "label": "Mes évaluations",
+      "file": "04-exercices-telephone-paysage.png",
+      "label": "Mes exercices",
       "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/evaluations",
-        "hasAssistantIA": false,
+        "url": "/campus/exercices",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "05-evaluations-tablette-paysage.png",
-      "label": "Mes évaluations",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/evaluations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "05-evaluations-ordinateur.png",
-      "label": "Mes évaluations",
+      "file": "04-exercices-ordinateur.png",
+      "label": "Mes exercices",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/evaluations",
-        "hasAssistantIA": false,
+        "url": "/campus/exercices",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "05-evaluations-telephone.png",
-      "label": "Mes évaluations",
-      "device": "Téléphone portrait",
+      "file": "04-exercices-tablette-paysage.png",
+      "label": "Mes exercices",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/evaluations",
-        "hasAssistantIA": false,
+        "url": "/campus/exercices",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "04-exercices-tablette.png",
+      "label": "Mes exercices",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/exercices",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -539,41 +479,66 @@
       "errors": [],
       "checks": {
         "url": "/campus/evaluations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "06-bibliotheque-tablette-paysage.png",
-      "label": "Bibliothèque",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "06-bibliotheque-telephone.png",
-      "label": "Bibliothèque",
+      "file": "05-evaluations-telephone.png",
+      "label": "Mes évaluations",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources",
-        "hasAssistantIA": false,
+        "url": "/campus/evaluations",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "05-evaluations-telephone-paysage.png",
+      "label": "Mes évaluations",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "05-evaluations-ordinateur.png",
+      "label": "Mes évaluations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "05-evaluations-tablette-paysage.png",
+      "label": "Mes évaluations",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -584,26 +549,38 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "06-bibliotheque-telephone-paysage.png",
+      "file": "06-bibliotheque-telephone.png",
       "label": "Bibliothèque",
-      "device": "Téléphone paysage",
+      "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "06-bibliotheque-tablette-paysage.png",
+      "label": "Bibliothèque",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -614,26 +591,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "07-livres-tablette.png",
-      "label": "Mes livres",
-      "device": "Tablette portrait",
+      "file": "06-bibliotheque-telephone-paysage.png",
+      "label": "Bibliothèque",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/livre",
-        "hasAssistantIA": false,
+        "url": "/campus/ressources",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -644,11 +619,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources/livre",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -659,26 +633,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources/livre",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "07-livres-tablette-paysage.png",
-      "label": "Mes livres",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources/livre",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -689,56 +647,38 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources/livre",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "08-audios-telephone-paysage.png",
-      "label": "Mes audios",
-      "device": "Téléphone paysage",
+      "file": "07-livres-tablette.png",
+      "label": "Mes livres",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "hasAssistantIA": false,
+        "url": "/campus/ressources/livre",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "08-audios-tablette-paysage.png",
-      "label": "Mes audios",
+      "file": "07-livres-tablette-paysage.png",
+      "label": "Mes livres",
       "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "hasAssistantIA": false,
+        "url": "/campus/ressources/livre",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "08-audios-ordinateur.png",
-      "label": "Mes audios",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources/audio",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -749,11 +689,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources/audio",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "08-audios-tablette-paysage.png",
+      "label": "Mes audios",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources/audio",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -764,71 +717,38 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources/audio",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "09-certificats-telephone.png",
-      "label": "Mes certificats",
-      "device": "Téléphone portrait",
+      "file": "08-audios-ordinateur.png",
+      "label": "Mes audios",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/certificats",
-        "hasAssistantIA": false,
+        "url": "/campus/ressources/audio",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "09-certificats-tablette-paysage.png",
-      "label": "Mes certificats",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/certificats",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "09-certificats-telephone-paysage.png",
-      "label": "Mes certificats",
+      "file": "08-audios-telephone-paysage.png",
+      "label": "Mes audios",
       "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/certificats",
-        "hasAssistantIA": false,
+        "url": "/campus/ressources/audio",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "09-certificats-tablette.png",
-      "label": "Mes certificats",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/certificats",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -839,11 +759,66 @@
       "errors": [],
       "checks": {
         "url": "/campus/certificats",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "09-certificats-telephone.png",
+      "label": "Mes certificats",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "09-certificats-tablette-paysage.png",
+      "label": "Mes certificats",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "09-certificats-tablette.png",
+      "label": "Mes certificats",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "09-certificats-telephone-paysage.png",
+      "label": "Mes certificats",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -856,11 +831,10 @@
       ],
       "checks": {
         "url": "/campus/distinctions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -873,28 +847,10 @@
       ],
       "checks": {
         "url": "/campus/distinctions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "10-recompenses-tablette.png",
-      "label": "Mes récompenses",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [
-        "console:Invalid DOM property `%s`. Did you mean `%s`? stroke-dasharray strokeDasharray"
-      ],
-      "checks": {
-        "url": "/campus/distinctions",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -907,11 +863,10 @@
       ],
       "checks": {
         "url": "/campus/distinctions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -924,26 +879,26 @@
       ],
       "checks": {
         "url": "/campus/distinctions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "11-questions-tablette.png",
-      "label": "Mes questions",
+      "file": "10-recompenses-tablette.png",
+      "label": "Mes récompenses",
       "device": "Tablette portrait",
       "status": 200,
-      "errors": [],
+      "errors": [
+        "console:Invalid DOM property `%s`. Did you mean `%s`? stroke-dasharray strokeDasharray"
+      ],
       "checks": {
-        "url": "/campus/questions",
-        "hasAssistantIA": false,
+        "url": "/campus/distinctions",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -954,41 +909,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/questions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "11-questions-telephone-paysage.png",
-      "label": "Mes questions",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/questions",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "11-questions-ordinateur.png",
-      "label": "Mes questions",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/questions",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -999,71 +923,52 @@
       "errors": [],
       "checks": {
         "url": "/campus/questions",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "12-notifications-telephone.png",
-      "label": "Notifications",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/notifications",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "12-notifications-telephone-paysage.png",
-      "label": "Notifications",
+      "file": "11-questions-telephone-paysage.png",
+      "label": "Mes questions",
       "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/notifications",
-        "hasAssistantIA": false,
+        "url": "/campus/questions",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "12-notifications-ordinateur.png",
-      "label": "Notifications",
+      "file": "11-questions-ordinateur.png",
+      "label": "Mes questions",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/notifications",
-        "hasAssistantIA": false,
+        "url": "/campus/questions",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "12-notifications-tablette-paysage.png",
-      "label": "Notifications",
-      "device": "Tablette paysage",
+      "file": "11-questions-tablette.png",
+      "label": "Mes questions",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/notifications",
-        "hasAssistantIA": false,
+        "url": "/campus/questions",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1074,11 +979,66 @@
       "errors": [],
       "checks": {
         "url": "/campus/notifications",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "12-notifications-telephone-paysage.png",
+      "label": "Notifications",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "12-notifications-telephone.png",
+      "label": "Notifications",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "12-notifications-ordinateur.png",
+      "label": "Notifications",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "12-notifications-tablette-paysage.png",
+      "label": "Notifications",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1089,26 +1049,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "13-profil-tablette.png",
-      "label": "Mon profil",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/profil",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1119,26 +1063,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "13-profil-ordinateur.png",
+      "file": "13-profil-tablette.png",
       "label": "Mon profil",
-      "device": "Ordinateur",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1149,56 +1091,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "14-parametres-tablette-paysage.png",
-      "label": "Paramètres",
-      "device": "Tablette paysage",
+      "file": "13-profil-ordinateur.png",
+      "label": "Mon profil",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/parametres",
-        "hasAssistantIA": false,
+        "url": "/campus/profil",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "14-parametres-telephone.png",
-      "label": "Paramètres",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/parametres",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "14-parametres-telephone-paysage.png",
-      "label": "Paramètres",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/parametres",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1209,11 +1119,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/parametres",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1224,11 +1133,52 @@
       "errors": [],
       "checks": {
         "url": "/campus/parametres",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "14-parametres-telephone-paysage.png",
+      "label": "Paramètres",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "14-parametres-tablette-paysage.png",
+      "label": "Paramètres",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "14-parametres-telephone.png",
+      "label": "Paramètres",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1239,62 +1189,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
-      }
-    },
-    {
-      "file": "15-lecteur-cours-tablette.png",
-      "label": "Lecteur de cours",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
-      }
-    },
-    {
-      "file": "15-lecteur-cours-telephone.png",
-      "label": "Lecteur de cours",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1305,18 +1203,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "15-lecteur-cours-telephone.png",
+      "label": "Lecteur de cours",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1327,69 +1231,24 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
-      "file": "16-menu-campus-ouvert-telephone.png",
-      "label": "Menu campus ouvert",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": [
-          "/emojis/2600-fe0f.svg"
-        ]
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-tablette-paysage.png",
-      "label": "Menu campus ouvert",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": [
-          "/emojis/2600-fe0f.svg"
-        ]
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-tablette.png",
-      "label": "Menu campus ouvert",
+      "file": "15-lecteur-cours-tablette.png",
+      "label": "Lecteur de cours",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus",
-        "hasAssistantIA": false,
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": [
-          "/emojis/2600-fe0f.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1400,13 +1259,38 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": [
-          "/emojis/2600-fe0f.svg"
-        ]
+        "menuBottom": false
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-tablette.png",
+      "label": "Menu campus ouvert",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-telephone.png",
+      "label": "Menu campus ouvert",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": false
       }
     },
     {
@@ -1417,13 +1301,94 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": [
-          "/emojis/2600-fe0f.svg"
-        ]
+        "menuBottom": false
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-tablette-paysage.png",
+      "label": "Menu campus ouvert",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": false
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-tablette.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-telephone-paysage.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-telephone.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-tablette-paysage.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
+      }
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-ordinateur.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": true
       }
     },
     {
@@ -1434,18 +1399,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": true,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1456,18 +1413,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1478,18 +1427,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1500,18 +1441,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": true,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1522,18 +1455,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1544,18 +1469,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1566,18 +1483,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": true,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1588,18 +1497,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1610,18 +1511,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1632,18 +1525,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": true,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1654,18 +1539,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1676,18 +1553,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1698,18 +1567,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": true,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1720,18 +1581,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
+        "menuBottom": null
       }
     },
     {
@@ -1742,31 +1595,10 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": true,
-        "programOpen": false,
-        "images": [
-          "/emojis/1f44d-1f3fd.svg",
-          "/emojis/2764.svg",
-          "/emojis/1f525.svg",
-          "/emojis/1f44f-1f3fd.svg",
-          "/emojis/1f602.svg",
-          "/emojis/1f929.svg"
-        ]
-      }
-    },
-    {
-      "file": "D01-vue-ensemble-tablette-paysage.png",
-      "label": "Direction · Vue d’ensemble",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction",
         "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "greetingText": "Bonsoir M. Yapo Super Administrateur — pilotage complet de la plateforme.Étudiants1+1 ce mois-ciFormations publiées0 / 1Ventes (30 j)0 FCFATâches en attente0À jourÀ traiter mainten"
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1779,7 +1611,22 @@
         "url": "/direction",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "Bonsoir M. Yapo Super Administrateur — pilotage complet de la plateforme.Étudiants1+1 ce mois-ciFormations publiées0 / 1Ventes (30 j)0 FCFATâches en attente0À jourÀ traiter mainten"
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D01-vue-ensemble-tablette-paysage.png",
+      "label": "Direction · Vue d’ensemble",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1792,20 +1639,8 @@
         "url": "/direction",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "Bonsoir M. Yapo Super Administrateur — pilotage complet de la plateforme.Étudiants1+1 ce mois-ciFormations publiées0 / 1Ventes (30 j)0 FCFATâches en attente0À jourÀ traiter mainten"
-      }
-    },
-    {
-      "file": "D01-vue-ensemble-ordinateur.png",
-      "label": "Direction · Vue d’ensemble",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "greetingText": "Bonsoir M. Yapo Super Administrateur — pilotage complet de la plateforme.Étudiants1+1 ce mois-ciFormations publiées0 / 1Ventes (30 j)0 FCFATâches en attente0À jourÀ traiter mainten"
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1818,37 +1653,22 @@
         "url": "/direction",
         "brand": null,
         "greeting": "/emojis/1f31b.svg",
-        "greetingText": "Bonsoir M. Yapo Super Administrateur — pilotage complet de la plateforme.Étudiants1+1 ce mois-ciFormations publiées0 / 1Ventes (30 j)0 FCFATâches en attente0À jourÀ traiter mainten"
-      }
-    },
-    {
-      "file": "D02-analytics-tablette.png",
-      "label": "Direction · Analytics",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/analytics",
-        "hasAssistantIA": false,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D02-analytics-ordinateur.png",
-      "label": "Direction · Analytics",
+      "file": "D01-vue-ensemble-ordinateur.png",
+      "label": "Direction · Vue d’ensemble",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/analytics",
-        "hasAssistantIA": false,
+        "url": "/direction",
+        "brand": null,
+        "greeting": "/emojis/1f31b.svg",
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1859,26 +1679,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D02-analytics-telephone.png",
-      "label": "Direction · Analytics",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/analytics",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -1889,56 +1693,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D03-sante-telephone-paysage.png",
-      "label": "Direction · Santé technique",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/sante",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D03-sante-telephone.png",
-      "label": "Direction · Santé technique",
+      "file": "D02-analytics-telephone.png",
+      "label": "Direction · Analytics",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/sante",
-        "hasAssistantIA": false,
+        "url": "/direction/analytics",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D03-sante-tablette.png",
-      "label": "Direction · Santé technique",
+      "file": "D02-analytics-tablette.png",
+      "label": "Direction · Analytics",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/sante",
-        "hasAssistantIA": false,
+        "url": "/direction/analytics",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D02-analytics-ordinateur.png",
+      "label": "Direction · Analytics",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/analytics",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1949,11 +1749,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/sante",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D03-sante-tablette.png",
+      "label": "Direction · Santé technique",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/sante",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -1964,71 +1777,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/sante",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D04-assistants-telephone-paysage.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D04-assistants-tablette.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D04-assistants-tablette-paysage.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D04-assistants-telephone.png",
-      "label": "Direction · Analyse assistants virtuels",
+      "file": "D03-sante-telephone.png",
+      "label": "Direction · Santé technique",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/assistants",
-        "hasAssistantIA": false,
+        "url": "/direction/sante",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D03-sante-telephone-paysage.png",
+      "label": "Direction · Santé technique",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/sante",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2039,11 +1819,66 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistants",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D04-assistants-telephone.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D04-assistants-tablette-paysage.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D04-assistants-telephone-paysage.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D04-assistants-tablette.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2054,11 +1889,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2069,26 +1903,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D05-badges-ordinateur.png",
-      "label": "Direction · Badges & distinctions",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/badges",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2099,11 +1917,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2114,41 +1931,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D06-activite-tablette-paysage.png",
-      "label": "Direction · Activité étudiants",
-      "device": "Tablette paysage",
+      "file": "D05-badges-ordinateur.png",
+      "label": "Direction · Badges & distinctions",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/activite",
-        "hasAssistantIA": false,
+        "url": "/direction/badges",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D06-activite-telephone.png",
-      "label": "Direction · Activité étudiants",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activite",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2159,26 +1959,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/activite",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D06-activite-telephone-paysage.png",
+      "file": "D06-activite-tablette-paysage.png",
       "label": "Direction · Activité étudiants",
-      "device": "Téléphone paysage",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/activite",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2189,26 +1987,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/activite",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D07-formations-telephone.png",
-      "label": "Direction · Formations",
+      "file": "D06-activite-telephone-paysage.png",
+      "label": "Direction · Activité étudiants",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activite",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D06-activite-telephone.png",
+      "label": "Direction · Activité étudiants",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/formations",
-        "hasAssistantIA": false,
+        "url": "/direction/activite",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2219,26 +2029,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D07-formations-telephone-paysage.png",
-      "label": "Direction · Formations",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/formations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2249,11 +2043,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D07-formations-telephone.png",
+      "label": "Direction · Formations",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/formations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D07-formations-telephone-paysage.png",
+      "label": "Direction · Formations",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/formations",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2264,41 +2085,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D08-ressources-telephone.png",
-      "label": "Direction · Ressources",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ressources",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D08-ressources-tablette-paysage.png",
-      "label": "Direction · Ressources",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ressources",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2309,11 +2099,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D08-ressources-telephone.png",
+      "label": "Direction · Ressources",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ressources",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2324,11 +2127,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2339,26 +2141,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D09-exercices-tablette-paysage.png",
-      "label": "Direction · Exercices",
+      "file": "D08-ressources-tablette-paysage.png",
+      "label": "Direction · Ressources",
       "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/exercices",
-        "hasAssistantIA": false,
+        "url": "/direction/ressources",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2369,41 +2169,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D09-exercices-tablette.png",
-      "label": "Direction · Exercices",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D09-exercices-ordinateur.png",
-      "label": "Direction · Exercices",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exercices",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2414,71 +2183,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D10-evaluations-ordinateur.png",
-      "label": "Direction · Évaluations",
+      "file": "D09-exercices-tablette-paysage.png",
+      "label": "Direction · Exercices",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/exercices",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D09-exercices-ordinateur.png",
+      "label": "Direction · Exercices",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/devoirs",
-        "hasAssistantIA": false,
+        "url": "/direction/exercices",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D10-evaluations-telephone.png",
-      "label": "Direction · Évaluations",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/devoirs",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D10-evaluations-telephone-paysage.png",
-      "label": "Direction · Évaluations",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/devoirs",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D10-evaluations-tablette.png",
-      "label": "Direction · Évaluations",
+      "file": "D09-exercices-tablette.png",
+      "label": "Direction · Exercices",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/devoirs",
-        "hasAssistantIA": false,
+        "url": "/direction/exercices",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2489,56 +2239,66 @@
       "errors": [],
       "checks": {
         "url": "/direction/devoirs",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D11-etudiants-ordinateur.png",
-      "label": "Direction · Étudiants",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/etudiants",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D11-etudiants-telephone-paysage.png",
-      "label": "Direction · Étudiants",
+      "file": "D10-evaluations-telephone-paysage.png",
+      "label": "Direction · Évaluations",
       "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/etudiants",
-        "hasAssistantIA": false,
+        "url": "/direction/devoirs",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D11-etudiants-tablette.png",
-      "label": "Direction · Étudiants",
+      "file": "D10-evaluations-telephone.png",
+      "label": "Direction · Évaluations",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/devoirs",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D10-evaluations-ordinateur.png",
+      "label": "Direction · Évaluations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/devoirs",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D10-evaluations-tablette.png",
+      "label": "Direction · Évaluations",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/etudiants",
-        "hasAssistantIA": false,
+        "url": "/direction/devoirs",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2549,11 +2309,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D11-etudiants-telephone-paysage.png",
+      "label": "Direction · Étudiants",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/etudiants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D11-etudiants-ordinateur.png",
+      "label": "Direction · Étudiants",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/etudiants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2564,11 +2351,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D11-etudiants-tablette.png",
+      "label": "Direction · Étudiants",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/etudiants",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2579,41 +2379,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/conversations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D12-conversations-telephone.png",
-      "label": "Direction · Conversations",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/conversations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D12-conversations-ordinateur.png",
-      "label": "Direction · Conversations",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/conversations",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2624,11 +2393,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/conversations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2639,56 +2407,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/conversations",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D13-avis-telephone-paysage.png",
-      "label": "Direction · Avis",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/avis",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D13-avis-ordinateur.png",
-      "label": "Direction · Avis",
+      "file": "D12-conversations-ordinateur.png",
+      "label": "Direction · Conversations",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/avis",
-        "hasAssistantIA": false,
+        "url": "/direction/conversations",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D13-avis-telephone.png",
-      "label": "Direction · Avis",
+      "file": "D12-conversations-telephone.png",
+      "label": "Direction · Conversations",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/avis",
-        "hasAssistantIA": false,
+        "url": "/direction/conversations",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2699,11 +2449,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/avis",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D13-avis-ordinateur.png",
+      "label": "Direction · Avis",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/avis",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D13-avis-telephone-paysage.png",
+      "label": "Direction · Avis",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/avis",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D13-avis-telephone.png",
+      "label": "Direction · Avis",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/avis",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2714,56 +2505,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/avis",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D14-certifications-telephone.png",
-      "label": "Direction · Certifications",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/certificats",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D14-certifications-telephone-paysage.png",
-      "label": "Direction · Certifications",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/certificats",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D14-certifications-tablette.png",
-      "label": "Direction · Certifications",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/certificats",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2774,11 +2519,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2789,11 +2533,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D14-certifications-telephone-paysage.png",
+      "label": "Direction · Certifications",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D14-certifications-telephone.png",
+      "label": "Direction · Certifications",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D14-certifications-tablette.png",
+      "label": "Direction · Certifications",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/certificats",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2804,26 +2589,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/recompenses",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D15-recompenses-ordinateur.png",
-      "label": "Direction · Récompenses",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/recompenses",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2834,11 +2603,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/recompenses",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D15-recompenses-ordinateur.png",
+      "label": "Direction · Récompenses",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/recompenses",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2849,11 +2631,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/recompenses",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2864,26 +2645,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/recompenses",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D16-ventes-ordinateur.png",
-      "label": "Direction · Ventes",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ventes",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2894,11 +2659,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2909,26 +2673,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D16-ventes-tablette.png",
-      "label": "Direction · Ventes",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ventes",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2939,11 +2687,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D16-ventes-ordinateur.png",
+      "label": "Direction · Ventes",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ventes",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D16-ventes-tablette.png",
+      "label": "Direction · Ventes",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ventes",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -2954,41 +2729,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D17-exports-ordinateur.png",
-      "label": "Direction · Exports",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exports",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D17-exports-telephone.png",
-      "label": "Direction · Exports",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exports",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -2999,11 +2743,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3014,71 +2757,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D18-cycle-de-vie-tablette.png",
-      "label": "Direction · Cycle de vie",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/cycle-de-vie",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D18-cycle-de-vie-ordinateur.png",
-      "label": "Direction · Cycle de vie",
+      "file": "D17-exports-ordinateur.png",
+      "label": "Direction · Exports",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/cycle-de-vie",
-        "hasAssistantIA": false,
+        "url": "/direction/exports",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D18-cycle-de-vie-telephone.png",
-      "label": "Direction · Cycle de vie",
+      "file": "D17-exports-telephone.png",
+      "label": "Direction · Exports",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/cycle-de-vie",
-        "hasAssistantIA": false,
+        "url": "/direction/exports",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D18-cycle-de-vie-telephone-paysage.png",
-      "label": "Direction · Cycle de vie",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/cycle-de-vie",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3089,11 +2799,66 @@
       "errors": [],
       "checks": {
         "url": "/direction/cycle-de-vie",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D18-cycle-de-vie-tablette.png",
+      "label": "Direction · Cycle de vie",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/cycle-de-vie",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D18-cycle-de-vie-telephone-paysage.png",
+      "label": "Direction · Cycle de vie",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/cycle-de-vie",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D18-cycle-de-vie-ordinateur.png",
+      "label": "Direction · Cycle de vie",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/cycle-de-vie",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D18-cycle-de-vie-telephone.png",
+      "label": "Direction · Cycle de vie",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/cycle-de-vie",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -3104,41 +2869,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D19-assistant-tablette.png",
-      "label": "Direction · Assistant virtuel",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistant",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D19-assistant-telephone.png",
-      "label": "Direction · Assistant virtuel",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistant",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3149,11 +2883,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3164,26 +2897,38 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D20-emails-telephone.png",
-      "label": "Direction · E-mails",
+      "file": "D19-assistant-telephone.png",
+      "label": "Direction · Assistant virtuel",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/emails",
-        "hasAssistantIA": false,
+        "url": "/direction/assistant",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D19-assistant-tablette.png",
+      "label": "Direction · Assistant virtuel",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistant",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -3194,11 +2939,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3209,26 +2953,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D20-emails-ordinateur.png",
+      "file": "D20-emails-telephone.png",
       "label": "Direction · E-mails",
-      "device": "Ordinateur",
+      "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3239,71 +2981,24 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D21-activites-telephone.png",
-      "label": "Direction · Activités",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activites",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D21-activites-telephone-paysage.png",
-      "label": "Direction · Activités",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activites",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D21-activites-tablette.png",
-      "label": "Direction · Activités",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activites",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D21-activites-ordinateur.png",
-      "label": "Direction · Activités",
+      "file": "D20-emails-ordinateur.png",
+      "label": "Direction · E-mails",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/activites",
-        "hasAssistantIA": false,
+        "url": "/direction/emails",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3314,26 +3009,66 @@
       "errors": [],
       "checks": {
         "url": "/direction/activites",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D22-equipe-telephone.png",
-      "label": "Direction · Équipe",
+      "file": "D21-activites-telephone-paysage.png",
+      "label": "Direction · Activités",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activites",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D21-activites-ordinateur.png",
+      "label": "Direction · Activités",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activites",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D21-activites-telephone.png",
+      "label": "Direction · Activités",
       "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/equipe",
-        "hasAssistantIA": false,
+        "url": "/direction/activites",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D21-activites-tablette.png",
+      "label": "Direction · Activités",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activites",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -3344,41 +3079,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/equipe",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D22-equipe-tablette-paysage.png",
-      "label": "Direction · Équipe",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/equipe",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D22-equipe-ordinateur.png",
-      "label": "Direction · Équipe",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/equipe",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3389,41 +3093,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/equipe",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D23-configuration-ordinateur.png",
-      "label": "Direction · Configuration",
-      "device": "Ordinateur",
+      "file": "D22-equipe-telephone.png",
+      "label": "Direction · Équipe",
+      "device": "Téléphone portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/reglages",
-        "hasAssistantIA": false,
+        "url": "/direction/equipe",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "D23-configuration-tablette-paysage.png",
-      "label": "Direction · Configuration",
+      "file": "D22-equipe-tablette-paysage.png",
+      "label": "Direction · Équipe",
       "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/reglages",
-        "hasAssistantIA": false,
+        "url": "/direction/equipe",
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D22-equipe-ordinateur.png",
+      "label": "Direction · Équipe",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/equipe",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     },
     {
@@ -3434,26 +3149,10 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
-      }
-    },
-    {
-      "file": "D23-configuration-tablette.png",
-      "label": "Direction · Configuration",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/reglages",
-        "hasAssistantIA": false,
-        "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
@@ -3464,66 +3163,52 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "hasAssistantIA": false,
+        "brand": null,
+        "greeting": null,
         "hasOldPlayerCopy": false,
-        "hasProgram": false,
-        "programOpen": false,
-        "images": []
+        "menuBottom": null
       }
     },
     {
-      "file": "16-menu-campus-ouvert-bas-telephone.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "menuOpen": true,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-telephone-paysage.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "menuOpen": true,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-tablette.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "menuOpen": true,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-tablette-paysage.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "menuOpen": true,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-ordinateur.png",
-      "label": "Menu campus ouvert · bas",
+      "file": "D23-configuration-ordinateur.png",
+      "label": "Direction · Configuration",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "menuOpen": true,
-        "menuBottom": true
+        "url": "/direction/reglages",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D23-configuration-tablette.png",
+      "label": "Direction · Configuration",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/reglages",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
+      }
+    },
+    {
+      "file": "D23-configuration-tablette-paysage.png",
+      "label": "Direction · Configuration",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/reglages",
+        "brand": null,
+        "greeting": null,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null
       }
     }
   ],

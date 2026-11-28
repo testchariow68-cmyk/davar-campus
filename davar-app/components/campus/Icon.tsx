@@ -253,7 +253,7 @@ const TRACES: Record<string, React.ReactNode> = {
     <><path d="M21 4L3 11.5l5.5 2L10 19l3-3.5 4.5 3z"/></>
   ),
   rw_door: (
-    <><path d="M4 21h16"/><path d="M7 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M12 4v17" stroke-dasharray="1.5 3.2" opacity=".7"/></>
+    <><path d="M4 21h16"/><path d="M7 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M12 4v17" strokeDasharray="1.5 3.2" opacity=".7"/></>
   ),
   rw_path: (
     <><path d="M4 19c3 0 4.2-3.2 7-5.2s5.8-3.4 8.6-3.6"/><circle cx="19.6" cy="9.6" r="1.5" fill="currentColor" stroke="none"/></>
