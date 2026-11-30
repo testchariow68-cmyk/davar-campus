@@ -79,6 +79,7 @@ function Lecteur({
   duree,
   alternative,
   onVisionnageTermine,
+  onRetourAlternative,
 }: {
   utilisateurId: string;
   lessonId: string;
@@ -88,13 +89,28 @@ function Lecteur({
   duree: string | null;
   alternative: boolean;
   onVisionnageTermine: () => void;
+  onRetourAlternative?: () => void;
 }) {
   const classe = RATIO_CLS[ratio] ?? 'r-169';
   const youtube = url ? idYouTube(url) : null;
   const video = useRef<HTMLVideoElement | null>(null);
   const maximumVu = useRef(0);
   const dernierStockage = useRef(0);
+  const glissementX = useRef<number | null>(null);
   const cleMemoire = `davar-cours-video-max:${encodeURIComponent(utilisateurId)}:${encodeURIComponent(lessonId)}`;
+
+  function toucherDebut(event: React.TouchEvent<HTMLDivElement>) {
+    if (!alternative || !onRetourAlternative) return;
+    glissementX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function toucherFin(event: React.TouchEvent<HTMLDivElement>) {
+    const depart = glissementX.current;
+    glissementX.current = null;
+    if (depart === null || !alternative || !onRetourAlternative) return;
+    const arrivee = event.changedTouches[0]?.clientX ?? depart;
+    if (arrivee - depart > 56) onRetourAlternative();
+  }
 
   useEffect(() => {
     maximumVu.current = 0;
@@ -124,7 +140,7 @@ function Lecteur({
   }
 
   return (
-    <div className="player-stage">
+    <div className="player-stage" onTouchStart={toucherDebut} onTouchEnd={toucherFin}>
       <div className={`player-box ${classe}`} onDoubleClick={surDoubleClic}>
         {youtube ? (
           <iframe
@@ -387,11 +403,9 @@ function PlayerUI({
           </span>
         )}
         <span className="p-tools">
-          {!url && (
-            <button className="fs-btn" onClick={pleinEcran} title="Plein écran" aria-label="Plein écran">
-              <Icon nom="expand" taille={14} />
-            </button>
-          )}
+          <button className="fs-btn" onClick={pleinEcran} title="Plein écran" aria-label="Plein écran">
+            <Icon nom="expand" taille={14} />
+          </button>
           <span className="p-more" ref={menuRef}>
             <button
               className="fs-btn p-more-trigger"
@@ -756,6 +770,24 @@ export function CoursDetail({
               )}
             </div>
 
+            {ressources.length > 0 && (
+              <div className="course-resources-first" aria-label="Ressources du cours">
+                <div className="course-resources-first-head">
+                  <span><Icon nom="layers" taille={14} /> <b>Ressources</b></span>
+                  <a href="#course-resources">Ouvrir la liste</a>
+                </div>
+                <div className="course-resources-first-list">
+                  {ressources.slice(0, 3).map((ressource) => (
+                    <span key={ressource.id} className="course-resource-chip">
+                      <Icon nom={ressource.type === 'video' ? 'video' : ressource.type === 'image' ? 'image' : 'file'} taille={12} />
+                      {ressource.title}
+                    </span>
+                  ))}
+                  {ressources.length > 3 && <span className="xs faint">+ {ressources.length - 3}</span>}
+                </div>
+              </div>
+            )}
+
             <div className={`card course-player-card ${classeFormat}`} style={{ overflow: 'hidden' }}>
               <Lecteur
                 key={`${lesson.id}-${alternative?.id ?? 'principal'}`}
@@ -769,6 +801,7 @@ export function CoursDetail({
                 onVisionnageTermine={() => {
                   if (!alternative) setVisionnageTermine(true);
                 }}
+                onRetourAlternative={alternative ? () => { setIllustration(null); setVideoRessource(null); } : undefined}
               />
               <PlayerUI
                 url={alternative ? alternative.url : lesson.resourceUrl}
@@ -878,7 +911,7 @@ export function CoursDetail({
 
             {/* Ordre prototype conservé : ressources d'abord, vidéos ensuite. */}
             {ressources.length > 0 && (
-              <div className="card mt16">
+              <div className="card mt16" id="course-resources">
                 <div className="card-head"><h3>Ressources complémentaires</h3><span className="xs faint">{ressources.length} fichier(s)</span></div>
                 <div className="res-list">
                   {ressources.map((ressource) => (

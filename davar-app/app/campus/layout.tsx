@@ -148,7 +148,13 @@ export default async function CampusLayout({ children }: { children: React.React
                 />
               </div>
               <ThemeButton variante="mobile" />
-              <UserMenu nom={user.displayName} email={user.email} variante="avatar" photoUrl={photoProfilUrl} />
+              <UserMenu
+                nom={user.displayName}
+                email={user.email}
+                variante="avatar"
+                photoUrl={photoProfilUrl}
+                depotsPossibles={stockagePret()}
+              />
             </div>
           </header>
 

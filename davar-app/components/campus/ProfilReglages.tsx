@@ -255,7 +255,7 @@ export function ProfilReglages({
           <div className="divider" />
 
           {depotsPossibles ? (
-            <div className="field">
+            <div className="field" id="photo">
               <label htmlFor="pfPhoto">Photo de profil</label>
               <input
                 id="pfPhoto"
@@ -270,7 +270,7 @@ export function ProfilReglages({
               <div className="hint">Format carré de préférence, 10 Mo au plus.</div>
             </div>
           ) : (
-            <div className="xs faint">
+            <div className="xs faint" id="photo">
               Votre photo pourra être ajoutée ici prochainement. Vos initiales s’affichent en attendant.
             </div>
           )}

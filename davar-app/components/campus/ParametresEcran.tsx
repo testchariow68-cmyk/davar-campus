@@ -10,10 +10,30 @@ import { appliquerEchelleAffichage } from './EchelleAffichage';
 /** Les échelles du prototype : 90, 100, 110 et 125 %. */
 const ECHELLES = [0.9, 1, 1.1, 1.25];
 
+const DRAPEAUX: Record<string, string> = {
+  'Côte d’Ivoire': '🇨🇮',
+  "Côte d'Ivoire": '🇨🇮',
+  Sénégal: '🇸🇳',
+  Mali: '🇲🇱',
+  Bénin: '🇧🇯',
+  Togo: '🇹🇬',
+  'Burkina Faso': '🇧🇫',
+  Guinée: '🇬🇳',
+  Niger: '🇳🇪',
+  Ghana: '🇬🇭',
+  Nigeria: '🇳🇬',
+  Cameroun: '🇨🇲',
+  France: '🇫🇷',
+};
+
+function drapeauPour(pays: string): string {
+  return DRAPEAUX[pays] ?? '🌍';
+}
+
 /**
- * PARAMÈTRES — `vSettings()` du prototype : apparence, notifications, pays &
- * téléphone, et les moyens de nous joindre. Chaque réglage est enregistré dès
- * qu'il change, et suit la personne d'un appareil à l'autre.
+ * PARAMÈTRES — `vSettings()` du prototype : apparence, notifications, pays
+ * enregistré et moyens de nous joindre. Le téléphone et le pays sont affichés
+ * comme des données de compte : cette page ne les modifie plus.
  */
 export function ParametresEcran({
   contacts,
@@ -35,9 +55,8 @@ export function ParametresEcran({
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [echelle, setEchelle] = useState(echelleInitiale);
   const [notifications, setNotifications] = useState(notificationsInitiales);
-  const [telephone, setTelephone] = useState(telephoneInitial);
-  const [pays, setPays] = useState(paysInitial);
   const [message, setMessage] = useState<string | null>(null);
+  const [canalOuvert, setCanalOuvert] = useState<string | null>(null);
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -98,92 +117,65 @@ export function ParametresEcran({
   }
 
   return (
-    <div
-      className="grid"
-      style={{ gridTemplateColumns: '1fr 1fr', alignItems: 'start', maxWidth: 860 }}
-    >
+    <div className="grid g2 settings-layout" style={{ alignItems: 'start', maxWidth: 860 }}>
       <div className="card card-pad">
         <div className="eyebrow mb8">Apparence</div>
-        <div className="row between">
+        <div className="row between settings-row">
           <span className="small">Mode sombre</span>
           <label className="switch">
             <input type="checkbox" checked={theme === 'dark'} onChange={basculerTheme} />
             <i />
           </label>
         </div>
-        <div className="row between mt8">
+        <div className="row between mt8 settings-row settings-scale-row">
           <span className="small">Taille des textes &amp; icônes</span>
-          <div className="row" style={{ gap: 4 }}>
+          <div className="row settings-scale-options" style={{ gap: 4 }}>
             {ECHELLES.map((valeur) => (
               <button
                 key={valeur}
                 className={`btn btn-sm ${echelle === valeur ? 'btn-primary' : ''}`}
                 style={{ padding: '4px 9px' }}
-                onClick={() => changerEchelle(valeur)}
+                aria-pressed={echelle === valeur}
+                onClick={() => void changerEchelle(valeur)}
               >
                 {Math.round(valeur * 100)}
               </button>
             ))}
           </div>
         </div>
-        <div className="xs faint mt4">
-          Règle la taille de tout votre tableau de bord, sur cet appareil.
-        </div>
+        <div className="xs faint mt4">Réglez la taille de votre campus Ici et sur tous vos appareils</div>
 
         <div className="divider" />
 
         <div className="eyebrow mb8">Notifications</div>
-        <div className="row between">
+        <div className="row between settings-row">
           <span className="small">Activer les notifications</span>
           <label className="switch">
-            <input type="checkbox" checked={notifications} onChange={basculerNotifications} />
+            <input type="checkbox" checked={notifications} onChange={() => void basculerNotifications()} />
             <i />
           </label>
         </div>
-        <div className="xs faint mt8">
-          Recevez les réponses de votre coach, les corrections et vos certificats en temps réel.
-        </div>
-
+        <div className="xs faint mt8">Recevez Les réponses de votre coach, De vos certificats En temps réel</div>
 
         <SecuriteEmpreinte activeInitiale={empreinteActive} utilisateurId={utilisateurId} />
 
-        <div className="eyebrow mb8">Pays &amp; téléphone</div>
-        <div className="field">
-          <label htmlFor="setPays">Pays du compte</label>
-          <select
-            id="setPays"
-            className="inp"
-            value={pays}
-            onChange={async (event) => {
-              const valeur = event.target.value;
-              setPays(valeur);
-              await appeler({ action: 'pays', pays: valeur });
-            }}
-          >
-            <option value="">Choisir mon pays</option>
-            {PAYS.map((nom) => (
-              <option key={nom} value={nom}>
-                {nom}
-              </option>
-            ))}
-          </select>
+        <div className="divider" />
+
+        <div className="eyebrow mb8">Pays</div>
+        <div className="account-country" aria-label={`Pays enregistré : ${paysInitial || 'non renseigné'}`}>
+          <span className="account-country-flag" aria-hidden="true">{drapeauPour(paysInitial)}</span>
+          <span className="wrap">
+            <b>{paysInitial || 'Pays non renseigné'}</b>
+            <small>Pays enregistré sur votre compte</small>
+          </span>
+          <Icon nom="checkCircle" taille={17} />
         </div>
-        <div className="field">
-          <label htmlFor="setPhone">Numéro de téléphone</label>
-          <input
-            id="setPhone"
-            className="inp"
-            value={telephone}
-            placeholder="Votre numéro"
-            onChange={(event) => setTelephone(event.target.value)}
-            onBlur={async () => {
-              if (telephone === telephoneInitial) return;
-              await appeler({ action: 'telephone', telephone });
-            }}
-          />
+        <div className="account-phone">
+          <span className="small">Téléphone enregistré</span>
+          <b>{telephoneInitial || 'Non renseigné'}</b>
         </div>
         {message && (
-          <div className="xs faint mt4" role="status">
+          <div className="xs faint mt8" role="status">
             {message}
           </div>
         )}
@@ -191,14 +183,16 @@ export function ParametresEcran({
 
       <div className="card card-pad">
         <div className="eyebrow mb8">Support</div>
-        <p className="xs muted mb8">Notre équipe vous répond sur le canal de votre choix.</p>
-        <BoutonAide contacts={contacts} libelle="Discussion en direct" icone="message" />
+        <p className="xs muted mb8">Chaque action ouvre son vrai canal : conversation enregistrée, WhatsApp, téléphone ou signalement.</p>
+        <BoutonAide contacts={contacts} libelle="Discussion en direct" icone="message" depart="discussion" />
         <a
           className="btn"
           style={{ width: '100%', marginBottom: 8 }}
           href={contacts.whatsapp}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
+          data-support-action="whatsapp"
+          onClick={() => setCanalOuvert('WhatsApp s’ouvre dans un nouvel onglet avec le contact enregistré.')}
         >
           <Icon nom="whatsapp" taille={16} /> WhatsApp
         </a>
@@ -206,28 +200,18 @@ export function ParametresEcran({
           className="btn"
           style={{ width: '100%', marginBottom: 8 }}
           href={`tel:${contacts.telephone.replace(/\s+/g, '')}`}
+          data-support-action="appel"
+          onClick={() => setCanalOuvert('Votre application Téléphone s’ouvre avec le numéro enregistré.')}
         >
           <Icon nom="phone" taille={16} /> Appeler
         </a>
-        <BoutonAide contacts={contacts} libelle="Report" icone="mail" style={{ marginBottom: 0 }} />
+        <BoutonAide contacts={contacts} libelle="Report" icone="mail" depart="report" style={{ marginBottom: 0 }} />
+        {canalOuvert && (
+          <div className="xs support-action-status" role="status" aria-live="polite">
+            {canalOuvert}
+          </div>
+        )}
       </div>
     </div>
   );
 }
-
-/** Les pays d'Afrique de l'Ouest d'abord : c'est de là que viennent les étudiants. */
-const PAYS = [
-  'Côte d’Ivoire',
-  'Sénégal',
-  'Mali',
-  'Bénin',
-  'Togo',
-  'Burkina Faso',
-  'Guinée',
-  'Niger',
-  'Ghana',
-  'Nigeria',
-  'Cameroun',
-  'France',
-  'Autre pays',
-];
