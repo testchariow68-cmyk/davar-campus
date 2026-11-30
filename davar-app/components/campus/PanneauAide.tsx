@@ -81,7 +81,9 @@ export function PanneauAide({
         setRetour(
           mode === 'report'
             ? 'Report transmis. L’équipe va examiner votre signalement sous 48 h au plus.'
-            : donnees.message ?? 'Discussion ouverte : votre message est transmis à l’équipe.'
+            : mode === 'discussion'
+              ? 'Discussion directe ouverte avec le support. L’équipe vous répond sous 48 h maximum.'
+              : donnees.message ?? 'Votre message est transmis à l’équipe.'
         );
         setMessage('');
         setFichier(null);
@@ -101,7 +103,7 @@ export function PanneauAide({
     mode === 'report'
       ? 'Décrivez le problème : le signalement est transmis à l’équipe.'
       : mode === 'discussion'
-        ? 'Votre message ouvre une vraie conversation avec l’équipe.'
+        ? 'Vous échangez directement avec le support. Réponse sous 48 h maximum.'
         : 'Choisissez un canal réel. Nous répondons sous 48 h maximum.';
 
   return (
@@ -126,7 +128,7 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">Discussion en direct</span>
-                <small>Envoie votre message à une vraie conversation support.</small>
+                <small>Discussion directe avec le support · réponse sous 48 h maximum.</small>
               </span>
             </button>
             <a className="sp-btn" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" data-support-action="whatsapp">
@@ -144,7 +146,7 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">Appeler</span>
-                <small>Ouvre directement votre téléphone.</small>
+                <small>Lance depuis votre Téléphone</small>
               </span>
             </a>
             <a className="sp-btn" href={`mailto:${contacts.courriel}`} data-support-action="email">
@@ -169,7 +171,7 @@ export function PanneauAide({
         ) : (
           <div className="col" style={{ gap: 8, marginTop: 12 }}>
             <label className="xs muted" htmlFor="support-message">
-              {mode === 'report' ? 'Votre signalement' : 'Votre message'}
+              {mode === 'report' ? 'Votre signalement' : 'Votre message au support'}
             </label>
             <textarea
               id="support-message"
@@ -177,7 +179,7 @@ export function PanneauAide({
               rows={4}
               value={message}
               onChange={(evenement) => setMessage(evenement.target.value)}
-              placeholder={mode === 'report' ? 'Que s’est-il passé ?' : 'Écrivez votre message…'}
+              placeholder={mode === 'report' ? 'Que s’est-il passé ?' : 'Écrivez votre message au support…'}
               aria-describedby="support-message-help"
             />
             <span id="support-message-help" className="xs muted">

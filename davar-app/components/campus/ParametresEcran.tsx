@@ -191,7 +191,7 @@ export function ParametresEcran({
 
       <div className="card card-pad">
         <div className="eyebrow mb8">Support</div>
-        <p className="xs muted mb8">Chaque action ouvre son vrai canal : conversation enregistrée, WhatsApp, téléphone ou signalement.</p>
+        <p className="xs muted mb8">Chaque action ouvre son vrai canal : discussion directe avec le support, WhatsApp, téléphone ou signalement.</p>
         <BoutonAide contacts={contacts} libelle="Discussion en direct" icone="message" depart="discussion" />
         <a
           className="btn"
