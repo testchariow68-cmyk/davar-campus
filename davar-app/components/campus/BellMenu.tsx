@@ -23,9 +23,10 @@ function ilYA(atMs: number): string {
 }
 
 /**
- * CLOCHE — copie du comportement du prototype : le compteur des non lues,
- * la liste au clic, et la règle du propriétaire : une notification lue
- * disparaît 48 heures plus tard.
+ * CLOCHE — une notification lue perd immédiatement son libellé « New ».
+ * Le point de la cloche reste tant qu'au moins une autre notification est
+ * encore non lue ; il disparaît seulement quand le compte serveur arrive à 0.
+ * Les notifications lues restent ensuite visibles jusqu'à leur expiration.
  */
 const LIMITE_CLOCHE = 3;
 

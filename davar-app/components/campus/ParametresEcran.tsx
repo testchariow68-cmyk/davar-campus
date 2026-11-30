@@ -6,6 +6,7 @@ import { BoutonAide, type Contacts } from './PanneauAide';
 import { abonner, desabonner } from '@/lib/client/push';
 import { SecuriteEmpreinte } from './SecuriteEmpreinte';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
+import { AProposCampus } from './AProposCampus';
 
 /** Les échelles du prototype : 90, 100, 110 et 125 %. */
 const ECHELLES = [0.9, 1, 1.1, 1.25];
@@ -57,6 +58,7 @@ export function ParametresEcran({
   const [notifications, setNotifications] = useState(notificationsInitiales);
   const [message, setMessage] = useState<string | null>(null);
   const [canalOuvert, setCanalOuvert] = useState<string | null>(null);
+  const [aProposOuvert, setAProposOuvert] = useState(false);
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -117,7 +119,19 @@ export function ParametresEcran({
   }
 
   return (
-    <div className="grid g2 settings-layout" style={{ alignItems: 'start', maxWidth: 860 }}>
+    <>
+      <div className="settings-about-row">
+        <button
+          className="about-trigger"
+          type="button"
+          onClick={() => setAProposOuvert(true)}
+          aria-label="À propos de Davar Académie"
+          title="À propos de Davar Académie"
+        >
+          ?
+        </button>
+      </div>
+      <div className="grid g2 settings-layout" style={{ alignItems: 'start', maxWidth: 860 }}>
       <div className="card card-pad">
         <div className="eyebrow mb8">Apparence</div>
         <div className="row between settings-row">
@@ -212,6 +226,8 @@ export function ParametresEcran({
           </div>
         )}
       </div>
-    </div>
+      </div>
+      {aProposOuvert && <AProposCampus contacts={contacts} onFermer={() => setAProposOuvert(false)} />}
+    </>
   );
 }

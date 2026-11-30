@@ -109,7 +109,7 @@ function Lecteur({
     glissementX.current = null;
     if (depart === null || !alternative || !onRetourAlternative) return;
     const arrivee = event.changedTouches[0]?.clientX ?? depart;
-    if (arrivee - depart > 56) onRetourAlternative();
+    if (Math.abs(arrivee - depart) > 56) onRetourAlternative();
   }
 
   useEffect(() => {
@@ -200,7 +200,7 @@ function Lecteur({
               }
               onVisionnageTermine();
             }}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000' }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000', objectFit: 'contain' }}
           />
         ) : (
           <div className="player-face">
@@ -529,6 +529,7 @@ export function CoursDetail({
   const [afficherTout, setAfficherTout] = useState(false);
   const [programmeOuvert, setProgrammeOuvert] = useState(false);
   const [visionnageTermine, setVisionnageTermine] = useState(false);
+  const lecteurRef = useRef<HTMLDivElement | null>(null);
 
   const illustrations = lesson.assets.filter((asset) => asset.kind === 'illustration');
   const ressources = lesson.assets.filter((asset) => asset.kind === 'ressource');
@@ -546,6 +547,26 @@ export function CoursDetail({
   const coursNecessiteVisionnage = lesson.kind === 'video' || Boolean(lesson.resourceUrl);
   const coursVisionnable = Boolean(lesson.resourceUrl);
   const peutMarquer = !coursNecessiteVisionnage || (coursVisionnable && visionnageTermine);
+
+  function allerAuLecteur() {
+    window.setTimeout(() => lecteurRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
+
+  function lireVideoComplementaire(video: RessourceCours) {
+    setVideoRessource(video);
+    setIllustration(null);
+    allerAuLecteur();
+  }
+
+  function choisirIllustration(index: number) {
+    if (illustration === index) {
+      setIllustration(null);
+      return;
+    }
+    setIllustration(index);
+    setVideoRessource(null);
+    allerAuLecteur();
+  }
 
   useEffect(() => {
     setSocialEtat(social);
@@ -770,25 +791,12 @@ export function CoursDetail({
               )}
             </div>
 
-            {ressources.length > 0 && (
-              <div className="course-resources-first" aria-label="Ressources du cours">
-                <div className="course-resources-first-head">
-                  <span><Icon nom="layers" taille={14} /> <b>Ressources</b></span>
-                  <a href="#course-resources">Ouvrir la liste</a>
-                </div>
-                <div className="course-resources-first-list">
-                  {ressources.slice(0, 3).map((ressource) => (
-                    <span key={ressource.id} className="course-resource-chip">
-                      <Icon nom={ressource.type === 'video' ? 'video' : ressource.type === 'image' ? 'image' : 'file'} taille={12} />
-                      {ressource.title}
-                    </span>
-                  ))}
-                  {ressources.length > 3 && <span className="xs faint">+ {ressources.length - 3}</span>}
-                </div>
-              </div>
-            )}
-
-            <div className={`card course-player-card ${classeFormat}`} style={{ overflow: 'hidden' }}>
+            <div
+              ref={lecteurRef}
+              id="course-player"
+              className={`card course-player-card ${classeFormat}`}
+              style={{ overflow: 'hidden' }}
+            >
               <Lecteur
                 key={`${lesson.id}-${alternative?.id ?? 'principal'}`}
                 utilisateurId={utilisateurId}
@@ -909,7 +917,7 @@ export function CoursDetail({
               </div>
             )}
 
-            {/* Ordre prototype conservé : ressources d'abord, vidéos ensuite. */}
+            {/* Les ressources restent sous le lecteur principal, comme dans le parcours du prototype. */}
             {ressources.length > 0 && (
               <div className="card mt16" id="course-resources">
                 <div className="card-head"><h3>Ressources complémentaires</h3><span className="xs faint">{ressources.length} fichier(s)</span></div>
@@ -924,8 +932,8 @@ export function CoursDetail({
                         <div className="xs faint">{LIBELLE_TYPE[ressource.type]}{ressource.size ? ` · ${ressource.size}` : ''}</div>
                       </div>
                       {ressource.type === 'video' ? (
-                        <button className="btn btn-ghost btn-sm" onClick={() => { setVideoRessource(ressource); setIllustration(null); }}>
-                          <Icon nom="play" taille={14} /> Lire
+                        <button className="btn btn-ghost btn-sm" type="button" onClick={() => lireVideoComplementaire(ressource)}>
+                          <Icon nom="play" taille={14} /> Lire dans le lecteur
                         </button>
                       ) : ressource.url ? (
                         <button className="btn btn-ghost btn-sm" onClick={() => setVisionneuse(ressource)} title={`Télécharger ${ressource.title}`}>
@@ -948,14 +956,14 @@ export function CoursDetail({
                     <div
                       key={video.id}
                       className={`vid-card ${illustration === index ? 'on' : ''}`}
-                      onClick={() => { setIllustration(illustration === index ? null : index); setVideoRessource(null); }}
+                      onClick={() => choisirIllustration(index)}
                       role="button"
+                      aria-pressed={illustration === index}
                       tabIndex={0}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
-                          setIllustration(illustration === index ? null : index);
-                          setVideoRessource(null);
+                          choisirIllustration(index);
                         }
                       }}
                     >
