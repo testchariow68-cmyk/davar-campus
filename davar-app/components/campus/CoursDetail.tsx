@@ -309,7 +309,6 @@ function PlayerUI({
   const [maximumPourcent, setMaximumPourcent] = useState(0);
   const [lecture, setLecture] = useState(false);
   const [vitesse, setVitesse] = useState(1);
-  const [audio, setAudio] = useState<'fr' | 'en'>('fr');
   const [reglages, setReglages] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
   const menuRef = useRef<HTMLSpanElement | null>(null);
@@ -449,12 +448,11 @@ function PlayerUI({
             </div>
           </div>
           <div>
-            <span className="ps-lb">Audio</span>
+            <span className="ps-lb">Langue audio</span>
             <div className="ps-chips">
-              <button className={`ps-chip ${audio === 'fr' ? 'on' : ''}`} onClick={() => setAudio('fr')}>Français · original</button>
-              <button className={`ps-chip ${audio === 'en' ? 'on' : ''}`} onClick={() => setAudio('en')}>English · doublée</button>
+              <button className="ps-chip on" type="button" disabled>Français · original</button>
             </div>
-            <div className="ps-note">Doublage activé vidéo par vidéo dès qu’une piste doublée est déposée .</div>
+            <div className="ps-note">Les autres langues audio seront ajoutées vidéo par vidéo. La même vidéo et les mêmes commandes seront conservées.</div>
           </div>
         </div>
       )}

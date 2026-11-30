@@ -28,7 +28,9 @@ function ilYA(atMs: number): string {
  * encore non lue ; il disparaît seulement quand le compte serveur arrive à 0.
  * Les notifications lues restent ensuite visibles jusqu'à leur expiration.
  */
-const LIMITE_CLOCHE = 3;
+// Le menu peut contenir l'historique récent ; CSS n'en montre que trois à la fois.
+// Le défilement reste celui du navigateur, sans barre de progression ajoutée.
+const LIMITE_CLOCHE = 20;
 
 export function BellMenu({ initiales, nonLuesInitiales }: { initiales: NotificationAffichee[]; nonLuesInitiales: number }) {
   const [ouvert, setOuvert] = useState(false);
@@ -81,8 +83,8 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
       </button>
 
       {ouvert && (
-        <div className="dd-menu" style={{ minWidth: 320, right: 0, left: 'auto', maxHeight: 'min(70vh, 460px)', overflowY: 'auto' }}>
-          <div className="row between" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
+        <div className="dd-menu notif-dd">
+          <div className="row between notif-dd-head">
             <b style={{ fontSize: 13 }}>Notifications</b>
             {nonLues > 0 && (
               <button className="btn btn-ghost btn-sm" onClick={() => void agir('tout_lire')}>
@@ -90,36 +92,38 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
               </button>
             )}
           </div>
-          {liste.length === 0 && <div className="xs muted" style={{ padding: 14 }}>Aucune notification pour l’instant.</div>}
-          {liste.map((notification) => (
-            <div
-              key={notification.id}
-              className="dd-item"
-              style={{ alignItems: 'flex-start', opacity: notification.lue ? 0.62 : 1 }}
-              onClick={() => {
-                if (!notification.lue) void agir('lire', notification.id);
-              }}
-              onKeyDown={(event) => {
-                if ((event.key === 'Enter' || event.key === ' ') && !notification.lue) {
-                  event.preventDefault();
-                  void agir('lire', notification.id);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            >
-              <Icon nom={notification.kind === 'coach' ? 'message' : notification.kind === 'ai' ? 'sparkles' : 'bell'} taille={15} />
-              <span className="wrap">
-                <span className="notif-title-line">
-                  <b>{notification.titre}</b>
-                  {!notification.lue && <span className="notification-new-signal">New</span>}
+          <div className="notif-scroll" aria-label="Liste des notifications">
+            {liste.length === 0 && <div className="xs muted" style={{ padding: 14 }}>Aucune notification pour l’instant.</div>}
+            {liste.map((notification) => (
+              <div
+                key={notification.id}
+                className="dd-item"
+                style={{ alignItems: 'flex-start', opacity: notification.lue ? 0.62 : 1 }}
+                onClick={() => {
+                  if (!notification.lue) void agir('lire', notification.id);
+                }}
+                onKeyDown={(event) => {
+                  if ((event.key === 'Enter' || event.key === ' ') && !notification.lue) {
+                    event.preventDefault();
+                    void agir('lire', notification.id);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+              >
+                <Icon nom={notification.kind === 'coach' ? 'message' : notification.kind === 'ai' ? 'sparkles' : 'bell'} taille={15} />
+                <span className="wrap">
+                  <span className="notif-title-line">
+                    <b>{notification.titre}</b>
+                    {!notification.lue && <span className="notification-new-signal">New</span>}
+                  </span>
+                  {notification.corps && <div className="xs muted">{notification.corps}</div>}
+                  <div className="xs faint">{ilYA(notification.atMs)}</div>
                 </span>
-                {notification.corps && <div className="xs muted">{notification.corps}</div>}
-                <div className="xs faint">{ilYA(notification.atMs)}</div>
-              </span>
-            </div>
-          ))}
-          <div className="xs faint" style={{ padding: '8px 14px', borderTop: '1px solid var(--line)' }}>
+              </div>
+            ))}
+          </div>
+          <div className="xs faint notif-dd-foot">
             Une notification lue disparaît après 48 heures.
           </div>
         </div>

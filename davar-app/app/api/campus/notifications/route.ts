@@ -26,7 +26,9 @@ export async function POST(request: Request) {
     } else {
       return jsonNoStore({ error: 'action_inconnue' }, 400);
     }
-    const limite = body?.surface === 'bell' ? 3 : 20;
+    // La cloche peut faire défiler l'historique récent ; son CSS n'en expose
+    // que trois lignes à la fois, sans limiter les notifications accessibles.
+    const limite = 20;
     const [liste, nonLues] = await Promise.all([
       listerNotifications(session.db, session.user.id, maintenant, limite),
       compterNonLues(session.db, session.user.id, maintenant),
