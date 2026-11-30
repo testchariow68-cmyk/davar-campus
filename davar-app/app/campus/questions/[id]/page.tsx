@@ -29,15 +29,20 @@ export default async function FilPage({ params }: { params: Promise<{ id: string
     notFound();
   }
 
-  const [messages, config] = await Promise.all([messagesDeConversation(session.db, id), lireConfig(session.db)]);
+  const [conversation, messages, config] = await Promise.all([
+    session.db.execute({ sql: 'SELECT mode FROM conversations WHERE id = ?', args: [id] }),
+    messagesDeConversation(session.db, id),
+    lireConfig(session.db),
+  ]);
   const nom = nomAssistant(config);
+  const estSupport = conversation.rows[0]?.mode === 'support';
 
   return (
     <>
       <Link href="/campus/questions" className="small">
         ← Mes questions
       </Link>
-      <h1 style={{ fontSize: 21, marginTop: 6 }}>Conversation</h1>
+      <h1 style={{ fontSize: 21, marginTop: 6 }}>{estSupport ? 'Discussion en temps réel avec le support' : 'Conversation'}</h1>
 
       <div className="card card-pad mt16">
         <div className="col" style={{ gap: 14 }}>
@@ -49,7 +54,7 @@ export default async function FilPage({ params }: { params: Promise<{ id: string
             >
               {message.auteur !== 'sys' && (
                 <span className="who">
-                  {message.auteur === 'student' ? `Vous · ${heure(message.atMs)}` : message.auteur === 'ai' ? `${nom} · ${heure(message.atMs)}` : `Coach · ${heure(message.atMs)}`}
+                  {message.auteur === 'student' ? `Vous · ${heure(message.atMs)}` : message.auteur === 'ai' ? `${nom} · ${heure(message.atMs)}` : `${estSupport ? 'Support' : 'Coach'} · ${heure(message.atMs)}`}
                 </span>
               )}
               <span className="bubble" style={{ whiteSpace: 'pre-wrap' }}>
@@ -60,10 +65,16 @@ export default async function FilPage({ params }: { params: Promise<{ id: string
         </div>
       </div>
 
-      <p className="xs faint mt16">
-        <Icon nom="clock" taille={12} /> Les conversations avec {nom} sont conservées 90 jours, celles avec
-        votre coach 12 mois.
-      </p>
+      {estSupport ? (
+        <p className="xs faint mt16">
+          <Icon nom="headset" taille={12} /> Discussion directe en temps réel avec le support.
+        </p>
+      ) : (
+        <p className="xs faint mt16">
+          <Icon nom="clock" taille={12} /> Les conversations avec {nom} sont conservées 90 jours, celles avec
+          votre coach 12 mois.
+        </p>
+      )}
     </>
   );
 }

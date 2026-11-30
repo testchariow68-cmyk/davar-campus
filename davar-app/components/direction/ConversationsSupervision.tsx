@@ -108,7 +108,7 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
 
             <div className="row mt16" style={{ gap: 8, flexWrap: 'wrap' }}>
               <button className="btn btn-sm" onClick={() => setOuverts((actuel) => ({ ...actuel, [fil.id]: !actuel[fil.id] }))}>
-                <Icon nom="message" taille={14} /> Répondre en coach
+                <Icon nom="message" taille={14} /> {fil.mode === 'support' ? 'Répondre au client' : 'Répondre en coach'}
               </button>
               {fil.mode === 'ai' && !fil.iaValidee && (
                 <button
@@ -137,7 +137,7 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
                   className="inp"
                   rows={3}
                   maxLength={2000}
-                  placeholder="Votre réponse, au nom du coach…"
+                  placeholder={fil.mode === 'support' ? 'Votre réponse, au nom du support…' : 'Votre réponse, au nom du coach…'}
                   value={reponses[fil.id] ?? ''}
                   onChange={(evenement) => setReponses((actuel) => ({ ...actuel, [fil.id]: evenement.target.value }))}
                 />

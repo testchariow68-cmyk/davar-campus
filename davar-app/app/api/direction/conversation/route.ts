@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     const ligne = fil.rows[0];
     if (!ligne) return jsonNoStore({ error: 'introuvable' }, 404);
     const etudiantId = typeof ligne.user_id === 'string' ? ligne.user_id : '';
+    const estSupport = ligne.mode === 'support';
 
     if (action === 'repondre') {
       const texte = typeof body?.text === 'string' ? body.text.trim() : '';
@@ -41,9 +42,9 @@ export async function POST(request: Request) {
           db,
           {
             userId: etudiantId,
-            kind: 'coach',
-            titre: 'Votre coach a répondu',
-            corps: 'Consultez sa réponse dans votre conversation.',
+            kind: estSupport ? 'support' : 'coach',
+            titre: estSupport ? 'Le support vous a répondu' : 'Votre coach a répondu',
+            corps: estSupport ? 'Consultez la réponse dans votre discussion en temps réel.' : 'Consultez sa réponse dans votre conversation.',
           },
           maintenant
         );

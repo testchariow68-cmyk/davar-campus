@@ -22,8 +22,8 @@ export default async function ConversationsPage() {
         <div>
           <h1 style={{ fontSize: 19 }}>Conversations</h1>
           <p>
-            L’assistant répond en premier niveau. Vous pouvez valider, corriger ou répondre à sa place —
-            et l’étudiant est notifié immédiatement.
+            Les discussions directes du support arrivent ici en temps réel. L’assistant répond en premier niveau ;
+            vous pouvez aussi valider, corriger ou répondre à sa place — l’étudiant est notifié immédiatement.
           </p>
         </div>
       </div>

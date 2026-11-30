@@ -116,7 +116,7 @@ export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   correcteur: ['decider-devoir'],
   assistant: ['decider-devoir'],
   contenu: [],
-  support: [],
+  support: ['repondre-conversation'],
   analyste: [],
   manager: ['repondre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction'],
 };
@@ -167,4 +167,22 @@ export async function lireRoles(db: Db, userId: string): Promise<RoleEquipe[]> {
   const resultat = await db.execute({ sql: 'SELECT staff_roles FROM users WHERE id = ?', args: [userId] });
   const valeur = resultat.rows[0]?.staff_roles;
   return normaliserRoles(typeof valeur === 'string' ? valeur : '');
+}
+
+/**
+ * La discussion directe n'est ouverte que lorsqu'un vrai membre du staff porte
+ * le rôle Support. Le propriétaire n'est pas un conseiller support par défaut,
+ * et les comptes de test ne doivent jamais rendre le canal disponible.
+ */
+export async function supportDisponible(db: Db): Promise<boolean> {
+  const resultat = await db.execute({
+    sql: `SELECT 1 AS present
+          FROM users
+          WHERE role = 'staff'
+            AND status = 'active'
+            AND is_test = 0
+            AND (',' || REPLACE(COALESCE(staff_roles, ''), ' ', '') || ',') LIKE '%,support,%'
+          LIMIT 1`,
+  });
+  return resultat.rows.length > 0;
 }

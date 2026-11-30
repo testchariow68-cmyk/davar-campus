@@ -9,10 +9,15 @@ import { PanneauAide, type Contacts } from './PanneauAide';
  *
  * Il n’est jamais imposé au-dessus du contenu : la personne peut le faire
  * glisser sur un emplacement libre et cette position est retenue sur l’appareil.
- * Un clic ouvre ensuite les canaux réels (discussion enregistrée, WhatsApp,
- * appel et e-mail).
+ * Un clic ouvre ensuite les canaux réels (discussion en temps réel, WhatsApp,
+ * appel, e-mail et report).
  */
-export function SupportFab({ whatsapp, telephone, courriel }: Contacts) {
+export function SupportFab({
+  whatsapp,
+  telephone,
+  courriel,
+  discussionLibelle = 'Discussion en temps réel avec le support',
+}: Contacts & { discussionLibelle?: string }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const glisse = useRef<{ sx: number; sy: number; ox: number; oy: number; bouge: boolean } | null>(null);
@@ -115,8 +120,8 @@ export function SupportFab({ whatsapp, telephone, courriel }: Contacts) {
       <button
         ref={bouton}
         className="fab-sup"
-        title="Glissez pour déplacer · cliquez pour ouvrir l’aide"
-        aria-label="Aide et support — glissez pour déplacer"
+        title={`${discussionLibelle} · glissez pour déplacer · cliquez pour ouvrir l’aide`}
+        aria-label={`${discussionLibelle} — glissez pour déplacer`}
         onPointerDown={appuyer}
         onClick={cliquer}
       >
@@ -126,6 +131,7 @@ export function SupportFab({ whatsapp, telephone, courriel }: Contacts) {
       {ouvert && (
         <PanneauAide
           contacts={{ whatsapp, telephone, courriel }}
+          discussionLibelle={discussionLibelle}
           onFermer={() => setOuvert(false)}
         />
       )}

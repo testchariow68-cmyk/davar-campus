@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import { definirRolesEquipe, listerEquipe } from '../lib/server/direction.ts';
 import { appliquerInvitations, creerInvitation, marquerInvitationUtilisee } from '../lib/server/invitations.ts';
-import { lireRoles, normaliserRoles, peutEcrire, sectionsPour } from '../lib/server/equipe.ts';
+import { lireRoles, normaliserRoles, peutEcrire, sectionsPour, supportDisponible } from '../lib/server/equipe.ts';
 import { pathToFileURL } from 'node:url';
 
 process.env.APP_ENV = 'development';
@@ -82,9 +82,25 @@ test('l’écriture suit le rôle : on ne décide pas ce qu’on n’a pas à d�
   assert.equal(peutEcrire(['correcteur'], 'repondre-conversation'), false);
   assert.equal(peutEcrire(['assistant'], 'decider-devoir'), true);
   assert.equal(peutEcrire(['contenu'], 'decider-devoir'), false);
+  assert.equal(peutEcrire(['support'], 'repondre-conversation'), true, 'le support répond aux discussions directes');
   assert.equal(peutEcrire(['support'], 'decider-devoir'), false);
   assert.equal(peutEcrire(['manager'], 'valider-conversation'), true);
   assert.equal(peutEcrire(['coach'], 'valider-conversation'), false, 'valider la réponse de l’assistant est une supervision');
+});
+
+test('la discussion directe dépend uniquement d’un membre Support actif', async () => {
+  const db = await baseAvecEquipe();
+  assert.equal(await supportDisponible(db), false, 'sans rôle Support, le canal reste indisponible');
+
+  await db.execute({ sql: "UPDATE users SET staff_roles = 'coach,support' WHERE id = 'usr_staff'" });
+  assert.equal(await supportDisponible(db), true, 'un membre actif portant Support ouvre le canal');
+
+  await db.execute({ sql: "UPDATE users SET status = 'suspended' WHERE id = 'usr_staff'" });
+  assert.equal(await supportDisponible(db), false, 'un membre suspendu ne rend pas le canal disponible');
+
+  await db.execute({ sql: "UPDATE users SET status = 'active', is_test = 1 WHERE id = 'usr_staff'" });
+  assert.equal(await supportDisponible(db), false, 'un compte de test ne rend pas le canal disponible');
+  await db.close();
 });
 
 test('normaliserRoles refuse l’inventé et range dans l’ordre du prototype', () => {
