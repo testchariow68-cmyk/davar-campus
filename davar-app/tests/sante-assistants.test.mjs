@@ -38,7 +38,7 @@ test('la santé technique ne dit « relié » que pour ce qui l’est', async ()
 
   const base = etat.services.find((service) => service.cle === 'base');
   assert.equal(base.etat, 'relie', 'la base répond, elle est reliée');
-  assert.match(base.detail, /59 tables/, 'les migrations ont laissé leurs 59 tables (029 ajoute l’ordre personnel de la bibliothèque)');
+  assert.match(base.detail, /60 tables/, 'les migrations ont laissé leurs 60 tables (031 ajoute l’annulation sécurisée du code)');
 
   const stockage = etat.services.find((service) => service.cle === 'stockage');
   assert.equal(stockage.etat, 'en_attente', 'sans clés R2, le stockage est annoncé en attente');

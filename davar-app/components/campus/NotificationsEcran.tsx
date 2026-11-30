@@ -30,28 +30,40 @@ function jour(atMs: number): string {
 /**
  * NOTIFICATIONS — `vNotifs()` du prototype : « Vos formations d'abord, la vie
  * du campus ensuite ». Deux colonnes, un bouton « Tout marquer comme lu », et
- * une ligne qui s'ouvre sur la page concernée quand elle en a une.
+ * une ligne qui confirme la lecture sans ouvrir une page de détail.
  */
 export function NotificationsEcran({ initiales }: { initiales: NotificationAffichee[] }) {
   const router = useRouter();
   const [liste, setListe] = useState(initiales);
 
   async function poster(action: string, id?: string) {
-    const reponse = await fetch('/api/campus/notifications', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action, id, surface: 'page' }),
-    });
-    const donnees = (await reponse.json().catch(() => ({}))) as { notifications?: NotificationAffichee[] };
-    if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
-    else if (action === 'tout_lire') setListe((precedente) => precedente.map((n) => ({ ...n, lue: true })));
-    router.refresh();
+    const listeAvant = liste;
+    // Le retour visuel ne dépend pas du délai réseau : New disparaît dès le
+    // clic, puis la liste renvoyée par le serveur confirme l’écriture.
+    if (action === 'lire' && id) {
+      setListe((actuelle) => actuelle.map((notification) => (notification.id === id ? { ...notification, lue: true } : notification)));
+    } else if (action === 'tout_lire') {
+      setListe((actuelle) => actuelle.map((notification) => ({ ...notification, lue: true })));
+    }
+    try {
+      const reponse = await fetch('/api/campus/notifications', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action, id, surface: 'page' }),
+      });
+      const donnees = (await reponse.json().catch(() => ({}))) as { notifications?: NotificationAffichee[] };
+      if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
+      else if (!reponse.ok) throw new Error('notification refusée');
+      router.refresh();
+    } catch {
+      setListe(listeAvant);
+    }
   }
 
   function ouvrir(notification: NotificationAffichee) {
-    if (!notification.route) return;
+    // Une notification est un signal, pas un lien : le clic confirme seulement
+    // qu’elle a été lue. La personne reste sur l’écran qu’elle consulte.
     if (!notification.lue) void poster('lire', notification.id);
-    router.push(notification.route);
   }
 
   const formations = liste.filter((notification) => FORMATION.includes(notification.kind));
@@ -82,17 +94,25 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
         lignes.map((notification) => (
           <div
             key={notification.id}
-            className={`nt-line ${notification.lue ? '' : 'unread'} ${notification.route ? 'go' : ''}`}
+            className={`nt-line ${notification.lue ? '' : 'unread'}`}
             onClick={() => ouvrir(notification)}
-            title={notification.route ? 'Ouvrir la page concernée' : undefined}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                ouvrir(notification);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            title="Marquer comme lu"
           >
             <div className="row between" style={{ gap: 8 }}>
               <b>{notification.titre}</b>
-              {!notification.lue && <span className="notification-new-signal">Nouveau</span>}
+              {!notification.lue && <span className="notification-new-signal">New</span>}
             </div>
             <span className="xs muted">{notification.corps}</span>
             <span className="xs faint">{jour(notification.atMs)}</span>
-            {notification.route && <Icon nom="chevR" taille={13} />}
+            {!notification.lue && <span className="xs faint">Cliquez pour marquer comme lu</span>}
           </div>
         ))
       )}

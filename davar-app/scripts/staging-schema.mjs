@@ -237,8 +237,15 @@ const MIGRATIONS = [
     ddl: 1, // colonne additive : annulation explicitement demandée par l’étudiant
     creates: [],
   },
+  {
+    version: 31,
+    file: '031_code_secret_annulation.sqlite.sql',
+    sha256: '1442af9dc51f089b28e69ed2860bfd0e0d5e0dbd7a3fa7dc068658e67af48e2d',
+    ddl: 3, // historique empreinté du code précédent, avec deux index de purge/compte
+    creates: ['code_change_rollbacks'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 59; // 028 ajoute l’activité, 029 l’ordre, 030 une colonne additive
+const EXPECTED_TABLE_COUNT = 60; // 031 ajoute l’historique sécurisé d’annulation du code
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

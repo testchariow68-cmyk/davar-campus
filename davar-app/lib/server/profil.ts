@@ -12,7 +12,7 @@
  * code secret revient donc à vérifier l'ancienne clé dérivée, puis à poser la
  * nouvelle — exactement le même mécanisme que la connexion.
  */
-import { hashClientVerifier, isClientVerifier, verifyClientVerifier, type Db } from './auth-core.ts';
+import { hashClientVerifier, hashToken, isClientVerifier, newToken, verifyClientVerifier, type Db } from './auth-core.ts';
 
 export const LONGUEUR_NOM_MIN = 2;
 export const LONGUEUR_NOM_MAX = 21;
@@ -23,6 +23,9 @@ export type ClePreference = (typeof PREFERENCES)[number];
 
 /** Échelles d'affichage proposées — celles du prototype : 90, 100, 110, 125 %. */
 export const ECHELLES = [0.9, 1, 1.1, 1.25] as const;
+
+/** Le lien de sécurité reste utilisable pendant 24 heures, une seule fois. */
+export const DUREE_ANNULATION_CODE_MS = 24 * 60 * 60 * 1000;
 
 export type Preferences = {
   /** Interrupteur « Notifications » du profil. Activé tant que rien n'a été refusé. */
@@ -195,7 +198,7 @@ export async function enregistrerPays(db: Db, userId: string, pays: string): Pro
   return { ok: true, nom: propre };
 }
 
-export type ResultatCode = { ok: true } | { ok: false; erreur: string };
+export type ResultatCode = { ok: true; rollbackToken: string } | { ok: false; erreur: string };
 
 /**
  * Changement de code secret. L'ancien est exigé : sans lui, un appareil volé
@@ -203,6 +206,9 @@ export type ResultatCode = { ok: true } | { ok: false; erreur: string };
  * Toutes les AUTRES sessions sont révoquées — c'est le comportement attendu
  * après un changement de code, et le prototype le promet (« vos autres
  * appareils devront se reconnecter »).
+ *
+ * Le serveur garde uniquement l'empreinte du code précédent dans une ligne
+ * d'annulation à usage unique. Le code en clair ne quitte jamais le navigateur.
  */
 export async function changerCodeSecret(
   db: Db,
@@ -238,8 +244,141 @@ export async function changerCodeSecret(
   if (!verification.ok) return { ok: false, erreur: 'code_actuel_incorrect' };
 
   const nouveau = await hashClientVerifier(options.nouveauVerifier, reglages);
-  await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [nouveau, options.userId] });
-  await db.execute({ sql: 'DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', args: [options.userId, options.tokenActuel] });
+  const rollbackToken = newToken(32);
+  const rollbackHash = await hashToken(rollbackToken);
+  const tokenActuelHash = await hashToken(options.tokenActuel);
+
+  await db.batch(
+    [
+      // Une nouvelle modification invalide les liens d'annulation précédents :
+      // ils ne doivent jamais pouvoir ramener un code plus ancien que le dernier.
+      {
+        sql: 'UPDATE code_change_rollbacks SET used_at_ms = ? WHERE user_id = ? AND used_at_ms IS NULL',
+        args: [maintenant, options.userId],
+      },
+      {
+        sql: `INSERT INTO code_change_rollbacks(
+                token_hash, user_id, previous_password_hash, expected_password_hash,
+                created_at_ms, expires_at_ms, used_at_ms
+              ) VALUES (?,?,?,?,?,?,NULL)`,
+        args: [
+          rollbackHash,
+          options.userId,
+          stocke,
+          nouveau,
+          maintenant,
+          maintenant + DUREE_ANNULATION_CODE_MS,
+        ],
+      },
+      {
+        sql: 'UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?',
+        args: [nouveau, options.userId, stocke],
+      },
+      // Le bon jeton est son empreinte SHA-256, comme dans toute la gestion de
+      // session. L'appareil courant reste connecté ; les autres sont fermés.
+      {
+        sql: 'DELETE FROM sessions WHERE user_id = ? AND token_hash NOT IN (?, ?)',
+        // Les sessions récentes stockent le SHA-256 du cookie. La seconde
+        // valeur conserve la compatibilité avec les lignes historiques qui
+        // avaient reçu le jeton brut ; aucun nouveau jeton brut n’est écrit.
+        args: [options.userId, tokenActuelHash, options.tokenActuel],
+      },
+    ],
+    'write'
+  );
+  return { ok: true, rollbackToken };
+}
+
+export type AnnulationCodeSecret = { userId: string; nom: string; expiresAtMs: number };
+
+/** Lit un lien sans le consommer : la page de confirmation peut être ouverte par un scanner d'e-mail. */
+export async function lireAnnulationCodeSecret(
+  db: Db,
+  token: string,
+  maintenant = Date.now()
+): Promise<AnnulationCodeSecret | null> {
+  if (typeof token !== 'string' || token.length < 20 || token.length > 200) return null;
+  const tokenHash = await hashToken(token);
+  const resultat = await db.execute({
+    sql: `SELECT r.user_id, u.display_name, r.expires_at_ms
+          FROM code_change_rollbacks r JOIN users u ON u.id = r.user_id
+          WHERE r.token_hash = ? AND r.used_at_ms IS NULL AND r.expires_at_ms > ?
+            AND u.password_hash = r.expected_password_hash`,
+    args: [tokenHash, maintenant],
+  });
+  const ligne = resultat.rows[0];
+  if (!ligne) return null;
+  return {
+    userId: texte(ligne.user_id) ?? '',
+    nom: texte(ligne.display_name) ?? 'votre compte',
+    expiresAtMs: entier(ligne.expires_at_ms) ?? 0,
+  };
+}
+
+/** Restaure l'empreinte précédente et ferme toutes les sessions : opération anti-intrusion. */
+export async function annulerChangementCodeSecret(
+  db: Db,
+  token: string,
+  maintenant = Date.now()
+): Promise<{ ok: true } | { ok: false; erreur: string }> {
+  if (typeof token !== 'string' || token.length < 20 || token.length > 200) return { ok: false, erreur: 'lien_invalide' };
+  const tokenHash = await hashToken(token);
+  const resultat = await db.execute({
+    sql: `SELECT user_id, previous_password_hash, expected_password_hash
+          FROM code_change_rollbacks
+          WHERE token_hash = ? AND used_at_ms IS NULL AND expires_at_ms > ?`,
+    args: [tokenHash, maintenant],
+  });
+  const ligne = resultat.rows[0];
+  const userId = texte(ligne?.user_id);
+  const precedent = texte(ligne?.previous_password_hash);
+  const attendu = texte(ligne?.expected_password_hash);
+  if (!userId || !precedent || !attendu) return { ok: false, erreur: 'lien_invalide' };
+
+  // Les trois écritures vivent dans la même transaction. Le lien n’est marqué
+  // comme consommé que si le vérificateur attendu est encore celui du compte :
+  // une modification plus récente ne peut donc ni être écrasée ni être fermée
+  // par un ancien e-mail.
+  await db.batch(
+    [
+      {
+        sql: `UPDATE users
+              SET password_hash = ?
+              WHERE id = ? AND password_hash = ?
+                AND EXISTS (
+                  SELECT 1 FROM code_change_rollbacks
+                  WHERE token_hash = ? AND user_id = ? AND used_at_ms IS NULL AND expires_at_ms > ?
+                )`,
+        args: [precedent, userId, attendu, tokenHash, userId, maintenant],
+      },
+      {
+        sql: `UPDATE code_change_rollbacks
+              SET used_at_ms = ?
+              WHERE token_hash = ? AND used_at_ms IS NULL AND expires_at_ms > ?
+                AND EXISTS (
+                  SELECT 1 FROM users
+                  WHERE users.id = code_change_rollbacks.user_id
+                    AND users.password_hash = code_change_rollbacks.previous_password_hash
+                )`,
+        args: [maintenant, tokenHash, maintenant],
+      },
+      {
+        sql: `DELETE FROM sessions
+              WHERE user_id = ?
+                AND EXISTS (
+                  SELECT 1 FROM code_change_rollbacks
+                  WHERE token_hash = ? AND used_at_ms = ?
+                )`,
+        args: [userId, tokenHash, maintenant],
+      },
+    ],
+    'write'
+  );
+  const consomme = await db.execute({
+    sql: 'SELECT used_at_ms FROM code_change_rollbacks WHERE token_hash = ? AND used_at_ms = ?',
+    args: [tokenHash, maintenant],
+  });
+  if (consomme.rows.length !== 1) return { ok: false, erreur: 'code_deja_modifie' };
   return { ok: true };
 }
 

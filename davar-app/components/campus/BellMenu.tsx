@@ -44,6 +44,17 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
   }, [ouvert]);
 
   async function agir(action: 'lire' | 'tout_lire', id?: string) {
+    const listeAvant = liste;
+    const nonLuesAvant = nonLues;
+    // Optimiste : « New » et le point doivent disparaître au même instant que
+    // le clic. La réponse serveur reste l’autorité et corrige l’état si besoin.
+    if (action === 'lire' && id) {
+      setListe((actuelle) => actuelle.map((notification) => (notification.id === id ? { ...notification, lue: true } : notification)));
+      setNonLues((actuel) => Math.max(0, actuel - 1));
+    } else if (action === 'tout_lire') {
+      setListe((actuelle) => actuelle.map((notification) => ({ ...notification, lue: true })));
+      setNonLues(0);
+    }
     try {
       const reponse = await fetch('/api/campus/notifications', {
         method: 'POST',
@@ -53,7 +64,10 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
       const donnees = (await reponse.json().catch(() => ({}))) as { nonLues?: number; notifications?: NotificationAffichee[] };
       if (typeof donnees.nonLues === 'number') setNonLues(donnees.nonLues);
       if (Array.isArray(donnees.notifications)) setListe(donnees.notifications.slice(0, LIMITE_CLOCHE));
+      else if (!reponse.ok) throw new Error('notification refusée');
     } catch {
+      setListe(listeAvant);
+      setNonLues(nonLuesAvant);
       /* le clic suivant retentera */
     }
   }
@@ -81,15 +95,24 @@ export function BellMenu({ initiales, nonLuesInitiales }: { initiales: Notificat
               key={notification.id}
               className="dd-item"
               style={{ alignItems: 'flex-start', opacity: notification.lue ? 0.62 : 1 }}
-              onClick={async () => {
-                if (!notification.lue) await agir('lire', notification.id);
-                if (notification.route) window.location.href = notification.route;
+              onClick={() => {
+                if (!notification.lue) void agir('lire', notification.id);
               }}
+              onKeyDown={(event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && !notification.lue) {
+                  event.preventDefault();
+                  void agir('lire', notification.id);
+                }
+              }}
+              role="button"
+              tabIndex={0}
             >
               <Icon nom={notification.kind === 'coach' ? 'message' : notification.kind === 'ai' ? 'sparkles' : 'bell'} taille={15} />
               <span className="wrap">
-                <b style={{ fontSize: 12.5 }}>{notification.titre}</b>
-                {!notification.lue && <span className="notification-new-signal">Nouveau</span>}
+                <span className="notif-title-line">
+                  <b>{notification.titre}</b>
+                  {!notification.lue && <span className="notification-new-signal">New</span>}
+                </span>
                 {notification.corps && <div className="xs muted">{notification.corps}</div>}
                 <div className="xs faint">{ilYA(notification.atMs)}</div>
               </span>

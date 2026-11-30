@@ -41,13 +41,13 @@ export type Notification = {
 };
 
 /**
- * OÙ MÈNE UNE NOTIFICATION — la table du prototype, et rien d'autre.
+ * MÉTADONNÉE DE NOTIFICATION — la table du prototype, et rien d'autre.
  *
- * Le prototype (`notifRoute`) ne met un lien QUE là où l'on peut agir : une
- * réponse de coach ramène à « Mes questions », une décision de devoir ramène
- * à « Mes formations ». Les notifications purement informatives — distinction,
- * motivation, nouvelle ressource — ne mènent nulle part : elles se lisent,
- * point. Rien n'est inventé ici : chaque ligne reproduit le prototype.
+ * Le prototype (`notifRoute`) associait une destination aux alertes actionnables.
+ * Cette destination reste conservée pour l'historique et les intégrations, mais
+ * l'interface Campus actuelle ne transforme plus une notification en navigation :
+ * le clic confirme seulement la lecture. Les alertes purement informatives —
+ * distinction, motivation, nouvelle ressource — restent sans destination.
  */
 const ROUTES: Record<string, string | null> = {
   coach: '/campus/questions',

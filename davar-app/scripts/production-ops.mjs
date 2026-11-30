@@ -417,6 +417,7 @@ async function purge(confirmation) {
     { sql: 'DELETE FROM course_lessons' },
     { sql: 'DELETE FROM course_modules' },
     { sql: 'DELETE FROM email_tokens' },
+    { sql: 'DELETE FROM code_change_rollbacks' },
     { sql: 'DELETE FROM rate_limits' },
     { sql: 'DELETE FROM ops_events' },
     { sql: 'DELETE FROM ops_counters' },

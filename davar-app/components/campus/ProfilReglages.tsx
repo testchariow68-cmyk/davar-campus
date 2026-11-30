@@ -63,6 +63,7 @@ export function ProfilReglages({
   const [photo, setPhoto] = useState(photoUrl);
   const [enCours, setEnCours] = useState<string | null>(null);
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
+  const [securiteCode, setSecuriteCode] = useState<'envoye' | 'non-envoye' | null>(null);
 
   const [ancien, setAncien] = useState('');
   const [nouveau, setNouveau] = useState('');
@@ -73,7 +74,7 @@ export function ProfilReglages({
 
   const initiale = (nom.trim()[0] ?? '?').toUpperCase();
 
-  async function appeler(corps: Record<string, unknown>): Promise<{ ok?: boolean; message?: string; erreur?: string }> {
+  async function appeler(corps: Record<string, unknown>): Promise<{ ok?: boolean; message?: string; erreur?: string; mailEnvoye?: boolean }> {
     try {
       const reponse = await fetch('/api/campus/profil', {
         method: 'POST',
@@ -219,6 +220,7 @@ export function ProfilReglages({
         setAncien('');
         setNouveau('');
         setConfirmation('');
+        setSecuriteCode(reponse.mailEnvoye === false ? 'non-envoye' : 'envoye');
         annoncer(reponse.message ?? 'Code secret changé.', true);
       } else {
         annoncer(reponse.message ?? messageErreur(reponse.erreur), false);
@@ -398,6 +400,20 @@ export function ProfilReglages({
           >
             <Icon nom="lock" taille={14} /> {enCours === 'code' ? 'Mise à jour…' : 'Changer le code secret'}
           </button>
+          {securiteCode === 'envoye' && (
+            <div className="profile-security-note mt12" role="status">
+              <Icon nom="shieldCheck" taille={16} />
+              <span>
+                <b>E-mail de sécurité envoyé.</b> Gardez-le : si ce n’était pas vous, utilisez son lien « restaurer mon ancien code PIN » dans les 24 heures.
+              </span>
+            </div>
+          )}
+          {securiteCode === 'non-envoye' && (
+            <div className="profile-security-note warning mt12" role="alert">
+              <Icon nom="shield" taille={16} />
+              <span><b>Code changé, mais l’e-mail n’a pas pu partir.</b> Contactez immédiatement le support pour sécuriser votre compte.</span>
+            </div>
+          )}
           <div className="xs faint mt8">
             Le calcul se fait dans votre navigateur : votre code secret ne quitte jamais votre appareil.
           </div>
