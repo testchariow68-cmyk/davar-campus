@@ -135,7 +135,7 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">WhatsApp</span>
-                <small>Ouvre le canal WhatsApp enregistré.</small>
+                <small>Réponse rapide sur WhatsApp.</small>
               </span>
             </a>
             <a className="sp-btn" href={hrefTelephone(contacts.telephone)} data-support-action="appel">
@@ -152,7 +152,7 @@ export function PanneauAide({
                 <Icon nom="mail" taille={15} />
               </span>
               <span className="wrap">
-                <span className="lb">Envoyer un e-mail</span>
+                <span className="lb">Écrire un mail au support</span>
                 <small>{contacts.courriel}</small>
               </span>
             </a>

@@ -41,8 +41,8 @@ export default async function MesQuestionsPage() {
             <Icon nom="message" taille={24} />
             <h3 className="mt16">Aucune question pour l&apos;instant</h3>
             <p className="muted small mt8">
-              Depuis un module, posez votre question : {nom} répond immédiatement, et votre coach sous
-              48 heures si besoin.
+              Depuis un module, posez votre question : {nom} répond immédiatement tandis que votre Coach répond
+              sous 48 h maximum.
             </p>
             <Link href="/campus/formations" className="btn btn-primary mt16">
               <Icon nom="cap" taille={15} /> Aller à mes formations

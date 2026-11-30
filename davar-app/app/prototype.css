@@ -2890,9 +2890,6 @@ img, video, iframe, object { max-width: 100%; }
 .account-country b, .account-country small { display: block; overflow-wrap: anywhere; }
 .account-country small { margin-top: 2px; color: var(--muted); font-size: 10.5px; }
 .account-country > svg { flex: none; color: var(--green); }
-.account-phone { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; padding: 9px 12px; border: 1px dashed var(--line2); border-radius: 10px; color: var(--muted); }
-.account-phone b { color: var(--txt); font-size: 12px; overflow-wrap: anywhere; text-align: right; }
-
 .fab-sup { touch-action: none; user-select: none; cursor: grab; }
 .fab-sup.dragging { cursor: grabbing; transform: scale(.94); }
 
@@ -2918,8 +2915,6 @@ img, video, iframe, object { max-width: 100%; }
   .settings-layout > .card { min-width: 0; padding: 14px; }
   .settings-scale-row { flex-direction: column; gap: 8px; }
   .settings-scale-options { width: 100%; justify-content: flex-start; }
-  .account-phone { align-items: flex-start; flex-direction: column; }
-  .account-phone b { text-align: left; }
   .profile-menu { right: -4px; }
   .course-player-card .player-box.r-169,
   .course-player-card .player-box.r-43 { width: 100%; max-width: 100%; margin-inline: 0; }

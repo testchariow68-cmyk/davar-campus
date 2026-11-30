@@ -35,7 +35,6 @@ export default async function ParametresPage() {
         }}
         echelleInitiale={profil.preferences.echelle}
         notificationsInitiales={profil.preferences.notifications}
-        telephoneInitial={profil.telephone}
         paysInitial={profil.pays}
         empreinteActive={empreinte.active}
         utilisateurId={session.reel.id}

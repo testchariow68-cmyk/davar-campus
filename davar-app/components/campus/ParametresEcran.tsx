@@ -33,14 +33,13 @@ function drapeauPour(pays: string): string {
 
 /**
  * PARAMÈTRES — `vSettings()` du prototype : apparence, notifications, pays
- * enregistré et moyens de nous joindre. Le téléphone et le pays sont affichés
- * comme des données de compte : cette page ne les modifie plus.
+ * enregistré et moyens de nous joindre. Le téléphone n'est pas une donnée de
+ * cette page : il se gère uniquement dans la configuration du profil.
  */
 export function ParametresEcran({
   contacts,
   echelleInitiale,
   notificationsInitiales,
-  telephoneInitial,
   paysInitial,
   empreinteActive,
   utilisateurId,
@@ -48,7 +47,6 @@ export function ParametresEcran({
   contacts: Contacts;
   echelleInitiale: number;
   notificationsInitiales: boolean;
-  telephoneInitial: string;
   paysInitial: string;
   empreinteActive: boolean;
   utilisateurId: string;
@@ -183,10 +181,6 @@ export function ParametresEcran({
             <small>Pays enregistré sur votre compte</small>
           </span>
           <Icon nom="checkCircle" taille={17} />
-        </div>
-        <div className="account-phone">
-          <span className="small">Téléphone enregistré</span>
-          <b>{telephoneInitial || 'Non renseigné'}</b>
         </div>
         {message && (
           <div className="xs faint mt8" role="status">

@@ -103,7 +103,7 @@ export function AssistantPanel({
         </button>
       )}
       <div className="xs faint" style={{ textAlign: 'center' }}>
-        {nom} répond immédiatement · Coach humain sous 48 h
+        {nom} répond immédiatement tandis que votre Coach répond sous 48 h maximum
       </div>
 
       {ouvert && (
