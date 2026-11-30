@@ -2241,16 +2241,30 @@ img, video, iframe, object { max-width: 100%; }
 .login-glass { padding-inline: clamp(12px, 3vw, 48px); }
 .lg-anneau { width: clamp(64px, 7vw, 92px); max-width: 20vw; }
 .gcard {
-  width: min(100%, 820px);
-  max-width: none;
-  padding-inline: clamp(20px, 4vw, 60px);
+  width: min(100%, 520px);
+  max-width: 520px;
+  min-height: clamp(420px, 36vw, 520px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: clamp(20px, 3.5vw, 40px);
 }
 @media (max-width: 767px) {
   .lg-anneau { width: clamp(60px, 18vw, 84px); max-width: 24vw; }
   .gcard {
     width: min(100%, calc(100vw - 24px));
+    min-height: 0;
     padding: 22px clamp(18px, 5vw, 32px);
   }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .login-glass { padding-top: 8px; padding-bottom: 28px; }
+  .gcard { width: min(100%, 520px); min-height: 0; margin-top: 20px; }
+
+  /* Le halo se contracte en paysage : la marque et sa progression restent
+     plus petites que son diamètre, y compris pendant le battement à .92. */
+  .splash-logo { width: min(300px, 68vw, 62svh); max-width: 78vw; }
+  .splash-progress { width: min(260px, 58vw, 54svh); }
 }
 
 /* Profil : surfaces différenciées, texte à contraste élevé et zone de sortie
