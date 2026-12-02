@@ -110,6 +110,8 @@ test('une discussion directe exige un membre Support actif', async () => {
       ),
       /support_indisponible/
     );
+    const fils = await db.execute("SELECT id FROM conversations WHERE user_id = 'u-eleve' AND mode = 'support'");
+    assert.equal(fils.rows.length, 0, 'aucun fil de discussion directe ne doit être créé sans conseiller');
   } finally {
     await db.close();
   }

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Icon } from '@/components/campus/Icon';
-import type { NomIcone } from '@/components/campus/Icon';
+import { BadgeSymbole } from '@/components/campus/BadgeSymbole';
 import { currentSession } from '@/lib/server/auth';
 import { badgesDeEtudiant, catalogueBadges, installerCatalogue } from '@/lib/server/recompenses';
 import { listUserTrainings } from '@/lib/server/campus';
@@ -55,7 +55,7 @@ export default async function DistinctionsPage() {
           <div className="reward-list card">
             {obtenus.map((badge) => (
               <div key={badge.id} className="reward-row reward-row-earned">
-                <span className="reward-icon earned"><Icon nom={badge.icon as NomIcone} taille={21} /></span>
+                <span className="reward-icon earned"><BadgeSymbole icon={badge.icon} assetSvg={badge.personnalise?.assetSvg} alt={badge.personnalise?.assetAlt ?? badge.name} taille={21} /></span>
                 <span className="wrap">
                   <b>{badge.name}</b>
                   {badge.shortText && <small>{badge.shortText}</small>}
@@ -84,7 +84,7 @@ export default async function DistinctionsPage() {
           <div className="reward-list card">
             {aConquerir.map((badge) => (
               <div key={badge.id} className="reward-row reward-row-locked">
-                <span className="reward-icon locked"><Icon nom={badge.icon as NomIcone} taille={20} /></span>
+                <span className="reward-icon locked"><BadgeSymbole icon={badge.icon} assetSvg={badge.personnalise?.assetSvg} alt={badge.personnalise?.assetAlt ?? badge.name} taille={20} /></span>
                 <span className="wrap">
                   <b>{badge.name}</b>
                   <small>{badge.description}</small>

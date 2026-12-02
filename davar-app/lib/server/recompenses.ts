@@ -12,6 +12,7 @@
  */
 import type { Db } from './auth-core';
 import { notifier } from './notifications.ts';
+import { genererSymboleBadge, type FournisseurSymboleBadge } from './badge-assets.ts';
 
 function texte(valeur: unknown, defaut = ''): string {
   return typeof valeur === 'string' ? valeur : defaut;
@@ -34,6 +35,25 @@ export type DefinitionBadge = {
   trainingId: string | null;
   position: number;
   autoRule: string | null;
+  /** Présent uniquement pour une définition ajoutée depuis la Direction. */
+  personnalise?: {
+    fonction: string;
+    moment: string;
+    conditions: string;
+    assetSvg: string;
+    assetAlt: string;
+    fournisseur: FournisseurSymboleBadge;
+    creePar: string;
+    creeLeMs: number;
+  };
+};
+
+export type CreationBadgePersonnalise = {
+  label: string;
+  fonction: string;
+  moment: string;
+  conditions: string;
+  creePar: string;
 };
 
 /**
@@ -150,6 +170,89 @@ export async function installerCatalogue(db: Db, formations: Array<{ id: string;
   return posees;
 }
 
+function champBadgePersonnalise(valeur: unknown, maximum: number, uneLigne = false): string {
+  if (typeof valeur !== 'string') return '';
+  const propre = valeur.replace(/\r\n?/g, '\n').trim();
+  return (uneLigne ? propre.replace(/\s+/g, ' ') : propre).slice(0, maximum);
+}
+
+/**
+ * Ajoute une définition sans toucher au catalogue du prototype. Les quatre
+ * champs métier sont ceux saisis par le propriétaire : ils sont conservés tels
+ * quels et ne deviennent jamais une règle automatique inventée par l'IA.
+ */
+export async function creerBadgePersonnalise(
+  db: Db,
+  champs: CreationBadgePersonnalise,
+  maintenant = Date.now(),
+  fetchImpl: typeof fetch = fetch
+): Promise<DefinitionBadge> {
+  const label = champBadgePersonnalise(champs.label, 80, true);
+  const fonction = champBadgePersonnalise(champs.fonction, 400);
+  const moment = champBadgePersonnalise(champs.moment, 200);
+  const conditions = champBadgePersonnalise(champs.conditions, 1_000);
+  const creePar = champBadgePersonnalise(champs.creePar, 120, true);
+  if (label.length < 2 || fonction.length < 3 || moment.length < 2 || conditions.length < 3 || !creePar) {
+    throw new Error('badge_input_invalide');
+  }
+
+  const position = await db.execute('SELECT COALESCE(MAX(position), 0) + 1 AS prochaine FROM badge_defs');
+  const prochaine = entier(position.rows[0]?.prochaine, 0);
+  const id = `BADGE_CUSTOM_${maintenant.toString(36).toUpperCase()}_${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const symbole = await genererSymboleBadge({ label, fonction, moment, conditions }, fetchImpl);
+
+  await db.batch(
+    [
+      {
+        sql: `INSERT INTO badge_defs(id, name, cat, icon, description, short_text, emotion_text, training_id, position, auto_rule)
+              VALUES (?, ?, 'personnalise', 'award', ?, NULL, NULL, NULL, ?, NULL)`,
+        args: [id, label, fonction, prochaine],
+      },
+      {
+        sql: `INSERT INTO badge_custom_defs(
+                badge_id, function_text, award_moment, conditions_text, asset_svg, asset_alt,
+                generation_provider, created_by, created_at_ms
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          id,
+          fonction,
+          moment,
+          conditions,
+          symbole.svg,
+          `${label} — symbole`,
+          symbole.provider,
+          creePar,
+          maintenant,
+        ],
+      },
+    ],
+    'write'
+  );
+
+  return {
+    id,
+    name: label,
+    cat: 'personnalise',
+    icon: 'award',
+    description: fonction,
+    shortText: null,
+    emotionText: null,
+    trainingId: null,
+    position: prochaine,
+    autoRule: null,
+    personnalise: {
+      fonction,
+      moment,
+      conditions,
+      assetSvg: symbole.svg,
+      assetAlt: `${label} — symbole`,
+      fournisseur: symbole.provider,
+      creePar,
+      creeLeMs: maintenant,
+    },
+  };
+}
+
 export async function attribuerBadge(
   db: Db,
   options: {
@@ -213,15 +316,28 @@ export async function attribuerBadge(
 
 export type BadgeObtenu = DefinitionBadge & { obtenuLeMs: number; source: string };
 
-export async function badgesDeEtudiant(db: Db, userId: string): Promise<BadgeObtenu[]> {
-  const lignes = await db.execute({
-    sql: `SELECT d.id, d.name, d.cat, d.icon, d.description, d.short_text, d.emotion_text, d.training_id,
-                 d.position, d.auto_rule, a.at_ms, a.source
-          FROM badge_awards a JOIN badge_defs d ON d.id = a.badge_id
-          WHERE a.user_id = ? ORDER BY a.at_ms DESC`,
-    args: [userId],
-  });
-  return lignes.rows.map((row) => ({
+function personnaliseDepuisLigne(row: Record<string, unknown>): DefinitionBadge['personnalise'] {
+  const assetSvg = texte(row.custom_asset_svg);
+  const badgeId = texte(row.id);
+  const fonction = texte(row.custom_function);
+  const moment = texte(row.custom_award_moment);
+  const conditions = texte(row.custom_conditions);
+  if (!assetSvg || !badgeId || !fonction || !moment || !conditions) return undefined;
+  const fournisseur = texte(row.custom_generation_provider, 'fallback');
+  return {
+    fonction,
+    moment,
+    conditions,
+    assetSvg,
+    assetAlt: texte(row.custom_asset_alt, `${texte(row.name, 'Badge')} — symbole`),
+    fournisseur: fournisseur === 'gemini' || fournisseur === 'qwen' ? fournisseur : 'fallback',
+    creePar: texte(row.custom_created_by),
+    creeLeMs: entier(row.custom_created_at_ms),
+  };
+}
+
+function definitionDepuisLigne(row: Record<string, unknown>): DefinitionBadge {
+  const definition: DefinitionBadge = {
     id: texte(row.id),
     name: texte(row.name),
     cat: texte(row.cat),
@@ -232,25 +348,38 @@ export async function badgesDeEtudiant(db: Db, userId: string): Promise<BadgeObt
     trainingId: texte(row.training_id) || null,
     position: entier(row.position),
     autoRule: texte(row.auto_rule) || null,
+  };
+  const personnalise = personnaliseDepuisLigne(row);
+  if (personnalise) definition.personnalise = personnalise;
+  return definition;
+}
+
+const SELECT_BADGES = `
+  SELECT d.id, d.name, d.cat, d.icon, d.description, d.short_text, d.emotion_text, d.training_id,
+         d.position, d.auto_rule,
+         c.function_text AS custom_function, c.award_moment AS custom_award_moment,
+         c.conditions_text AS custom_conditions, c.asset_svg AS custom_asset_svg,
+         c.asset_alt AS custom_asset_alt, c.generation_provider AS custom_generation_provider,
+         c.created_by AS custom_created_by, c.created_at_ms AS custom_created_at_ms`;
+
+export async function badgesDeEtudiant(db: Db, userId: string): Promise<BadgeObtenu[]> {
+  const lignes = await db.execute({
+    sql: `${SELECT_BADGES}, a.at_ms, a.source
+          FROM badge_awards a JOIN badge_defs d ON d.id = a.badge_id
+          LEFT JOIN badge_custom_defs c ON c.badge_id = d.id
+          WHERE a.user_id = ? ORDER BY a.at_ms DESC`,
+    args: [userId],
+  });
+  return lignes.rows.map((row) => ({
+    ...definitionDepuisLigne(row),
     obtenuLeMs: entier(row.at_ms),
     source: texte(row.source, 'auto'),
   }));
 }
 
 export async function catalogueBadges(db: Db): Promise<DefinitionBadge[]> {
-  const lignes = await db.execute('SELECT * FROM badge_defs ORDER BY position');
-  return lignes.rows.map((row) => ({
-    id: texte(row.id),
-    name: texte(row.name),
-    cat: texte(row.cat),
-    icon: texte(row.icon, 'award'),
-    description: texte(row.description) || null,
-    shortText: texte(row.short_text) || null,
-    emotionText: texte(row.emotion_text) || null,
-    trainingId: texte(row.training_id) || null,
-    position: entier(row.position),
-    autoRule: texte(row.auto_rule) || null,
-  }));
+  const lignes = await db.execute({ sql: `${SELECT_BADGES} FROM badge_defs d LEFT JOIN badge_custom_defs c ON c.badge_id = d.id ORDER BY d.position` });
+  return lignes.rows.map((row) => definitionDepuisLigne(row));
 }
 
 /**

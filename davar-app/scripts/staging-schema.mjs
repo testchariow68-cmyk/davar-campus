@@ -251,8 +251,15 @@ const MIGRATIONS = [
     ddl: 3, // deux colonnes d’affectation et l’index de rotation des fils Support
     creates: [],
   },
+  {
+    version: 33,
+    file: '033_badges_personnalises.sqlite.sql',
+    sha256: 'e3476b6307c96d4e3b56866cbdc9bd0ed35816c752971b740165dd4bfdbbddd7',
+    ddl: 2, // catalogue séparé des badges ajoutés et index de lecture chronologique
+    creates: ['badge_custom_defs'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 60; // 032 est additive : elle ne crée aucune table
+const EXPECTED_TABLE_COUNT = 61; // 033 ajoute la table des badges supplémentaires
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

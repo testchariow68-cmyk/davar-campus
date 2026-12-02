@@ -16,7 +16,7 @@ export function SupportFab({
   whatsapp,
   telephone,
   courriel,
-  discussionLibelle = 'Discussion en temps réel avec le support',
+  discussionLibelle = 'Discussion en direct',
 }: Contacts & { discussionLibelle?: string }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);

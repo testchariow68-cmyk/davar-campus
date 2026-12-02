@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Emoji } from '@/components/campus/Emoji';
-import { Icon, type NomIcone } from '@/components/campus/Icon';
+import { Icon } from '@/components/campus/Icon';
+import { BadgeSymbole } from '@/components/campus/BadgeSymbole';
 import { currentSession } from '@/lib/server/auth';
 import { formationActivePour, getTrainingForUser, listTrainingsApercu, listUserTrainings, progressionFormation } from '@/lib/server/campus';
 import { certificatsDeEtudiant } from '@/lib/server/certificats';
@@ -263,7 +264,7 @@ export default async function CampusDashboard() {
           </div>
           <div className="row cp-distinction-line">
             <span className="cp-distinction-icon" aria-hidden="true">
-              <Icon nom={distinction.icon as NomIcone} taille={28} />
+              <BadgeSymbole icon={distinction.icon} assetSvg={distinction.personnalise?.assetSvg} alt={distinction.personnalise?.assetAlt ?? distinction.name} taille={28} />
             </span>
             <div className="wrap">
               <b style={{ fontSize: 14.5 }}>{distinction.name}</b>

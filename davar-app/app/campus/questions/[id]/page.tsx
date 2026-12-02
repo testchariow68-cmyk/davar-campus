@@ -42,7 +42,7 @@ export default async function FilPage({ params }: { params: Promise<{ id: string
       <Link href="/campus/questions" className="small">
         ← Mes questions
       </Link>
-      <h1 style={{ fontSize: 21, marginTop: 6 }}>{estSupport ? 'Discussion en temps réel avec le support' : 'Conversation'}</h1>
+      <h1 style={{ fontSize: 21, marginTop: 6 }}>{estSupport ? 'Discussion en direct' : 'Conversation'}</h1>
 
       <div className="card card-pad mt16">
         <div className="col" style={{ gap: 14 }}>
@@ -67,7 +67,7 @@ export default async function FilPage({ params }: { params: Promise<{ id: string
 
       {estSupport ? (
         <p className="xs faint mt16">
-          <Icon nom="headset" taille={12} /> Discussion directe en temps réel avec le support.
+          <Icon nom="headset" taille={12} /> Discussion en direct avec le support.
         </p>
       ) : (
         <p className="xs faint mt16">

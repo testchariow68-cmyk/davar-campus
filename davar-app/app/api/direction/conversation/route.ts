@@ -70,7 +70,7 @@ export async function POST(request: Request) {
             userId: etudiantId,
             kind: estSupport ? 'support' : 'coach',
             titre: estSupport ? 'Le support vous a répondu' : 'Votre coach a répondu',
-            corps: estSupport ? 'Consultez la réponse dans votre discussion en temps réel.' : 'Consultez sa réponse dans votre conversation.',
+            corps: estSupport ? 'Consultez la réponse dans votre discussion en direct.' : 'Consultez sa réponse dans votre conversation.',
           },
           maintenant
         );

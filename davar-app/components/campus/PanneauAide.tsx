@@ -41,7 +41,7 @@ export function PanneauAide({
   contacts,
   onFermer,
   depart = 'contacts',
-  discussionLibelle = 'Discussion en temps réel avec le support',
+  discussionLibelle = 'Discussion en direct',
 }: {
   contacts: Contacts;
   onFermer: () => void;
@@ -108,7 +108,7 @@ export function PanneauAide({
       if (!actif || !donnees) return;
       if (!donnees.disponible) {
         setMode('unavailable');
-        setRetour('La discussion directe est indisponible pour l’instant : aucun membre du staff support n’est disponible.');
+        setRetour('Discussion en direct indisponible. Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.');
       }
     };
     void rafraichir();
@@ -238,7 +238,7 @@ export function PanneauAide({
           : 'Besoin d’aide ?';
   const description =
     mode === 'unavailable'
-      ? 'La discussion directe est momentanément indisponible.'
+      ? 'La discussion en direct est momentanément indisponible : laissez-nous un message.'
       : mode === 'report'
         ? 'Décrivez le problème : l’équipe est notifiée immédiatement. Réponse sous 48 h maximum.'
         : mode === 'discussion'
@@ -299,7 +299,7 @@ export function PanneauAide({
                 <Icon nom="mail" taille={15} />
               </span>
               <span className="wrap">
-                <span className="lb">Écrire un mail au support</span>
+                <span className="lb">Envoyer un e-mail au support</span>
                 <small>Réponse sous 48 h maximum.</small>
               </span>
             </a>
@@ -309,7 +309,7 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">Report</span>
-                <small>Réponse sous 48 h maximum.</small>
+                <small>Écrivez-nous, on s’occupe du reste.</small>
               </span>
             </button>
           </div>
@@ -318,16 +318,16 @@ export function PanneauAide({
             <div className="banner info" style={{ textAlign: 'left', margin: 0 }}>
               <Icon nom="headset" taille={15} />
               <span className="small">
-                <b>Discussion directe indisponible pour l’instant.</b> Aucun membre du staff support n’est disponible pour le moment.
+                <b>Discussion en direct indisponible.</b> Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.
               </span>
             </div>
             <a className="sp-btn" href={`mailto:${contacts.courriel}`} data-support-action="email">
               <span className="ic"><Icon nom="mail" taille={15} /></span>
-              <span className="wrap"><span className="lb">Écrire un mail au support</span><small>Réponse sous 48 h maximum.</small></span>
+              <span className="wrap"><span className="lb">Envoyer un e-mail au support</span><small>Réponse sous 48 h maximum.</small></span>
             </a>
             <button className="sp-btn" type="button" onClick={() => { setMode('report'); setRetour(null); }} data-support-action="report">
               <span className="ic"><Icon nom="edit" taille={15} /></span>
-              <span className="wrap"><span className="lb">Report</span><small>Réponse sous 48 h maximum.</small></span>
+              <span className="wrap"><span className="lb">Report</span><small>Écrivez-nous, on s’occupe du reste.</small></span>
             </button>
             <button className="sp-btn" type="button" onClick={() => { setMode('contacts'); setRetour(null); }}>
               <span className="ic"><Icon nom="chevL" taille={15} /></span>

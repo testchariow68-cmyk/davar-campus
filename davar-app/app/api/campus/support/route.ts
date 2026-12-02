@@ -86,7 +86,7 @@ export async function POST(request: Request) {
         {
           error: 'support_indisponible',
           disponible: false,
-          message: 'La discussion directe est indisponible pour l’instant : aucun membre du staff support n’est disponible.',
+          message: 'Discussion en direct indisponible. Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.',
         },
         409
       );
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
           {
             error: 'support_indisponible',
             disponible: false,
-            message: 'La discussion directe est indisponible pour l’instant : aucun membre du staff support n’est disponible.',
+            message: 'Discussion en direct indisponible. Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.',
           },
           409
         );
