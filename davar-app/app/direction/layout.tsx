@@ -139,7 +139,7 @@ export default async function DirectionLayout({ children }: { children: React.Re
   return (
     <>
       {session.vueTest && <VueTestBar nom={session.user.displayName} />}
-      <div className={`admin-shell${!estProprietaire ? ' has-ticker' : ''}`}>
+      <div className={`admin-shell ${estProprietaire ? 'is-owner' : 'is-staff'}${!estProprietaire ? ' has-ticker' : ''}`}>
         <SidebarDirection groupes={groupes} />
 
         <div className="admin-main">
