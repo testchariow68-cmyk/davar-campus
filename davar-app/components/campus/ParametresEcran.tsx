@@ -192,7 +192,12 @@ export function ParametresEcran({
       <div className="card card-pad">
         <div className="eyebrow mb8">Support</div>
         <p className="xs muted mb8">La discussion directe se fait en temps réel avec le support ; les e-mails et les reports reçoivent une réponse sous 48 h maximum.</p>
-        <BoutonAide contacts={contacts} libelle="Discussion directe" icone="message" depart="discussion" />
+        <BoutonAide
+          contacts={contacts}
+          libelle="Discussion en temps réel avec le support"
+          icone="message"
+          depart="discussion"
+        />
         <a
           className="btn"
           style={{ width: '100%', marginBottom: 8 }}

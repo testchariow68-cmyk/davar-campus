@@ -12,6 +12,8 @@ export type FilAffiche = {
   mode: string;
   resolue: boolean;
   iaValidee: boolean;
+  supportStaffId?: string | null;
+  supportStaffNom?: string | null;
   dernierMessage: string | null;
   nbMessages: number;
   atMs: number;
@@ -86,7 +88,10 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
                 <span className="badge b-grey">{fil.formation}</span>
                 {fil.module && <span className="badge b-grey">{fil.module}</span>}
                 {fil.mode === 'support' ? (
-                  <span className="badge b-red">support</span>
+                  <>
+                    <span className="badge b-red">support</span>
+                    {fil.supportStaffNom && <span className="badge b-grey">{fil.supportStaffNom}</span>}
+                  </>
                 ) : fil.mode === 'coach' ? (
                   <span className="badge b-gold">coach humain</span>
                 ) : fil.iaValidee ? (

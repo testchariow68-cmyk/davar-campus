@@ -49,7 +49,7 @@ export default function ConversationDetail({
       const reponse = await fetch('/api/direction/piece', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cle }),
+        body: JSON.stringify({ cle, conversationId: fil.id }),
       });
       const donnees = (await reponse.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
       if (!donnees.ok || !donnees.url) {

@@ -1,8 +1,8 @@
 import { currentSession } from '@/lib/server/auth';
 import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
-import { envoyerAuSupport, messagesDeConversation } from '@/lib/server/echanges';
-import { notifierEquipe } from '@/lib/server/notifications';
+import { conversationSupportDeEtudiant, envoyerAuSupport, messagesDeConversation } from '@/lib/server/echanges';
+import { notifier, notifierProprietaire } from '@/lib/server/notifications';
 import { supportDisponible } from '@/lib/server/equipe';
 import { clePropre, stockagePret, urlDepot } from '@/lib/server/stockage';
 
@@ -23,13 +23,8 @@ export async function GET() {
     const disponible = await supportDisponible(session.db);
     if (!disponible) return jsonNoStore({ ok: true, disponible: false, messages: [] });
 
-    const fil = await session.db.execute({
-      sql: `SELECT id FROM conversations
-            WHERE user_id = ? AND mode = 'support' AND resolved = 0
-            ORDER BY updated_at_ms DESC LIMIT 1`,
-      args: [session.user.id],
-    });
-    const conversationId = typeof fil.rows[0]?.id === 'string' ? fil.rows[0].id : null;
+    const fil = await conversationSupportDeEtudiant(session.db, session.user.id);
+    const conversationId = fil?.id ?? null;
     const messages = conversationId ? await messagesDeConversation(session.db, conversationId) : [];
     return jsonNoStore({
       ok: true,
@@ -107,19 +102,23 @@ export async function POST(request: Request) {
           texte,
           fileKey: cle,
           fileName: nom,
+          requiertSupport: mode === 'discussion',
         },
         maintenant
       );
-      await notifierEquipe(
-        session.db,
-        {
-          titre: mode === 'discussion' ? 'Nouveau message dans une discussion support' : 'Nouveau report au support',
-          corps: `${session.user.displayName} a écrit au support${cle ? ' (avec une pièce jointe)' : ''}.`,
-          route: `/direction/conversations/${envoi.conversationId}`,
-          kind: mode === 'discussion' ? 'support' : 'coach',
-        },
-        maintenant
-      );
+      const notification = {
+        titre: mode === 'discussion' ? 'Nouveau message dans une discussion support' : 'Nouveau report au support',
+        corps: `${session.user.displayName} a écrit au support${cle ? ' (avec une pièce jointe)' : ''}.`,
+        route: `/direction/conversations/${envoi.conversationId}`,
+        kind: 'support',
+      };
+      if (envoi.supportStaffId) {
+        await notifier(session.db, { userId: envoi.supportStaffId, ...notification }, maintenant);
+      } else if (mode === 'report') {
+        // Un report reste traçable même lorsqu'aucun conseiller Support n'est
+        // connecté : le propriétaire reçoit le repli annoncé au campus.
+        await notifierProprietaire(session.db, notification, maintenant);
+      }
       return jsonNoStore({
         ok: true,
         conversationId: envoi.conversationId,
@@ -128,9 +127,19 @@ export async function POST(request: Request) {
         message:
           mode === 'discussion'
             ? 'Message transmis dans la discussion en temps réel. L’équipe vous répond ici même.'
-            : 'Report transmis. L’équipe vous répond sous 48 h au plus.',
+            : 'Report transmis. L’équipe vous répond sous 48 h maximum.',
       });
-    } catch {
+    } catch (erreur) {
+      if (erreur instanceof Error && erreur.message === 'support_indisponible') {
+        return jsonNoStore(
+          {
+            error: 'support_indisponible',
+            disponible: false,
+            message: 'La discussion directe est indisponible pour l’instant : aucun membre du staff support n’est disponible.',
+          },
+          409
+        );
+      }
       return jsonNoStore({ error: 'unavailable' }, 503);
     }
   }

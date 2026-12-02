@@ -244,8 +244,15 @@ const MIGRATIONS = [
     ddl: 3, // historique empreinté du code précédent, avec deux index de purge/compte
     creates: ['code_change_rollbacks'],
   },
+  {
+    version: 32,
+    file: '032_support_affectation.sqlite.sql',
+    sha256: 'b54bf88f6f59270c092de8769f2844596238adea22ac5e2716dc0c9f1572244c',
+    ddl: 3, // deux colonnes d’affectation et l’index de rotation des fils Support
+    creates: [],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 60; // 031 ajoute l’historique sécurisé d’annulation du code
+const EXPECTED_TABLE_COUNT = 60; // 032 est additive : elle ne crée aucune table
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

@@ -41,7 +41,7 @@ export function PanneauAide({
   contacts,
   onFermer,
   depart = 'contacts',
-  discussionLibelle = 'Discussion directe',
+  discussionLibelle = 'Discussion en temps réel avec le support',
 }: {
   contacts: Contacts;
   onFermer: () => void;
@@ -213,7 +213,7 @@ export function PanneauAide({
           ]);
           setRetour(donnees.message ?? 'Message transmis dans la discussion en temps réel. L’équipe vous répond ici même.');
         } else {
-          setRetour(donnees.message ?? 'Report transmis. L’équipe vous répond sous 48 h au plus.');
+          setRetour(donnees.message ?? 'Report transmis. L’équipe vous répond sous 48 h maximum.');
         }
         setMessage('');
         setFichier(null);

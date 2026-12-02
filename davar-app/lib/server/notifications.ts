@@ -172,3 +172,20 @@ export async function notifierEquipe(
   }
   return envoyees;
 }
+
+/** Repli pour un report sans conseiller Support actuellement en poste. */
+export async function notifierProprietaire(
+  db: Db,
+  options: { titre: string; corps?: string | null; route?: string | null; kind?: string },
+  maintenant = Date.now()
+): Promise<number> {
+  const proprietaires = await db.execute("SELECT id FROM users WHERE role = 'admin' AND status = 'active' AND is_test = 0");
+  let envoyees = 0;
+  for (const row of proprietaires.rows) {
+    const id = texte(row.id);
+    if (!id) continue;
+    await notifier(db, { userId: id, kind: options.kind ?? 'staff', titre: options.titre, corps: options.corps, route: options.route }, maintenant);
+    envoyees += 1;
+  }
+  return envoyees;
+}
