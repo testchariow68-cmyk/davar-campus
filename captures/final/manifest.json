@@ -1,26 +1,13 @@
 {
-  "generatedAt": "2026-11-28T21:57:23.309Z",
+  "generatedAt": "2026-10-06T00:00:00.000Z",
+  "count": 243,
+  "source": "recapture responsive complète du Campus livré — lot principal et contrôles clair/sombre staff",
+  "devices": {
+    "telephone": "390 × 844 px portrait et 844 × 390 px paysage",
+    "tablette": "820 × 1180 px portrait et 1180 × 820 px paysage",
+    "ordinateur": "1440 × 900 px"
+  },
   "files": [
-    {
-      "file": "00-animation-ouverture-telephone-paysage.png",
-      "label": "Animation d’ouverture",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "splash": true
-      }
-    },
-    {
-      "file": "00-animation-ouverture-tablette-paysage.png",
-      "label": "Animation d’ouverture",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "splash": true
-      }
-    },
     {
       "file": "00-animation-ouverture-telephone.png",
       "label": "Animation d’ouverture",
@@ -28,8 +15,48 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "splash": true
-      }
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 39139,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "00-animation-ouverture-telephone-paysage.png",
+      "label": "Animation d’ouverture",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 44483,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "00-animation-ouverture-tablette.png",
@@ -38,8 +65,48 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "splash": true
-      }
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 84893,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "00-animation-ouverture-tablette-paysage.png",
+      "label": "Animation d’ouverture",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 108149,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "00-animation-ouverture-ordinateur.png",
@@ -48,8 +115,23 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "splash": true
-      }
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 123260,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "A01-connexion-telephone.png",
@@ -59,25 +141,22 @@
       "errors": [],
       "checks": {
         "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "A01-connexion-tablette.png",
-      "label": "Connexion",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 148362,
+      "area": "auth",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "A01-connexion-telephone-paysage.png",
@@ -87,25 +166,47 @@
       "errors": [],
       "checks": {
         "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 225532,
+      "area": "auth",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
-      "file": "A01-connexion-ordinateur.png",
+      "file": "A01-connexion-tablette.png",
       "label": "Connexion",
-      "device": "Ordinateur",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 413654,
+      "area": "auth",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "A01-connexion-tablette-paysage.png",
@@ -115,25 +216,47 @@
       "errors": [],
       "checks": {
         "url": "/connexion",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 367745,
+      "area": "auth",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "A02-inscription-tablette.png",
-      "label": "Inscription",
-      "device": "Tablette portrait",
+      "file": "A01-connexion-ordinateur.png",
+      "label": "Connexion",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "url": "/connexion",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 509142,
+      "area": "auth",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "A02-inscription-telephone.png",
@@ -143,39 +266,22 @@
       "errors": [],
       "checks": {
         "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "A02-inscription-ordinateur.png",
-      "label": "Inscription",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "A02-inscription-tablette-paysage.png",
-      "label": "Inscription",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 155612,
+      "area": "auth",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "A02-inscription-telephone-paysage.png",
@@ -185,11 +291,97 @@
       "errors": [],
       "checks": {
         "url": "/inscription",
-        "brand": "DAVAR ACADÉMIE",
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 202598,
+      "area": "auth",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "A02-inscription-tablette.png",
+      "label": "Inscription",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/inscription",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 428241,
+      "area": "auth",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "A02-inscription-tablette-paysage.png",
+      "label": "Inscription",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/inscription",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 376897,
+      "area": "auth",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "A02-inscription-ordinateur.png",
+      "label": "Inscription",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/inscription",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 515577,
+      "area": "auth",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "01-accueil-telephone.png",
@@ -199,11 +391,22 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 146358,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "01-accueil-telephone-paysage.png",
@@ -213,25 +416,22 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "01-accueil-ordinateur.png",
-      "label": "Accueil",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 210765,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "01-accueil-tablette.png",
@@ -241,11 +441,22 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 223468,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "01-accueil-tablette-paysage.png",
@@ -255,11 +466,47 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 263400,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "01-accueil-ordinateur.png",
+      "label": "Accueil",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 249457,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "02-formations-telephone.png",
@@ -269,39 +516,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "02-formations-tablette.png",
-      "label": "Mes formations",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "02-formations-tablette-paysage.png",
-      "label": "Mes formations",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 49427,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "02-formations-telephone-paysage.png",
@@ -311,11 +541,72 @@
       "errors": [],
       "checks": {
         "url": "/campus/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 67167,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "02-formations-tablette.png",
+      "label": "Mes formations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 77442,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "02-formations-tablette-paysage.png",
+      "label": "Mes formations",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 77870,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "02-formations-ordinateur.png",
@@ -325,25 +616,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "03-catalogue-telephone-paysage.png",
-      "label": "Catalogue",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/catalogue",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 82752,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "03-catalogue-telephone.png",
@@ -353,25 +641,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 60838,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
-      "file": "03-catalogue-ordinateur.png",
+      "file": "03-catalogue-telephone-paysage.png",
       "label": "Catalogue",
-      "device": "Ordinateur",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 81664,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "03-catalogue-tablette.png",
@@ -381,11 +691,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 92456,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "03-catalogue-tablette-paysage.png",
@@ -395,11 +716,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/catalogue",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 90284,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "03-catalogue-ordinateur.png",
+      "label": "Catalogue",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/catalogue",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 93562,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "04-exercices-telephone.png",
@@ -409,39 +766,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "04-exercices-tablette.png",
-      "label": "Mes exercices",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "04-exercices-tablette-paysage.png",
-      "label": "Mes exercices",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/exercices",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 35318,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "04-exercices-telephone-paysage.png",
@@ -451,11 +791,72 @@
       "errors": [],
       "checks": {
         "url": "/campus/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 50694,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "04-exercices-tablette.png",
+      "label": "Mes exercices",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/exercices",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 61965,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "04-exercices-tablette-paysage.png",
+      "label": "Mes exercices",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/exercices",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 61602,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "04-exercices-ordinateur.png",
@@ -465,11 +866,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 66288,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "05-evaluations-telephone.png",
@@ -479,53 +891,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/evaluations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "05-evaluations-ordinateur.png",
-      "label": "Mes évaluations",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/evaluations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "05-evaluations-tablette-paysage.png",
-      "label": "Mes évaluations",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/evaluations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "05-evaluations-tablette.png",
-      "label": "Mes évaluations",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/evaluations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 32811,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "05-evaluations-telephone-paysage.png",
@@ -535,11 +916,97 @@
       "errors": [],
       "checks": {
         "url": "/campus/evaluations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 47428,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "05-evaluations-tablette.png",
+      "label": "Mes évaluations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 58361,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "05-evaluations-tablette-paysage.png",
+      "label": "Mes évaluations",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 59245,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "05-evaluations-ordinateur.png",
+      "label": "Mes évaluations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/evaluations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 64172,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "06-bibliotheque-telephone.png",
@@ -549,25 +1016,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "06-bibliotheque-ordinateur.png",
-      "label": "Bibliothèque",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 40809,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "06-bibliotheque-telephone-paysage.png",
@@ -577,11 +1041,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 56015,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "06-bibliotheque-tablette.png",
@@ -591,11 +1066,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 70017,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "06-bibliotheque-tablette-paysage.png",
@@ -605,11 +1091,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 71435,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "06-bibliotheque-ordinateur.png",
+      "label": "Bibliothèque",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 76399,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "07-livres-telephone.png",
@@ -618,40 +1140,23 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/livre",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=book",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "07-livres-ordinateur.png",
-      "label": "Mes livres",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources/livre",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "07-livres-tablette.png",
-      "label": "Mes livres",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources/livre",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 40850,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "07-livres-telephone-paysage.png",
@@ -660,12 +1165,48 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/livre",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=book",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 56037,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "07-livres-tablette.png",
+      "label": "Mes livres",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources?categorie=book",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 70310,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "07-livres-tablette-paysage.png",
@@ -674,12 +1215,48 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/livre",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=book",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 71093,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "07-livres-ordinateur.png",
+      "label": "Mes livres",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources?categorie=book",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 76448,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "08-audios-telephone.png",
@@ -688,12 +1265,23 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=audio",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 40794,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "08-audios-telephone-paysage.png",
@@ -702,26 +1290,23 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=audio",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "08-audios-ordinateur.png",
-      "label": "Mes audios",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/ressources/audio",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 55768,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "08-audios-tablette.png",
@@ -730,12 +1315,23 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=audio",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 70075,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "08-audios-tablette-paysage.png",
@@ -744,12 +1340,48 @@
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/ressources/audio",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/ressources?categorie=audio",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 71466,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "08-audios-ordinateur.png",
+      "label": "Mes audios",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/ressources?categorie=audio",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 75921,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "09-certificats-telephone.png",
@@ -759,39 +1391,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "09-certificats-ordinateur.png",
-      "label": "Mes certificats",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/certificats",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "09-certificats-tablette.png",
-      "label": "Mes certificats",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/certificats",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 50357,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "09-certificats-telephone-paysage.png",
@@ -801,11 +1416,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 61906,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "09-certificats-tablette.png",
+      "label": "Mes certificats",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 73085,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "09-certificats-tablette-paysage.png",
@@ -815,11 +1466,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 74569,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "09-certificats-ordinateur.png",
+      "label": "Mes certificats",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/certificats",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 79132,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "10-recompenses-telephone.png",
@@ -829,11 +1516,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/distinctions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 97905,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "10-recompenses-telephone-paysage.png",
@@ -843,11 +1541,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/distinctions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 113816,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "10-recompenses-tablette.png",
@@ -857,11 +1566,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/distinctions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 124218,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "10-recompenses-tablette-paysage.png",
@@ -871,11 +1591,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/distinctions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 123962,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "10-recompenses-ordinateur.png",
@@ -885,25 +1616,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/distinctions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "11-questions-tablette-paysage.png",
-      "label": "Mes questions",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/questions",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 133233,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "11-questions-telephone.png",
@@ -913,39 +1641,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/questions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "11-questions-tablette.png",
-      "label": "Mes questions",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/questions",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "11-questions-ordinateur.png",
-      "label": "Mes questions",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/questions",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 47216,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "11-questions-telephone-paysage.png",
@@ -955,39 +1666,97 @@
       "errors": [],
       "checks": {
         "url": "/campus/questions",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 59384,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
-      "file": "12-notifications-tablette-paysage.png",
-      "label": "Notifications",
+      "file": "11-questions-tablette.png",
+      "label": "Mes questions",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/questions",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 72980,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "11-questions-tablette-paysage.png",
+      "label": "Mes questions",
       "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/notifications",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/questions",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 72031,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "12-notifications-telephone-paysage.png",
-      "label": "Notifications",
-      "device": "Téléphone paysage",
+      "file": "11-questions-ordinateur.png",
+      "label": "Mes questions",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus/notifications",
-        "brand": null,
-        "greeting": null,
+        "url": "/campus/questions",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 77638,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "12-notifications-telephone.png",
@@ -997,11 +1766,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/notifications",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 41640,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "12-notifications-telephone-paysage.png",
+      "label": "Notifications",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 56801,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "12-notifications-tablette.png",
@@ -1011,11 +1816,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/notifications",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 68479,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "12-notifications-tablette-paysage.png",
+      "label": "Notifications",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/notifications",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 68068,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "12-notifications-ordinateur.png",
@@ -1025,11 +1866,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/notifications",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 72712,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "13-profil-telephone.png",
@@ -1039,25 +1891,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "13-profil-tablette-paysage.png",
-      "label": "Mon profil",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/profil",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 215870,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "13-profil-telephone-paysage.png",
@@ -1067,11 +1916,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 236324,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "13-profil-tablette.png",
@@ -1081,11 +1941,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 254691,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "13-profil-tablette-paysage.png",
+      "label": "Mon profil",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/profil",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 277187,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "13-profil-ordinateur.png",
@@ -1095,53 +1991,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/profil",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "14-parametres-ordinateur.png",
-      "label": "Paramètres",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/parametres",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "14-parametres-telephone-paysage.png",
-      "label": "Paramètres",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/parametres",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "14-parametres-tablette.png",
-      "label": "Paramètres",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/parametres",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 301903,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "14-parametres-telephone.png",
@@ -1151,11 +2016,72 @@
       "errors": [],
       "checks": {
         "url": "/campus/parametres",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 81812,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "14-parametres-telephone-paysage.png",
+      "label": "Paramètres",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 107098,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "14-parametres-tablette.png",
+      "label": "Paramètres",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 113708,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "14-parametres-tablette-paysage.png",
@@ -1165,11 +2091,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/parametres",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 114144,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "14-parametres-ordinateur.png",
+      "label": "Paramètres",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/parametres",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 118486,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "15-lecteur-cours-telephone.png",
@@ -1179,25 +2141,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "15-lecteur-cours-ordinateur.png",
-      "label": "Lecteur de cours",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 136567,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "15-lecteur-cours-telephone-paysage.png",
@@ -1207,11 +2166,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 178445,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "15-lecteur-cours-tablette.png",
@@ -1221,11 +2191,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 183398,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "15-lecteur-cours-tablette-paysage.png",
@@ -1235,67 +2216,47 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 196775,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "16-menu-campus-ouvert-ordinateur.png",
-      "label": "Menu campus ouvert",
+      "file": "15-lecteur-cours-ordinateur.png",
+      "label": "Lecteur de cours",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": false
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-telephone-paysage.png",
-      "label": "Menu campus ouvert",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": false
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-tablette.png",
-      "label": "Menu campus ouvert",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-tablette-paysage.png",
-      "label": "Menu campus ouvert",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": false
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 205491,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "16-menu-campus-ouvert-telephone.png",
@@ -1305,11 +2266,122 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": false
-      }
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58764,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "16-menu-campus-ouvert-telephone-paysage.png",
+      "label": "Menu campus ouvert",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 82841,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "16-menu-campus-ouvert-tablette.png",
+      "label": "Menu campus ouvert",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 148278,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "16-menu-campus-ouvert-tablette-paysage.png",
+      "label": "Menu campus ouvert",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 182911,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "16-menu-campus-ouvert-ordinateur.png",
+      "label": "Menu campus ouvert",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 193860,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "16-menu-campus-ouvert-bas-telephone.png",
@@ -1319,39 +2391,22 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-ordinateur.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
-    },
-    {
-      "file": "16-menu-campus-ouvert-bas-tablette.png",
-      "label": "Menu campus ouvert · bas",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
+        "menuBottom": true,
+        "state": "menu-bottom",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58914,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "16-menu-campus-ouvert-bas-telephone-paysage.png",
@@ -1361,11 +2416,47 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
+        "menuBottom": true,
+        "state": "menu-bottom",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 83852,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-tablette.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": true,
+        "state": "menu-bottom",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 148396,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "16-menu-campus-ouvert-bas-tablette-paysage.png",
@@ -1375,11 +2466,47 @@
       "errors": [],
       "checks": {
         "url": "/campus",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": true
-      }
+        "menuBottom": true,
+        "state": "menu-bottom",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 183009,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "16-menu-campus-ouvert-bas-ordinateur.png",
+      "label": "Menu campus ouvert · bas",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": true,
+        "state": "menu-bottom",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 193106,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "17-programme-deroule-telephone.png",
@@ -1389,39 +2516,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "18-question-assistant-ouverte-telephone.png",
-      "label": "Lecteur · Une question ouverte",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "19-aide-flottante-ouverte-telephone.png",
-      "label": "Lecteur · Aide flottante ouverte",
-      "device": "Téléphone portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "programme",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 65590,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "17-programme-deroule-telephone-paysage.png",
@@ -1431,39 +2541,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "18-question-assistant-ouverte-telephone-paysage.png",
-      "label": "Lecteur · Une question ouverte",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "19-aide-flottante-ouverte-telephone-paysage.png",
-      "label": "Lecteur · Aide flottante ouverte",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "programme",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 69526,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "17-programme-deroule-tablette.png",
@@ -1473,39 +2566,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "18-question-assistant-ouverte-tablette.png",
-      "label": "Lecteur · Une question ouverte",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "19-aide-flottante-ouverte-tablette.png",
-      "label": "Lecteur · Aide flottante ouverte",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "programme",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 117115,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "17-programme-deroule-tablette-paysage.png",
@@ -1515,39 +2591,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "18-question-assistant-ouverte-tablette-paysage.png",
-      "label": "Lecteur · Une question ouverte",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "19-aide-flottante-ouverte-tablette-paysage.png",
-      "label": "Lecteur · Aide flottante ouverte",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "programme",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 137079,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "17-programme-deroule-ordinateur.png",
@@ -1557,11 +2616,122 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "programme",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 138469,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
+    },
+    {
+      "file": "18-question-assistant-ouverte-telephone.png",
+      "label": "Lecteur · Une question ouverte",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "assistant",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 38905,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "18-question-assistant-ouverte-telephone-paysage.png",
+      "label": "Lecteur · Une question ouverte",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "assistant",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 75731,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "18-question-assistant-ouverte-tablette.png",
+      "label": "Lecteur · Une question ouverte",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "assistant",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 110535,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "18-question-assistant-ouverte-tablette-paysage.png",
+      "label": "Lecteur · Une question ouverte",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "assistant",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 107897,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "18-question-assistant-ouverte-ordinateur.png",
@@ -1571,11 +2741,122 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "assistant",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 105991,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
+    },
+    {
+      "file": "19-aide-flottante-ouverte-telephone.png",
+      "label": "Lecteur · Aide flottante ouverte",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "aide",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 97804,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "19-aide-flottante-ouverte-telephone-paysage.png",
+      "label": "Lecteur · Aide flottante ouverte",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "aide",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 87612,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "19-aide-flottante-ouverte-tablette.png",
+      "label": "Lecteur · Aide flottante ouverte",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "aide",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 155868,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "19-aide-flottante-ouverte-tablette-paysage.png",
+      "label": "Lecteur · Aide flottante ouverte",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "aide",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 151057,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "19-aide-flottante-ouverte-ordinateur.png",
@@ -1585,11 +2866,22 @@
       "errors": [],
       "checks": {
         "url": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "aide",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 152828,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D01-vue-ensemble-telephone.png",
@@ -1599,11 +2891,22 @@
       "errors": [],
       "checks": {
         "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 72714,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D01-vue-ensemble-telephone-paysage.png",
@@ -1613,25 +2916,22 @@
       "errors": [],
       "checks": {
         "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D01-vue-ensemble-ordinateur.png",
-      "label": "Direction · Vue d’ensemble",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 76802,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D01-vue-ensemble-tablette.png",
@@ -1641,11 +2941,22 @@
       "errors": [],
       "checks": {
         "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 105842,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D01-vue-ensemble-tablette-paysage.png",
@@ -1655,11 +2966,47 @@
       "errors": [],
       "checks": {
         "url": "/direction",
-        "brand": null,
-        "greeting": "/emojis/1f31b.svg",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 136639,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D01-vue-ensemble-ordinateur.png",
+      "label": "Direction · Vue d’ensemble",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 144854,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D02-analytics-telephone.png",
@@ -1669,25 +3016,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D02-analytics-tablette.png",
-      "label": "Direction · Analytics",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/analytics",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 85583,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D02-analytics-telephone-paysage.png",
@@ -1697,25 +3041,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 80413,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
-      "file": "D02-analytics-ordinateur.png",
+      "file": "D02-analytics-tablette.png",
       "label": "Direction · Analytics",
-      "device": "Ordinateur",
+      "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 148997,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D02-analytics-tablette-paysage.png",
@@ -1725,11 +3091,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/analytics",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 184763,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D02-analytics-ordinateur.png",
+      "label": "Direction · Analytics",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/analytics",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 188351,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D03-sante-telephone.png",
@@ -1739,25 +3141,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/sante",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D03-sante-ordinateur.png",
-      "label": "Direction · Santé technique",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/sante",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 92873,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D03-sante-telephone-paysage.png",
@@ -1767,25 +3166,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/sante",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D03-sante-tablette-paysage.png",
-      "label": "Direction · Santé technique",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/sante",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 91043,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D03-sante-tablette.png",
@@ -1795,11 +3191,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/sante",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 186349,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D03-sante-tablette-paysage.png",
+      "label": "Direction · Santé technique",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/sante",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 204997,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D03-sante-ordinateur.png",
+      "label": "Direction · Santé technique",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/sante",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 225120,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D04-assistants-telephone.png",
@@ -1809,53 +3266,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D04-assistants-tablette.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D04-assistants-ordinateur.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D04-assistants-tablette-paysage.png",
-      "label": "Direction · Analyse assistants virtuels",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistants",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 92053,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D04-assistants-telephone-paysage.png",
@@ -1865,39 +3291,97 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 92026,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
-      "file": "D05-badges-telephone-paysage.png",
-      "label": "Direction · Badges & distinctions",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/badges",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D05-badges-tablette.png",
-      "label": "Direction · Badges & distinctions",
+      "file": "D04-assistants-tablette.png",
+      "label": "Direction · Analyse assistants virtuels",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/badges",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/assistants",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 172008,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D04-assistants-tablette-paysage.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 186490,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D04-assistants-ordinateur.png",
+      "label": "Direction · Analyse assistants virtuels",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistants",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 207261,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D05-badges-telephone.png",
@@ -1907,25 +3391,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 89317,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
-      "file": "D05-badges-ordinateur.png",
+      "file": "D05-badges-telephone-paysage.png",
       "label": "Direction · Badges & distinctions",
-      "device": "Ordinateur",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 72420,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D05-badges-tablette.png",
+      "label": "Direction · Badges & distinctions",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/badges",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 121512,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D05-badges-tablette-paysage.png",
@@ -1935,11 +3466,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/badges",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 162086,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D05-badges-ordinateur.png",
+      "label": "Direction · Badges & distinctions",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/badges",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 174824,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D06-activite-telephone.png",
@@ -1949,53 +3516,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/activite",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D06-activite-ordinateur.png",
-      "label": "Direction · Activité étudiants",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activite",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D06-activite-tablette.png",
-      "label": "Direction · Activité étudiants",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activite",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D06-activite-tablette-paysage.png",
-      "label": "Direction · Activité étudiants",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activite",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 88737,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D06-activite-telephone-paysage.png",
@@ -2005,39 +3541,97 @@
       "errors": [],
       "checks": {
         "url": "/direction/activite",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 74210,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
-      "file": "D07-formations-tablette.png",
-      "label": "Direction · Formations",
+      "file": "D06-activite-tablette.png",
+      "label": "Direction · Activité étudiants",
       "device": "Tablette portrait",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/formations",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/activite",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 110307,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
-      "file": "D07-formations-telephone-paysage.png",
-      "label": "Direction · Formations",
-      "device": "Téléphone paysage",
+      "file": "D06-activite-tablette-paysage.png",
+      "label": "Direction · Activité étudiants",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/formations",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/activite",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 150963,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D06-activite-ordinateur.png",
+      "label": "Direction · Activité étudiants",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activite",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 157269,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D07-formations-telephone.png",
@@ -2047,25 +3641,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 68992,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
-      "file": "D07-formations-ordinateur.png",
+      "file": "D07-formations-telephone-paysage.png",
       "label": "Direction · Formations",
-      "device": "Ordinateur",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 80509,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D07-formations-tablette.png",
+      "label": "Direction · Formations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/formations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 92435,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D07-formations-tablette-paysage.png",
@@ -2075,39 +3716,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/formations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 128246,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "D08-ressources-ordinateur.png",
-      "label": "Direction · Ressources",
+      "file": "D07-formations-ordinateur.png",
+      "label": "Direction · Formations",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/ressources",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/formations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D08-ressources-telephone-paysage.png",
-      "label": "Direction · Ressources",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ressources",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 136025,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D08-ressources-telephone.png",
@@ -2117,11 +3766,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 92576,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D08-ressources-telephone-paysage.png",
+      "label": "Direction · Ressources",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ressources",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 85847,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D08-ressources-tablette.png",
@@ -2131,11 +3816,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 116572,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D08-ressources-tablette-paysage.png",
@@ -2145,11 +3841,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/ressources",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 161727,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D08-ressources-ordinateur.png",
+      "label": "Direction · Ressources",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ressources",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 168822,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D09-exercices-telephone.png",
@@ -2159,25 +3891,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D09-exercices-ordinateur.png",
-      "label": "Direction · Exercices",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exercices",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 61972,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D09-exercices-telephone-paysage.png",
@@ -2187,11 +3916,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 70506,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D09-exercices-tablette.png",
@@ -2201,11 +3941,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 81151,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D09-exercices-tablette-paysage.png",
@@ -2215,39 +3966,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/exercices",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 124373,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "D10-evaluations-tablette.png",
-      "label": "Direction · Évaluations",
-      "device": "Tablette portrait",
+      "file": "D09-exercices-ordinateur.png",
+      "label": "Direction · Exercices",
+      "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/devoirs",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/exercices",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D10-evaluations-telephone-paysage.png",
-      "label": "Direction · Évaluations",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/devoirs",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 130045,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D10-evaluations-telephone.png",
@@ -2257,25 +4016,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/devoirs",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 67066,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
-      "file": "D10-evaluations-ordinateur.png",
+      "file": "D10-evaluations-telephone-paysage.png",
       "label": "Direction · Évaluations",
-      "device": "Ordinateur",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/devoirs",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 70066,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D10-evaluations-tablette.png",
+      "label": "Direction · Évaluations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/devoirs",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 84338,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D10-evaluations-tablette-paysage.png",
@@ -2285,11 +4091,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/devoirs",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 129136,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D10-evaluations-ordinateur.png",
+      "label": "Direction · Évaluations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/devoirs",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 135395,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D11-etudiants-telephone.png",
@@ -2299,11 +4141,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 82570,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D11-etudiants-telephone-paysage.png",
@@ -2313,11 +4166,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 82632,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D11-etudiants-tablette.png",
@@ -2327,11 +4191,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 99594,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D11-etudiants-tablette-paysage.png",
@@ -2341,11 +4216,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 144453,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "D11-etudiants-ordinateur.png",
@@ -2355,11 +4241,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/etudiants",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 150387,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D12-conversations-telephone.png",
@@ -2369,53 +4266,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/conversations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D12-conversations-ordinateur.png",
-      "label": "Direction · Conversations",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/conversations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D12-conversations-tablette.png",
-      "label": "Direction · Conversations",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/conversations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D12-conversations-tablette-paysage.png",
-      "label": "Direction · Conversations",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/conversations",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 90880,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D12-conversations-telephone-paysage.png",
@@ -2425,11 +4291,97 @@
       "errors": [],
       "checks": {
         "url": "/direction/conversations",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 86305,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D12-conversations-tablette.png",
+      "label": "Direction · Conversations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/conversations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 106855,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D12-conversations-tablette-paysage.png",
+      "label": "Direction · Conversations",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/conversations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 152707,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D12-conversations-ordinateur.png",
+      "label": "Direction · Conversations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/conversations",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 157222,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D13-avis-telephone.png",
@@ -2439,39 +4391,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/avis",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D13-avis-ordinateur.png",
-      "label": "Direction · Avis",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/avis",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D13-avis-tablette.png",
-      "label": "Direction · Avis",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/avis",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 73508,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D13-avis-telephone-paysage.png",
@@ -2481,11 +4416,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/avis",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 69884,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D13-avis-tablette.png",
+      "label": "Direction · Avis",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/avis",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 91318,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D13-avis-tablette-paysage.png",
@@ -2495,11 +4466,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/avis",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 136263,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D13-avis-ordinateur.png",
+      "label": "Direction · Avis",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/avis",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 143616,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D14-certifications-telephone.png",
@@ -2509,11 +4516,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 74801,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D14-certifications-telephone-paysage.png",
@@ -2523,11 +4541,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 76436,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D14-certifications-tablette.png",
@@ -2537,25 +4566,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D14-certifications-ordinateur.png",
-      "label": "Direction · Certifications",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/certificats",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 90526,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D14-certifications-tablette-paysage.png",
@@ -2565,67 +4591,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/certificats",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 134234,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "file": "D15-recompenses-ordinateur.png",
-      "label": "Direction · Récompenses",
+      "file": "D14-certifications-ordinateur.png",
+      "label": "Direction · Certifications",
       "device": "Ordinateur",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/recompenses",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/certificats",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D15-recompenses-telephone-paysage.png",
-      "label": "Direction · Récompenses",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/recompenses",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D15-recompenses-tablette.png",
-      "label": "Direction · Récompenses",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/recompenses",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D15-recompenses-tablette-paysage.png",
-      "label": "Direction · Récompenses",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/recompenses",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 140941,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D15-recompenses-telephone.png",
@@ -2635,11 +4641,122 @@
       "errors": [],
       "checks": {
         "url": "/direction/recompenses",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 104140,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D15-recompenses-telephone-paysage.png",
+      "label": "Direction · Récompenses",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/recompenses",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 89269,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D15-recompenses-tablette.png",
+      "label": "Direction · Récompenses",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/recompenses",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 184711,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D15-recompenses-tablette-paysage.png",
+      "label": "Direction · Récompenses",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/recompenses",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 204929,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D15-recompenses-ordinateur.png",
+      "label": "Direction · Récompenses",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/recompenses",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 233822,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D16-ventes-telephone.png",
@@ -2649,25 +4766,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D16-ventes-ordinateur.png",
-      "label": "Direction · Ventes",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ventes",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 92466,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D16-ventes-telephone-paysage.png",
@@ -2677,25 +4791,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D16-ventes-tablette-paysage.png",
-      "label": "Direction · Ventes",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/ventes",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 85413,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D16-ventes-tablette.png",
@@ -2705,11 +4816,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/ventes",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 124339,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D16-ventes-tablette-paysage.png",
+      "label": "Direction · Ventes",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ventes",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 157360,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D16-ventes-ordinateur.png",
+      "label": "Direction · Ventes",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/ventes",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 170545,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D17-exports-telephone.png",
@@ -2719,25 +4891,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D17-exports-ordinateur.png",
-      "label": "Direction · Exports",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exports",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 93073,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D17-exports-telephone-paysage.png",
@@ -2747,25 +4916,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D17-exports-tablette-paysage.png",
-      "label": "Direction · Exports",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/exports",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 77713,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D17-exports-tablette.png",
@@ -2775,25 +4941,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/exports",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 147721,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
-      "file": "D18-cycle-de-vie-telephone-paysage.png",
-      "label": "Direction · Cycle de vie",
-      "device": "Téléphone paysage",
+      "file": "D17-exports-tablette-paysage.png",
+      "label": "Direction · Exports",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/cycle-de-vie",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/exports",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 166580,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D17-exports-ordinateur.png",
+      "label": "Direction · Exports",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/exports",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 187288,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D18-cycle-de-vie-telephone.png",
@@ -2803,11 +5016,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/cycle-de-vie",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 109391,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D18-cycle-de-vie-telephone-paysage.png",
+      "label": "Direction · Cycle de vie",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/cycle-de-vie",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 91375,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D18-cycle-de-vie-tablette.png",
@@ -2817,11 +5066,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/cycle-de-vie",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 173345,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D18-cycle-de-vie-tablette-paysage.png",
@@ -2831,11 +5091,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/cycle-de-vie",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 182158,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
       "file": "D18-cycle-de-vie-ordinateur.png",
@@ -2845,39 +5116,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/cycle-de-vie",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D19-assistant-tablette-paysage.png",
-      "label": "Direction · Assistant virtuel",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistant",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D19-assistant-telephone-paysage.png",
-      "label": "Direction · Assistant virtuel",
-      "device": "Téléphone paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/assistant",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 199707,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D19-assistant-telephone.png",
@@ -2887,25 +5141,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 99876,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
-      "file": "D19-assistant-ordinateur.png",
+      "file": "D19-assistant-telephone-paysage.png",
       "label": "Direction · Assistant virtuel",
-      "device": "Ordinateur",
+      "device": "Téléphone paysage",
       "status": 200,
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 87157,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D19-assistant-tablette.png",
@@ -2915,11 +5191,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/assistant",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 211138,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D19-assistant-tablette-paysage.png",
+      "label": "Direction · Assistant virtuel",
+      "device": "Tablette paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistant",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 233888,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D19-assistant-ordinateur.png",
+      "label": "Direction · Assistant virtuel",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/assistant",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 275134,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D20-emails-telephone.png",
@@ -2929,39 +5266,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D20-emails-ordinateur.png",
-      "label": "Direction · E-mails",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/emails",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D20-emails-tablette.png",
-      "label": "Direction · E-mails",
-      "device": "Tablette portrait",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/emails",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 100077,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D20-emails-telephone-paysage.png",
@@ -2971,11 +5291,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 90770,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D20-emails-tablette.png",
+      "label": "Direction · E-mails",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/emails",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 165439,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D20-emails-tablette-paysage.png",
@@ -2985,11 +5341,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/emails",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 195167,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D20-emails-ordinateur.png",
+      "label": "Direction · E-mails",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/emails",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 230610,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D21-activites-telephone.png",
@@ -2999,39 +5391,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/activites",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D21-activites-ordinateur.png",
-      "label": "Direction · Activités",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activites",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D21-activites-tablette-paysage.png",
-      "label": "Direction · Activités",
-      "device": "Tablette paysage",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/activites",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 90742,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D21-activites-telephone-paysage.png",
@@ -3041,11 +5416,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/activites",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 86412,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D21-activites-tablette.png",
@@ -3055,25 +5441,72 @@
       "errors": [],
       "checks": {
         "url": "/direction/activites",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 108244,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
-      "file": "D22-equipe-telephone-paysage.png",
-      "label": "Direction · Équipe",
-      "device": "Téléphone paysage",
+      "file": "D21-activites-tablette-paysage.png",
+      "label": "Direction · Activités",
+      "device": "Tablette paysage",
       "status": 200,
       "errors": [],
       "checks": {
-        "url": "/direction/equipe",
-        "brand": null,
-        "greeting": null,
+        "url": "/direction/activites",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 150370,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D21-activites-ordinateur.png",
+      "label": "Direction · Activités",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/activites",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 157984,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D22-equipe-telephone.png",
@@ -3083,11 +5516,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/equipe",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 80009,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
+    },
+    {
+      "file": "D22-equipe-telephone-paysage.png",
+      "label": "Direction · Équipe",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/equipe",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 77361,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D22-equipe-tablette.png",
@@ -3097,25 +5566,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/equipe",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D22-equipe-ordinateur.png",
-      "label": "Direction · Équipe",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/equipe",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 158037,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D22-equipe-tablette-paysage.png",
@@ -3125,11 +5591,47 @@
       "errors": [],
       "checks": {
         "url": "/direction/equipe",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 170677,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
+    },
+    {
+      "file": "D22-equipe-ordinateur.png",
+      "label": "Direction · Équipe",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/equipe",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 196470,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
       "file": "D23-configuration-telephone.png",
@@ -3139,11 +5641,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 98347,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "portrait"
     },
     {
       "file": "D23-configuration-telephone-paysage.png",
@@ -3153,25 +5666,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    },
-    {
-      "file": "D23-configuration-ordinateur.png",
-      "label": "Direction · Configuration",
-      "device": "Ordinateur",
-      "status": 200,
-      "errors": [],
-      "checks": {
-        "url": "/direction/reglages",
-        "brand": null,
-        "greeting": null,
-        "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 80415,
+      "area": "direction",
+      "deviceType": "telephone",
+      "orientation": "paysage"
     },
     {
       "file": "D23-configuration-tablette.png",
@@ -3181,11 +5691,22 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 156965,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "portrait"
     },
     {
       "file": "D23-configuration-tablette-paysage.png",
@@ -3195,55 +5716,385 @@
       "errors": [],
       "checks": {
         "url": "/direction/reglages",
-        "brand": null,
-        "greeting": null,
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
         "hasOldPlayerCopy": false,
-        "menuBottom": null
-      }
-    }
-  ],
-  "count": 230,
-  "source": "local Chromium via Puppeteer against current http://localhost:3000",
-  "devices": [
-    {
-      "id": "telephone",
-      "label": "Téléphone portrait",
-      "width": 390,
-      "height": 844,
-      "isMobile": true,
-      "touch": true
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "bytes": 173981,
+      "area": "direction",
+      "deviceType": "tablette",
+      "orientation": "paysage"
     },
     {
-      "id": "telephone-paysage",
-      "label": "Téléphone paysage",
-      "width": 844,
-      "height": 390,
-      "isMobile": true,
-      "touch": true
+      "file": "D23-configuration-ordinateur.png",
+      "label": "Direction · Configuration",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction/reglages",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 189992,
+      "area": "direction",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur"
     },
     {
-      "id": "tablette",
-      "label": "Tablette portrait",
-      "width": 820,
-      "height": 1180,
-      "isMobile": true,
-      "touch": true
+      "file": "D-profil-informations-ordinateur.png",
+      "label": "Mon profil · informations",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/profil",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 302221,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur",
+      "supplementary": true
     },
     {
-      "id": "tablette-paysage",
-      "label": "Tablette paysage",
-      "width": 1180,
-      "height": 820,
-      "isMobile": true,
-      "touch": true
+      "file": "E-profil-informations-tablette.png",
+      "label": "Mon profil · informations",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/profil",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 200878,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait",
+      "supplementary": true
     },
     {
-      "id": "ordinateur",
-      "label": "Ordinateur",
-      "width": 1440,
-      "height": 900,
-      "isMobile": false,
-      "touch": false
+      "file": "F-profil-informations-telephone.png",
+      "label": "Mon profil · informations",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus/profil",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 146252,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait",
+      "supplementary": true
+    },
+    {
+      "file": "G-menu-apprenant-ordinateur.png",
+      "label": "Menu apprenant ouvert",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 194325,
+      "area": "campus",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur",
+      "supplementary": true
+    },
+    {
+      "file": "H-menu-apprenant-tablette.png",
+      "label": "Menu apprenant ouvert",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 162237,
+      "area": "campus",
+      "deviceType": "tablette",
+      "orientation": "portrait",
+      "supplementary": true
+    },
+    {
+      "file": "I-menu-apprenant-telephone.png",
+      "label": "Menu apprenant ouvert",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58764,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "portrait",
+      "supplementary": true
+    },
+    {
+      "file": "J-menu-apprenant-paysage.png",
+      "label": "Menu apprenant ouvert",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "menu",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 91252,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "paysage",
+      "supplementary": true
+    },
+    {
+      "file": "K-staff-ordinateur-sombre.png",
+      "label": "Espace staff · vue d’ensemble",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 133695,
+      "area": "staff",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur",
+      "supplementary": true
+    },
+    {
+      "file": "L-staff-ordinateur-clair.png",
+      "label": "Espace staff · vue d’ensemble",
+      "device": "Ordinateur",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "bytes": 139092,
+      "area": "staff",
+      "deviceType": "ordinateur",
+      "orientation": "ordinateur",
+      "supplementary": true
+    },
+    {
+      "file": "M-staff-tablette-clair.png",
+      "label": "Espace staff · vue d’ensemble",
+      "device": "Tablette portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 126608,
+      "area": "staff",
+      "deviceType": "tablette",
+      "orientation": "portrait",
+      "supplementary": true
+    },
+    {
+      "file": "N-staff-telephone-portrait.png",
+      "label": "Espace staff · vue d’ensemble",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "light",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "light"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 91318,
+      "area": "staff",
+      "deviceType": "telephone",
+      "orientation": "portrait",
+      "supplementary": true
+    },
+    {
+      "file": "O-staff-telephone-paysage.png",
+      "label": "Espace staff · vue d’ensemble",
+      "device": "Téléphone paysage",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/direction",
+        "theme": "dark",
+        "splash": false,
+        "splashVisible": false,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "normal",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "bytes": 91547,
+      "area": "staff",
+      "deviceType": "telephone",
+      "orientation": "paysage",
+      "supplementary": true
+    },
+    {
+      "file": "P-animation-campus.png",
+      "label": "Animation d’ouverture · Campus",
+      "device": "Téléphone portrait",
+      "status": 200,
+      "errors": [],
+      "checks": {
+        "url": "/campus",
+        "theme": "dark",
+        "splash": true,
+        "splashVisible": true,
+        "hasOldPlayerCopy": false,
+        "menuBottom": null,
+        "state": "animation",
+        "expectedTheme": "dark"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 39718,
+      "area": "campus",
+      "deviceType": "telephone",
+      "orientation": "ordinateur",
+      "supplementary": true
     }
   ]
 }
