@@ -604,9 +604,6 @@ img.avatar{object-fit:cover}
 .cp-next{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,var(--violet-soft),transparent 72%);border-left:3px solid var(--violet);border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:20px}
 .cp-next .row{width:fit-content;max-width:100%;}
 .cp-next .btn{flex:none;padding:7px 11px;font-size:12px;}
-.cp-distinction { margin-bottom: 20px; }
-.cp-distinction-line { align-items: center; gap: 12px; }
-.cp-distinction-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); flex: none; }
 @media(max-width:767px){
   .cp-next{padding:12px;gap:10px;}
   .cp-next .row{width:100%;align-items:flex-start;}
@@ -1546,31 +1543,40 @@ img, video, iframe, object { max-width: 100%; }
   .admin-content [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
-/* Ouverture : les dimensions suivent la fenêtre et les écrans très larges
-   reçoivent une marque réellement présente, pas un logo de téléphone agrandi. */
+/* Ouverture : une composition unique, basée sur le téléphone paysage.
+   La position, l'écart et surtout la barre restent les mêmes en portrait,
+   paysage et tablette. Sur un grand écran, une seule transformation agrandit
+   tout le groupe : logo, écart, halo et barre restent donc solidaires. */
 .splash-shell {
   position: fixed; inset: 0; z-index: 999; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: clamp(22px, 4vh, 38px);
+  align-items: center; justify-content: center;
   background: #000; opacity: 1; transition: opacity .8s ease; pointer-events: auto;
 }
 .splash-shell.is-off { opacity: 0; pointer-events: none; }
+.splash-visual {
+  position: relative; width: 273px; display: flex; flex-direction: column;
+  align-items: center; gap: 22px; transform-origin: center center;
+}
 .splash-halo {
-  position: absolute; width: min(520px, 52vw, 70svh); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, rgba(91,42,134,.55) 0%, rgba(91,42,134,.28) 42%, transparent 72%);
+  position: absolute; z-index: 0; top: 50%; left: 50%; width: 273px; aspect-ratio: 1;
+  border-radius: 50%; background: radial-gradient(circle, rgba(91,42,134,.55) 0%, rgba(91,42,134,.28) 42%, transparent 72%);
   animation: sp-halo 2.5s ease-in-out infinite;
 }
 .splash-logo {
-  position: relative; z-index: 2; display: block; width: clamp(280px, 42vw, 680px); max-width: 86vw;
-  height: auto; opacity: 0; transform: scale(.8); filter: drop-shadow(0 10px 46px rgba(91,42,134,.6));
+  position: relative; z-index: 2; display: block; width: 242px; height: auto;
+  opacity: 0; transform: scale(.8); filter: drop-shadow(0 10px 46px rgba(91,42,134,.6));
   animation: sp-logo .8s ease-out .15s forwards;
 }
 .splash-progress {
-  position: relative; z-index: 2; width: min(420px, 62vw, calc(100vw - 48px)); height: 3px;
+  position: relative; z-index: 2; flex: 0 0 3px; width: 210px; height: 3px;
   border-radius: 99px; overflow: hidden; background: rgba(212,175,55,.30);
 }
 .splash-progress i {
   position: absolute; inset: 0; display: block; transform-origin: left; transform: scaleX(0);
   background: #5B2A86; animation: sp-fill 4s linear .1s forwards;
+}
+@media (min-width: 1280px) {
+  .splash-visual { transform: scale(2); }
 }
 
 /* Auth : même hiérarchie visuelle, mais une carte et une marque qui respirent
@@ -2260,11 +2266,6 @@ img, video, iframe, object { max-width: 100%; }
 @media (orientation: landscape) and (max-height: 600px) {
   .login-glass { padding-top: 8px; padding-bottom: 28px; }
   .gcard { width: min(100%, 520px); min-height: 0; margin-top: 20px; }
-
-  /* Le halo se contracte en paysage : la marque et sa progression restent
-     plus petites que son diamètre, y compris pendant le battement à .92. */
-  .splash-logo { width: min(300px, 68vw, 62svh); max-width: 78vw; }
-  .splash-progress { width: min(260px, 58vw, 54svh); }
 }
 
 /* Profil : surfaces différenciées, texte à contraste élevé et zone de sortie
@@ -2512,9 +2513,9 @@ img, video, iframe, object { max-width: 100%; }
   }
 }
 
-/* Les tailles des logos d’ouverture suivent la largeur utile et les
-   contraintes générales de la page ; aucune règle ne force un mode paysage. */
-/* L'emoji local suit la salutation tout en gardant une taille discrète dans
+/* La composition d’ouverture est volontairement indépendante de l’orientation.
+   Le logo peut grandir sur un écran large, mais la barre garde sa largeur fixe.
+   L'emoji local suit la salutation tout en gardant une taille discrète dans
    le titre : la teinte de main brun chaud vient de l'asset fourni et non de la
    couleur du bouton. */
 .cp-hello h1 {

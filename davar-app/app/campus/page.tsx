@@ -2,14 +2,12 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Emoji } from '@/components/campus/Emoji';
 import { Icon } from '@/components/campus/Icon';
-import { BadgeSymbole } from '@/components/campus/BadgeSymbole';
 import { currentSession } from '@/lib/server/auth';
 import { formationActivePour, getTrainingForUser, listTrainingsApercu, listUserTrainings, progressionFormation } from '@/lib/server/campus';
 import { certificatsDeEtudiant } from '@/lib/server/certificats';
 import { listerNotifications } from '@/lib/server/notifications';
 import { ressourcesDeEtudiant } from '@/lib/server/ressources';
 import { emojiSalutation, salutation } from '@/lib/server/campus-recents';
-import { badgesDeEtudiant } from '@/lib/server/recompenses';
 import { lirePreferences } from '@/lib/server/profil';
 import { urlLecture } from '@/lib/server/stockage';
 
@@ -58,14 +56,11 @@ export default async function CampusDashboard() {
     ? avecProgression.find(({ formation }) => formation.id === activeFormation.id) ?? null
     : null;
 
-  const [notifications, ressources, certificats, distinctions] = await Promise.all([
+  const [notifications, ressources, certificats] = await Promise.all([
     session.vueTest ? Promise.resolve([]) : listerNotifications(db, user.id, maintenant, 3),
     session.vueTest ? Promise.resolve([]) : ressourcesDeEtudiant(db, user.id),
     session.vueTest ? Promise.resolve([]) : certificatsDeEtudiant(db, user.id),
-    session.vueTest ? Promise.resolve([]) : badgesDeEtudiant(db, user.id),
   ]);
-  const distinction = (distinctions as unknown[]).length > 0 ? distinctions[0] : null;
-  const estRecente = distinction ? maintenant - distinction.obtenuLeMs < 7 * 24 * 60 * 60 * 1000 : false;
   const bibliotheque = ressources.filter((ressource) => ressource.kind === 'book' || ressource.kind === 'audio');
 
   const detailActif = active && !session.vueTest ? await getTrainingForUser(db, user.id, active.formation.id) : null;
@@ -250,28 +245,6 @@ export default async function CampusDashboard() {
               {derniereLecture.kind === 'audio' ? 'Reprendre l’écoute' : 'Continuer la lecture'}
               <Icon nom="arrowR" taille={13} />
             </Link>
-          </div>
-        </section>
-      )}
-
-      {distinction && (
-        <section className="cp-sec cp-distinction">
-          <div className="cp-sec-h">
-            <span className="eyebrow">Distinction{estRecente ? ' · nouvelle' : ''}</span>
-            <Link className="xs link" href="/campus/distinctions">
-              Mes distinctions →
-            </Link>
-          </div>
-          <div className="row cp-distinction-line">
-            <span className="cp-distinction-icon" aria-hidden="true">
-              <BadgeSymbole icon={distinction.icon} assetSvg={distinction.personnalise?.assetSvg} alt={distinction.personnalise?.assetAlt ?? distinction.name} taille={28} />
-            </span>
-            <div className="wrap">
-              <b style={{ fontSize: 14.5 }}>{distinction.name}</b>
-              <div className="xs muted">
-                {distinction.shortText ?? distinction.description ?? 'Une étape de votre parcours.'}
-              </div>
-            </div>
           </div>
         </section>
       )}
