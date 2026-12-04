@@ -221,76 +221,7 @@ function Lecteur({
   );
 }
 
-type PleinEcranElement = HTMLElement & {
-  requestFullscreen?: () => Promise<void>;
-  webkitRequestFullscreen?: () => void;
-};
-
-type PleinEcranDocument = Document & {
-  webkitFullscreenElement?: Element | null;
-  webkitExitFullscreen?: () => void;
-};
-
-function repliPleinEcran(actif: boolean) {
-  const stage = document.querySelector('.player-stage') as HTMLElement | null;
-  if (!stage) return;
-  stage.classList.toggle('fs-css', actif);
-  const sortie = stage.querySelector<HTMLButtonElement>('.fs-exit');
-  if (actif && !sortie) {
-    const bouton = document.createElement('button');
-    bouton.type = 'button';
-    bouton.className = 'fs-exit';
-    bouton.title = 'Quitter le plein écran';
-    bouton.setAttribute('aria-label', 'Quitter le plein écran');
-    bouton.textContent = '×';
-    bouton.addEventListener('click', () => repliPleinEcran(false), { once: true });
-    stage.appendChild(bouton);
-    document.addEventListener('keydown', echapperPleinEcran);
-  } else if (!actif) {
-    sortie?.remove();
-    document.removeEventListener('keydown', echapperPleinEcran);
-  }
-}
-
-function echapperPleinEcran(event: KeyboardEvent) {
-  if (event.key === 'Escape') repliPleinEcran(false);
-}
-
-function pleinEcran() {
-  const stage = document.querySelector('.player-stage') as HTMLElement | null;
-  const element = stage?.querySelector('.player-box') as PleinEcranElement | null;
-  if (!stage || !element) return;
-  const doc = document as PleinEcranDocument;
-  if (document.fullscreenElement || doc.webkitFullscreenElement) {
-    (document.exitFullscreen ?? doc.webkitExitFullscreen)?.call(document);
-    return;
-  }
-  if (stage.classList.contains('fs-css')) {
-    repliPleinEcran(false);
-    return;
-  }
-
-  const demande = element.requestFullscreen ?? element.webkitRequestFullscreen;
-  if (!demande) {
-    repliPleinEcran(true);
-    return;
-  }
-  try {
-    const resultat = demande.call(element);
-    if (resultat && typeof resultat.catch === 'function') {
-      resultat.catch(() => repliPleinEcran(true));
-    } else {
-      window.setTimeout(() => {
-        const doc = document as PleinEcranDocument;
-        if (!document.fullscreenElement && !doc.webkitFullscreenElement) repliPleinEcran(true);
-      }, 300);
-    }
-  } catch {
-    repliPleinEcran(true);
-  }
-}
-
-/** Contrôles visibles sous le lecteur, conservés même quand la vidéo est simulée. */
+/** Progression simulée conservée quand une leçon n’a pas encore de fichier vidéo. */
 function PlayerUI({
   url,
   titre,
@@ -308,17 +239,13 @@ function PlayerUI({
   const [pourcent, setPourcent] = useState(0);
   const [maximumPourcent, setMaximumPourcent] = useState(0);
   const [lecture, setLecture] = useState(false);
-  const [vitesse, setVitesse] = useState(1);
-  const [reglages, setReglages] = useState(false);
-  const [menuOuvert, setMenuOuvert] = useState(false);
-  const menuRef = useRef<HTMLSpanElement | null>(null);
   const finEnvoyee = useRef(false);
 
   useEffect(() => {
     if (!lecture || url) return undefined;
     const timer = window.setInterval(() => {
       setPourcent((actuel) => {
-        const suivant = Math.min(100, actuel + 1.6 * vitesse);
+        const suivant = Math.min(100, actuel + 1.6);
         setMaximumPourcent((maximum) => Math.max(maximum, suivant));
         if (suivant >= 100) {
           window.clearInterval(timer);
@@ -332,7 +259,7 @@ function PlayerUI({
       });
     }, 140);
     return () => window.clearInterval(timer);
-  }, [alternative, lecture, onTermine, url, vitesse]);
+  }, [alternative, lecture, onTermine, url]);
 
   useEffect(() => {
     setPourcent(0);
@@ -340,22 +267,6 @@ function PlayerUI({
     setLecture(false);
     finEnvoyee.current = false;
   }, [titre]);
-
-  useEffect(() => {
-    if (!menuOuvert) return undefined;
-    function fermerSiExterieur(event: PointerEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOuvert(false);
-    }
-    function fermerAvecEchap(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOuvert(false);
-    }
-    document.addEventListener('pointerdown', fermerSiExterieur);
-    document.addEventListener('keydown', fermerAvecEchap);
-    return () => {
-      document.removeEventListener('pointerdown', fermerSiExterieur);
-      document.removeEventListener('keydown', fermerAvecEchap);
-    };
-  }, [menuOuvert]);
 
   const simulable = !url;
   const temps = total > 0 ? (pourcent / 100) * total : 0;
@@ -401,61 +312,7 @@ function PlayerUI({
             {alternative ? `${titre} · hors progression` : `${formatSecondes(temps)} / ${duree ?? '—'}`}
           </span>
         )}
-        <span className="p-tools">
-          <button className="fs-btn" onClick={pleinEcran} title="Plein écran" aria-label="Plein écran">
-            <Icon nom="expand" taille={14} />
-          </button>
-          <span className="p-more" ref={menuRef}>
-            <button
-              className="fs-btn p-more-trigger"
-              onClick={() => setMenuOuvert((ouvert) => !ouvert)}
-              title="Plus d’options"
-              aria-label="Plus d’options"
-              aria-haspopup="menu"
-              aria-expanded={menuOuvert}
-            >
-              <Icon nom="more" taille={16} />
-            </button>
-            {menuOuvert && (
-              <div className="p-more-menu" role="menu" aria-label="Options du lecteur">
-                <button
-                  className="p-more-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setReglages((ouvert) => !ouvert);
-                    setMenuOuvert(false);
-                  }}
-                >
-                  <Icon nom="settings" taille={14} />
-                  <span>Paramètres</span>
-                  {vitesse !== 1 && <em>{vitesse}×</em>}
-                </button>
-              </div>
-            )}
-          </span>
-        </span>
       </div>
-      {reglages && (
-        <div className="p-sheet">
-          <div>
-            <span className="ps-lb">Vitesse de lecture</span>
-            <div className="ps-chips">
-              {[0.75, 1, 1.25, 1.5, 2].map((valeur) => (
-                <button key={valeur} className={`ps-chip ${vitesse === valeur ? 'on' : ''}`} onClick={() => setVitesse(valeur)}>
-                  {valeur === 1 ? 'Normale' : `${valeur}×`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className="ps-lb">Langue audio</span>
-            <div className="ps-chips">
-              <button className="ps-chip on" type="button" disabled>Français · original</button>
-            </div>
-            <div className="ps-note">Les autres langues audio seront ajoutées vidéo par vidéo. La même vidéo et les mêmes commandes seront conservées.</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -809,13 +666,15 @@ export function CoursDetail({
                 }}
                 onRetourAlternative={alternative ? () => { setIllustration(null); setVideoRessource(null); } : undefined}
               />
-              <PlayerUI
-                url={alternative ? alternative.url : lesson.resourceUrl}
-                titre={alternative ? alternative.title : lesson.title}
-                duree={alternative ? alternative.duration : dureePrincipale}
-                alternative={alternative !== null}
-                onTermine={() => setVisionnageTermine(true)}
-              />
+              {(!lesson.resourceUrl || alternative !== null) && (
+                <PlayerUI
+                  url={alternative ? alternative.url : lesson.resourceUrl}
+                  titre={alternative ? alternative.title : lesson.title}
+                  duree={alternative ? alternative.duration : dureePrincipale}
+                  alternative={alternative !== null}
+                  onTermine={() => setVisionnageTermine(true)}
+                />
+              )}
               <div className="react-row" aria-label="Réactions au cours">
                 {reactions.map((reaction) => (
                   <span className={`react-bub ${reaction.parMoi ? 'on' : ''}`} key={reaction.emoji}>

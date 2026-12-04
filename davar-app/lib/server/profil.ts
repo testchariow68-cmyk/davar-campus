@@ -13,6 +13,7 @@
  * nouvelle — exactement le même mécanisme que la connexion.
  */
 import { hashClientVerifier, hashToken, isClientVerifier, newToken, verifyClientVerifier, type Db } from './auth-core.ts';
+import { paysAutorise, paysParNom, telephoneValidePourPays } from '../countries.ts';
 
 export const LONGUEUR_NOM_MIN = 2;
 export const LONGUEUR_NOM_MAX = 21;
@@ -169,7 +170,10 @@ export async function enregistrerNom(db: Db, userId: string, nom: string): Promi
   return { ok: true, nom: propre };
 }
 
-/** Le téléphone : des chiffres, des espaces et le « + », rien d'autre. 25 caractères au plus. */
+/**
+ * Le téléphone : des chiffres, des espaces et le « + », puis le format du
+ * pays enregistré. Un champ vide reste autorisé pour pouvoir le retirer.
+ */
 export async function enregistrerTelephone(
   db: Db,
   userId: string,
@@ -178,6 +182,16 @@ export async function enregistrerTelephone(
   const propre = (telephone ?? '').trim().replace(/\s+/g, ' ');
   if (propre.length > 25 || (propre.length > 0 && !/^\+?[0-9 ]+$/.test(propre)))
     return { ok: false, erreur: 'telephone_invalide' };
+
+  if (propre) {
+    const profil = await db.execute({ sql: 'SELECT country FROM users WHERE id = ?', args: [userId] });
+    if (!profil.rows[0]) return { ok: false, erreur: 'compte_introuvable' };
+    const pays = paysParNom(typeof profil.rows[0].country === 'string' ? profil.rows[0].country : '');
+    // Les anciens profils peuvent encore ne pas avoir choisi de pays : leur
+    // validation historique (caractères et longueur maximale) reste possible.
+    if (pays && !telephoneValidePourPays(pays, propre)) return { ok: false, erreur: 'telephone_invalide' };
+  }
+
   const resultat = await db.execute({
     sql: 'UPDATE users SET phone = ? WHERE id = ?',
     args: [propre, userId],
@@ -186,16 +200,20 @@ export async function enregistrerTelephone(
   return { ok: true, nom: propre };
 }
 
-/** Le pays du compte : un nom court, 60 caractères au plus. Vide = « Choisir mon pays ». */
+/**
+ * Le pays du compte : la valeur est canonique et sert ensuite au routage du
+ * paiement. Vide = « Choisir mon pays », comme dans le prototype.
+ */
 export async function enregistrerPays(db: Db, userId: string, pays: string): Promise<ResultatNom> {
   const propre = (pays ?? '').trim().replace(/\s+/g, ' ');
-  if (propre.length > 60) return { ok: false, erreur: 'pays_invalide' };
+  if (propre.length > 60 || !paysAutorise(propre)) return { ok: false, erreur: 'pays_invalide' };
+  const canonique = paysParNom(propre)?.nom ?? '';
   const resultat = await db.execute({
     sql: 'UPDATE users SET country = ? WHERE id = ?',
-    args: [propre, userId],
+    args: [canonique, userId],
   });
   if (Number(resultat.rowsAffected ?? 0) !== 1) return { ok: false, erreur: 'compte_introuvable' };
-  return { ok: true, nom: propre };
+  return { ok: true, nom: canonique };
 }
 
 export type ResultatCode = { ok: true; rollbackToken: string } | { ok: false; erreur: string };

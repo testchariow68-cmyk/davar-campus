@@ -1,46 +1,34 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { BoutonAide, type Contacts } from './PanneauAide';
 import { abonner, desabonner } from '@/lib/client/push';
 import { SecuriteEmpreinte } from './SecuriteEmpreinte';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
 import { AProposCampus } from './AProposCampus';
+import {
+  PAYS,
+  paysParNom,
+  telephoneValidePourPays,
+  texteRecherche,
+  type Pays,
+} from '@/lib/countries';
 
 /** Les échelles du prototype : 90, 100, 110 et 125 %. */
 const ECHELLES = [0.9, 1, 1.1, 1.25];
 
-const DRAPEAUX: Record<string, string> = {
-  'Côte d’Ivoire': '🇨🇮',
-  "Côte d'Ivoire": '🇨🇮',
-  Sénégal: '🇸🇳',
-  Mali: '🇲🇱',
-  Bénin: '🇧🇯',
-  Togo: '🇹🇬',
-  'Burkina Faso': '🇧🇫',
-  Guinée: '🇬🇳',
-  Niger: '🇳🇪',
-  Ghana: '🇬🇭',
-  Nigeria: '🇳🇬',
-  Cameroun: '🇨🇲',
-  France: '🇫🇷',
-};
-
-function drapeauPour(pays: string): string {
-  return DRAPEAUX[pays] ?? '🌍';
-}
-
 /**
  * PARAMÈTRES — `vSettings()` du prototype : apparence, notifications, pays
- * enregistré et moyens de nous joindre. Le téléphone n'est pas une donnée de
- * cette page : il se gère uniquement dans la configuration du profil.
+ * enregistré et moyens de nous joindre. Le téléphone reste dans cette même
+ * section : son format suit le pays choisi.
  */
 export function ParametresEcran({
   contacts,
   echelleInitiale,
   notificationsInitiales,
   paysInitial,
+  telephoneInitial,
   empreinteActive,
   utilisateurId,
 }: {
@@ -48,19 +36,60 @@ export function ParametresEcran({
   echelleInitiale: number;
   notificationsInitiales: boolean;
   paysInitial: string;
+  telephoneInitial: string;
   empreinteActive: boolean;
   utilisateurId: string;
 }) {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [echelle, setEchelle] = useState(echelleInitiale);
   const [notifications, setNotifications] = useState(notificationsInitiales);
+  const [pays, setPays] = useState<Pays | null>(() => paysParNom(paysInitial));
+  const [telephone, setTelephone] = useState(telephoneInitial);
+  const [telephoneModifie, setTelephoneModifie] = useState(false);
+  const [paysOuvert, setPaysOuvert] = useState(false);
+  const [recherchePays, setRecherchePays] = useState('');
+  const [enregistrement, setEnregistrement] = useState<'pays' | 'telephone' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [canalOuvert, setCanalOuvert] = useState<string | null>(null);
   const [aProposOuvert, setAProposOuvert] = useState(false);
+  const paysRef = useRef<HTMLDivElement | null>(null);
+  const recherchePaysRef = useRef<HTMLInputElement | null>(null);
+
+  const paysFiltres = useMemo(() => {
+    const recherche = texteRecherche(recherchePays.trim());
+    if (!recherche) return PAYS;
+    return PAYS.filter(
+      (element) =>
+        texteRecherche(element.nom).includes(recherche) || element.indicatif.includes(recherche)
+    );
+  }, [recherchePays]);
+
+  const telephoneValide = telephone.trim()
+    ? pays
+      ? telephoneValidePourPays(pays, telephone)
+      : false
+    : null;
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   }, []);
+
+  useEffect(() => {
+    if (!paysOuvert) return undefined;
+    recherchePaysRef.current?.focus();
+    function fermerSiExterieur(event: PointerEvent) {
+      if (paysRef.current && !paysRef.current.contains(event.target as Node)) setPaysOuvert(false);
+    }
+    function fermerAvecEchap(event: KeyboardEvent) {
+      if (event.key === 'Escape') setPaysOuvert(false);
+    }
+    document.addEventListener('pointerdown', fermerSiExterieur);
+    document.addEventListener('keydown', fermerAvecEchap);
+    return () => {
+      document.removeEventListener('pointerdown', fermerSiExterieur);
+      document.removeEventListener('keydown', fermerAvecEchap);
+    };
+  }, [paysOuvert]);
 
   async function appeler(corps: Record<string, unknown>) {
     const reponse = await fetch('/api/campus/profil', {
@@ -71,6 +100,68 @@ export function ParametresEcran({
     const donnees = (await reponse.json().catch(() => ({}))) as { message?: string };
     if (typeof donnees.message === 'string') setMessage(donnees.message);
     return reponse;
+  }
+
+  async function choisirPays(selection: Pays) {
+    if (enregistrement) return;
+    const precedent = pays;
+    setPays(selection);
+    setPaysOuvert(false);
+    setRecherchePays('');
+    setEnregistrement('pays');
+    try {
+      const reponse = await appeler({ action: 'pays', pays: selection.nom });
+      if (!reponse.ok) {
+        setPays(precedent);
+        setMessage('Le pays n’a pas pu être enregistré. Choisissez un pays de la liste puis réessayez.');
+        return;
+      }
+      if (telephone.trim() && !telephoneValidePourPays(selection, telephone)) {
+        setMessage(
+          `Pays enregistré : ${selection.nom}. Votre numéro doit maintenant respecter le format ${selection.nom} (${selection.minimum} à ${selection.maximum} chiffres).`
+        );
+      } else {
+        setMessage(`Pays enregistré : ${selection.nom}. Les moyens de paiement s’adapteront à ce choix.`);
+      }
+    } catch {
+      setPays(precedent);
+      setMessage('Le pays n’a pas pu être enregistré. Réessayez.');
+    } finally {
+      setEnregistrement(null);
+    }
+  }
+
+  async function enregistrerTelephone() {
+    const valeur = telephone.trim();
+    if (valeur && !pays) {
+      setMessage('Choisissez d’abord un pays pour valider votre numéro.');
+      return;
+    }
+    if (valeur && pays && !telephoneValidePourPays(pays, valeur)) {
+      setMessage(`Le numéro ne correspond pas au format de ${pays.nom} (${pays.minimum} à ${pays.maximum} chiffres).`);
+      return;
+    }
+    setEnregistrement('telephone');
+    try {
+      const reponse = await appeler({ action: 'telephone', telephone: valeur });
+      if (reponse.ok) {
+        setTelephoneModifie(false);
+        setMessage('Téléphone enregistré.');
+      } else {
+        setMessage('Le téléphone n’a pas pu être enregistré. Vérifiez le format puis réessayez.');
+      }
+    } catch {
+      setMessage('Le téléphone n’a pas pu être enregistré. Réessayez.');
+    } finally {
+      setEnregistrement(null);
+    }
+  }
+
+  function basculerPays() {
+    setPaysOuvert((ouvert) => {
+      if (!ouvert) setRecherchePays('');
+      return !ouvert;
+    });
   }
 
   function basculerTheme() {
@@ -173,17 +264,108 @@ export function ParametresEcran({
 
         <div className="divider" />
 
-        <div className="eyebrow mb8">Pays</div>
-        <div className="account-country" aria-label={`Pays enregistré : ${paysInitial || 'non renseigné'}`}>
-          <span className="account-country-flag" aria-hidden="true">{drapeauPour(paysInitial)}</span>
-          <span className="wrap">
-            <b>{paysInitial || 'Pays non renseigné'}</b>
-            <small>Pays enregistré sur votre compte</small>
-          </span>
-          <Icon nom="checkCircle" taille={17} />
+        <div className="eyebrow mb8">Pays &amp; téléphone</div>
+        <div className="field country-field" ref={paysRef}>
+          <label htmlFor="campus-country-button">Pays du compte</label>
+          <button
+            id="campus-country-button"
+            type="button"
+            className="inp ctry-btn"
+            onClick={basculerPays}
+            aria-expanded={paysOuvert}
+            aria-controls="campus-country-listbox"
+            aria-haspopup="listbox"
+            disabled={enregistrement !== null}
+          >
+            <span className="country-flag" aria-hidden="true">{pays?.drapeau ?? '🌍'}</span>
+            <span className="wrap country-selected-name">
+              <b>{(pays?.nom ?? paysInitial) || 'Choisir mon pays'}</b>
+              <small>{pays ? `Indicatif ${pays.indicatif || 'international'}` : 'Sélectionnez votre pays'}</small>
+            </span>
+            <Icon nom="chevD" taille={14} />
+          </button>
+          {paysOuvert && (
+            <div className="ctry-pop country-pop" role="dialog" aria-label="Choisir un pays">
+              <div className="country-search">
+                <Icon nom="search" taille={15} />
+                <input
+                  ref={recherchePaysRef}
+                  className="inp"
+                  value={recherchePays}
+                  onChange={(event) => setRecherchePays(event.target.value)}
+                  placeholder="Rechercher un pays…"
+                  autoComplete="off"
+                  aria-label="Rechercher un pays"
+                />
+              </div>
+              <div className="ctry-list country-list" id="campus-country-listbox" role="listbox" aria-label="Pays disponibles">
+                {paysFiltres.length ? (
+                  paysFiltres.map((element) => (
+                    <button
+                      type="button"
+                      className={`ctry-it country-option ${pays?.code === element.code ? 'on' : ''}`}
+                      key={element.code}
+                      role="option"
+                      aria-selected={pays?.code === element.code}
+                      onClick={() => void choisirPays(element)}
+                      disabled={enregistrement !== null}
+                    >
+                      <span className="country-option-flag" aria-hidden="true">{element.drapeau}</span>
+                      <span className="wrap">
+                        <b>{element.nom}</b>
+                        <small>{element.indicatif || 'Indicatif selon votre opérateur'}</small>
+                      </span>
+                      {pays?.code === element.code && <Icon nom="check" taille={15} />}
+                    </button>
+                  ))
+                ) : (
+                  <div className="xs muted country-empty">Aucun pays trouvé.</div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="field phone-field">
+          <label htmlFor="campus-settings-phone">Numéro de téléphone</label>
+          <div className="phone-input-row">
+            <input
+              id="campus-settings-phone"
+              className="inp"
+              type="tel"
+              value={telephone}
+              onChange={(event) => {
+                setTelephone(event.target.value);
+                setTelephoneModifie(true);
+              }}
+              placeholder={pays?.indicatif ? `${pays.indicatif} …` : 'Votre numéro'}
+              autoComplete="tel"
+              aria-invalid={telephoneValide === false}
+              aria-describedby="campus-phone-state"
+            />
+            <button
+              type="button"
+              className={`btn btn-sm ${telephoneModifie ? 'btn-primary' : ''}`}
+              onClick={() => void enregistrerTelephone()}
+              disabled={enregistrement !== null}
+            >
+              {enregistrement === 'telephone' ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+          </div>
+          <div className="xs mt4 phone-state" id="campus-phone-state" role="status" aria-live="polite">
+            {!telephone.trim() ? (
+              <span className="faint">Facultatif — utilisé pour le paiement et les rappels.</span>
+            ) : telephoneValide === true ? (
+              <span className="phone-valid"><Icon nom="check" taille={13} /> Numéro conforme pour {pays?.nom}.</span>
+            ) : pays ? (
+              <span className="phone-invalid"><Icon nom="alert" taille={13} /> Vérifiez le numéro ({pays.minimum} à {pays.maximum} chiffres).</span>
+            ) : (
+              <span className="phone-invalid">Choisissez un pays pour valider ce numéro.</span>
+            )}
+          </div>
         </div>
         {message && (
-          <div className="xs faint mt8" role="status">
+          <div className="xs faint mt8 settings-status" role="status" aria-live="polite">
             {message}
           </div>
         )}

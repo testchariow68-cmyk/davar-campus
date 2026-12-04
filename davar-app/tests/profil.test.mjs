@@ -24,6 +24,8 @@ import {
   definirPhoto,
   lireAnnulationCodeSecret,
   enregistrerNom,
+  enregistrerPays,
+  enregistrerTelephone,
   lirePreferences,
   lireProfil,
 } from '../lib/server/profil.ts';
@@ -64,6 +66,23 @@ test('le nom est celui des certificats : 2 à 21 caractères, rien de plus', asy
   assert.equal(profil.email, 'etudiant@davar.test');
   assert.equal(profil.preferences.notifications, true, 'par défaut, les notifications sont activées');
   assert.equal(profil.preferences.echelle, 1);
+  await db.close();
+});
+
+test('pays et téléphone restent liés au format choisi', async () => {
+  const db = await baseAvecEtudiant();
+
+  assert.equal((await enregistrerPays(db, 'usr_1', 'Pays imaginaire')).ok, false);
+  const pays = await enregistrerPays(db, 'usr_1', "  Côte d'Ivoire  ");
+  assert.deepEqual(pays, { ok: true, nom: 'Côte d’Ivoire' });
+
+  assert.equal((await enregistrerTelephone(db, 'usr_1', '+225 123')).ok, false);
+  const telephone = await enregistrerTelephone(db, 'usr_1', '+225 0102030405');
+  assert.deepEqual(telephone, { ok: true, nom: '+225 0102030405' });
+
+  const profil = await lireProfil(db, 'usr_1');
+  assert.equal(profil.pays, 'Côte d’Ivoire');
+  assert.equal(profil.telephone, '+225 0102030405');
   await db.close();
 });
 

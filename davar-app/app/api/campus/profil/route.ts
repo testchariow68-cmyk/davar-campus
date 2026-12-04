@@ -57,7 +57,7 @@ export async function POST(request: Request) {
           {
             ok: false,
             erreur: resultat.erreur,
-            message: 'Ce numéro ne peut pas être enregistré : chiffres, espaces et « + » seulement.',
+            message: 'Ce numéro ne peut pas être enregistré : vérifiez les chiffres, l’indicatif et le format du pays choisi.',
           },
           400
         );
@@ -73,11 +73,19 @@ export async function POST(request: Request) {
       );
       if (!resultat.ok) {
         return jsonNoStore(
-          { ok: false, erreur: resultat.erreur, message: 'Ce pays ne peut pas être enregistré.' },
+          {
+            ok: false,
+            erreur: resultat.erreur,
+            message: 'Ce pays ne peut pas être enregistré : choisissez un pays de la liste.',
+          },
           400
         );
       }
-      return jsonNoStore({ ok: true, message: 'Pays enregistré.', pays: resultat.nom });
+      return jsonNoStore({
+        ok: true,
+        message: 'Pays enregistré. Les moyens de paiement s’adapteront à ce choix.',
+        pays: resultat.nom,
+      });
     }
 
     if (action === 'preference') {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/campus/Icon';
 import { teinte } from '@/components/campus/CarteFormation';
+import { paysParNom } from '@/lib/countries';
 
 const MESSAGES: Record<string, string> = {
   paiement_non_configure:
@@ -42,6 +43,7 @@ export function Commande({
   nom,
   email,
   telephoneInitial,
+  paysInitial,
   dejaAcquise,
   retourPaiement = null,
   etapeInitiale = 1,
@@ -50,6 +52,7 @@ export function Commande({
   nom: string;
   email: string;
   telephoneInitial: string;
+  paysInitial: string;
   dejaAcquise: boolean;
   /** Ce qu'a répondu le fournisseur au retour de paiement, s'il y en a eu un. */
   retourPaiement?: 'refuse' | 'attente' | null;
@@ -68,6 +71,8 @@ export function Commande({
   );
 
   const teinteFormation = teinte(formation.id);
+  const pays = paysParNom(paysInitial);
+  const mobileMoneyDisponible = pays?.mobileMoney ?? true;
 
   async function payer() {
     if (telephone.trim().length < 8) {
@@ -162,7 +167,7 @@ export function Commande({
                   className="inp"
                   value={telephone}
                   onChange={(event) => setTelephone(event.target.value)}
-                  placeholder="+225 …"
+                  placeholder={pays?.indicatif ? `${pays.indicatif} …` : '+225 …'}
                 />
               </div>
               <button
@@ -178,10 +183,13 @@ export function Commande({
           {etape === 2 && (
             <>
               <div className="eyebrow">Paiement sécurisé — voie universelle</div>
-              <h3 style={{ fontSize: 15, marginTop: 6 }}>Mobile money ou carte bancaire</h3>
+              <h3 style={{ fontSize: 15, marginTop: 6 }}>
+                {mobileMoneyDisponible ? 'Mobile money ou carte bancaire' : 'Carte bancaire internationale'}
+              </h3>
               <p className="xs muted mt4">
-                Wave, Orange Money, MTN MoMo, Moov Money (Côte d’Ivoire, Sénégal…) et cartes
-                internationales : un seul paiement sécurisé pour tous, où que vous soyez.
+                {mobileMoneyDisponible
+                  ? 'Wave, Orange Money, MTN MoMo, Moov Money et cartes internationales : un seul paiement sécurisé, adapté à votre pays.'
+                  : 'Votre pays est configuré pour un paiement par carte bancaire internationale sécurisé.'}
               </p>
 
               {erreur && (
