@@ -5,7 +5,9 @@ import { Icon } from './Icon';
 
 export type Contacts = { whatsapp: string; telephone: string; courriel: string };
 export type AideDepart = 'contacts' | 'discussion' | 'report';
-type ModeAide = AideDepart | 'unavailable';
+type ModeAide = AideDepart;
+
+const MESSAGE_SUPPORT_INDISPONIBLE = 'Discussion directe indisponible : aucun membre Support actif pour le moment.';
 
 type SupportMessage = {
   id: string;
@@ -34,14 +36,13 @@ function hrefTelephone(telephone: string): string {
  * LES MOYENS DE CONTACT RÉELS — un seul panneau pour les paramètres et le
  * bouton flottant. La discussion directe est un fil support en temps réel :
  * le panneau le rafraîchit sans changer de page afin que la réponse de l'équipe
- * apparaisse ici même. L'e-mail et le report restent les canaux à réponse sous
- * 48 h maximum.
+ * apparaisse ici même. Le report reste le canal écrit à réponse sous 48 h maximum.
  */
 export function PanneauAide({
   contacts,
   onFermer,
   depart = 'contacts',
-  discussionLibelle = 'Discussion en direct',
+  discussionLibelle = 'Discussion directe',
 }: {
   contacts: Contacts;
   onFermer: () => void;
@@ -57,6 +58,12 @@ export function PanneauAide({
   const [supportEstDisponible, setSupportEstDisponible] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [verificationEnCours, setVerificationEnCours] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  function afficherToast(texte: string) {
+    setToastMessage(texte);
+    window.setTimeout(() => setToastMessage(null), 4200);
+  }
 
   async function actualiserSupport(): Promise<SupportStatus | null> {
     try {
@@ -81,7 +88,8 @@ export function PanneauAide({
       return;
     }
     if (!donnees.disponible) {
-      setMode('unavailable');
+      setMode('contacts');
+      afficherToast(MESSAGE_SUPPORT_INDISPONIBLE);
       return;
     }
     setMode('discussion');
@@ -107,8 +115,8 @@ export function PanneauAide({
       const donnees = await actualiserSupport();
       if (!actif || !donnees) return;
       if (!donnees.disponible) {
-        setMode('unavailable');
-        setRetour('Discussion en direct indisponible. Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.');
+        setMode('contacts');
+        afficherToast(MESSAGE_SUPPORT_INDISPONIBLE);
       }
     };
     void rafraichir();
@@ -136,7 +144,8 @@ export function PanneauAide({
         return;
       }
       if (!disponibilite.disponible) {
-        setMode('unavailable');
+        setMode('contacts');
+        afficherToast(MESSAGE_SUPPORT_INDISPONIBLE);
         setEtat('repos');
         return;
       }
@@ -195,7 +204,8 @@ export function PanneauAide({
       };
       if (donnees.error === 'support_indisponible') {
         setSupportEstDisponible(false);
-        setMode('unavailable');
+        setMode('contacts');
+        afficherToast(MESSAGE_SUPPORT_INDISPONIBLE);
         setEtat('repos');
         return;
       }
@@ -229,21 +239,17 @@ export function PanneauAide({
 
   const enModeMessage = mode === 'discussion' || mode === 'report';
   const titre =
-    mode === 'unavailable'
-      ? 'Besoin d’aide ?'
-      : mode === 'report'
-        ? 'Signaler un problème'
-        : mode === 'discussion'
-          ? discussionLibelle
-          : 'Besoin d’aide ?';
+    mode === 'report'
+      ? 'Signaler un problème'
+      : mode === 'discussion'
+        ? discussionLibelle
+        : 'Besoin d’aide ?';
   const description =
-    mode === 'unavailable'
-      ? 'La discussion en direct est momentanément indisponible : laissez-nous un message.'
-      : mode === 'report'
-        ? 'Décrivez le problème : l’équipe est notifiée immédiatement. Réponse sous 48 h maximum.'
-        : mode === 'discussion'
-          ? 'Échangez en temps réel avec le support.'
-          : 'Discussion directe en temps réel ; e-mails et reports : réponse sous 48 h maximum.';
+    mode === 'report'
+      ? 'Décrivez le problème : l’équipe est notifiée immédiatement. Réponse sous 48 h maximum.'
+      : mode === 'discussion'
+        ? 'Échangez en temps réel avec le support.'
+        : 'Choisissez un canal d’aide.';
 
   return (
     <>
@@ -272,7 +278,7 @@ export function PanneauAide({
                     ? 'Vérification de la disponibilité…'
                     : supportEstDisponible === false
                       ? 'Indisponible pour l’instant'
-                      : 'L’équipe vous répond ici même, en temps réel.'}
+                      : 'En temps réel ici'}
                 </small>
               </span>
             </button>
@@ -291,16 +297,7 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">Appeler</span>
-                <small>Lance depuis votre Téléphone</small>
-              </span>
-            </a>
-            <a className="sp-btn" href={`mailto:${contacts.courriel}`} data-support-action="email">
-              <span className="ic">
-                <Icon nom="mail" taille={15} />
-              </span>
-              <span className="wrap">
-                <span className="lb">Envoyer un e-mail au support</span>
-                <small>Réponse sous 48 h maximum.</small>
+                <small>Appel direct depuis votre téléphone</small>
               </span>
             </a>
             <button className="sp-btn" type="button" onClick={() => { setMode('report'); setRetour(null); }} data-support-action="report">
@@ -309,29 +306,8 @@ export function PanneauAide({
               </span>
               <span className="wrap">
                 <span className="lb">Report</span>
-                <small>Écrivez-nous, on s’occupe du reste.</small>
+                <small>Signalez un problème au support</small>
               </span>
-            </button>
-          </div>
-        ) : mode === 'unavailable' ? (
-          <div className="col" style={{ gap: 9, marginTop: 12 }}>
-            <div className="banner info" style={{ textAlign: 'left', margin: 0 }}>
-              <Icon nom="headset" taille={15} />
-              <span className="small">
-                <b>Discussion en direct indisponible.</b> Aucun conseiller support n’est disponible pour le moment. Écrivez-nous : réponse garantie sous 48 h maximum.
-              </span>
-            </div>
-            <a className="sp-btn" href={`mailto:${contacts.courriel}`} data-support-action="email">
-              <span className="ic"><Icon nom="mail" taille={15} /></span>
-              <span className="wrap"><span className="lb">Envoyer un e-mail au support</span><small>Réponse sous 48 h maximum.</small></span>
-            </a>
-            <button className="sp-btn" type="button" onClick={() => { setMode('report'); setRetour(null); }} data-support-action="report">
-              <span className="ic"><Icon nom="edit" taille={15} /></span>
-              <span className="wrap"><span className="lb">Report</span><small>Écrivez-nous, on s’occupe du reste.</small></span>
-            </button>
-            <button className="sp-btn" type="button" onClick={() => { setMode('contacts'); setRetour(null); }}>
-              <span className="ic"><Icon nom="chevL" taille={15} /></span>
-              <span className="wrap"><span className="lb">Retour</span><small>Revenir aux canaux d’aide.</small></span>
             </button>
           </div>
         ) : enModeMessage ? (
@@ -416,6 +392,11 @@ export function PanneauAide({
 
         {retour && <p className="xs muted mt8" role="status" aria-live="polite">{retour}</p>}
       </div>
+      {toastMessage && (
+        <div className="toast err support-toast" role="status" aria-live="assertive">
+          <Icon nom="alert" taille={14} /> {toastMessage}
+        </div>
+      )}
     </>
   );
 }

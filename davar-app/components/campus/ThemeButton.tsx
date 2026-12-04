@@ -42,7 +42,9 @@ export function ThemeButton({ variante = 'barre' }: { variante?: 'barre' | 'rail
       aria-pressed={theme === 'light'}
     >
       <Icon nom={theme === 'dark' ? 'sun' : 'moon'} taille={variante === 'rail' ? 18 : 17} />
-      {variante === 'rail' && <span>Thème</span>}
+      <span className={variante === 'rail' ? 'theme-visible-label' : 'theme-visible-label theme-visible-label-inline'}>
+        Mode {theme === 'dark' ? 'sombre' : 'clair'}
+      </span>
     </button>
   );
 }

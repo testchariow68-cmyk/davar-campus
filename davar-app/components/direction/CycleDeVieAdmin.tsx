@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export type RapportCycleAffiche = {
   sessionsExpirees: number;
@@ -43,6 +43,22 @@ export function CycleDeVieAdmin({
   const [note, setNote] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState<string | null>(null);
+  const [progression, setProgression] = useState(0);
+  const [toasts, setToasts] = useState<Array<{ id: number; kind: 'ok' | 'err' | 'info'; texte: string }>>([]);
+
+  function toast(texte: string, kind: 'ok' | 'err' | 'info' = 'info') {
+    const id = Date.now() + Math.random();
+    setToasts((anciens) => [...anciens, { id, kind, texte }]);
+    window.setTimeout(() => setToasts((anciens) => anciens.filter((element) => element.id !== id)), 4800);
+  }
+
+  useEffect(() => {
+    if (enCours !== 'passage') return undefined;
+    const intervalle = window.setInterval(() => {
+      setProgression((valeur) => (valeur >= 92 ? valeur : Math.min(92, valeur + 5)));
+    }, 260);
+    return () => window.clearInterval(intervalle);
+  }, [enCours]);
 
   type ReponseApi = {
     ok?: boolean;
@@ -80,17 +96,30 @@ export function CycleDeVieAdmin({
   async function passage() {
     setNote(null);
     setErreur(null);
+    setProgression(4);
     setEnCours('passage');
-    const donnees = await appeler({ action: 'passage', phrase });
-    setEnCours(null);
-    if (!donnees.ok) {
-      setErreur(donnees.message ?? 'Passage refusé.');
-      return;
+    toast('Le passage démarre. La purge continue en arrière-plan : vous pouvez poursuivre votre navigation.', 'info');
+    try {
+      const donnees = await appeler({ action: 'passage', phrase });
+      if (!donnees.ok) {
+        setErreur(donnees.message ?? 'Passage refusé.');
+        setProgression(100);
+        toast(donnees.message ?? 'Le passage a été refusé.', 'err');
+        return;
+      }
+      if (donnees.rapport) setRapport(donnees.rapport);
+      if (donnees.journal) setJournal(donnees.journal);
+      setPhrase('');
+      setNote(donnees.message ?? 'Passage effectué.');
+      setProgression(100);
+      toast('Passage terminé : les éléments arrivés à leur durée ont été traités.', 'ok');
+    } catch {
+      setErreur('Le réseau n’a pas répondu. Le passage n’a pas pu être confirmé.');
+      setProgression(100);
+      toast('Le passage n’a pas pu être confirmé. Recalculez l’état avant de relancer.', 'err');
+    } finally {
+      setEnCours(null);
     }
-    if (donnees.rapport) setRapport(donnees.rapport);
-    if (donnees.journal) setJournal(donnees.journal);
-    setPhrase('');
-    setNote(donnees.message ?? 'Passage effectué.');
   }
 
   async function decider(userId: string, decision: 'suspendre' | 'reprendre' | 'annuler') {
@@ -116,23 +145,28 @@ export function CycleDeVieAdmin({
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="card card-pad">
-        <div className="row between" style={{ gap: 10, flexWrap: 'wrap' }}>
-          <div>
-            <h3 className="mb4">Passage périodique</h3>
-            <p className="small muted" style={{ maxWidth: 560 }}>
-              Le prototype prévoyait un passage toutes les 12 heures. Ici, <b>rien ne part jamais tout seul</b> : même
-              autorisé, l’entretien attend votre geste. Dernier passage :{' '}
+      <div className="card card-pad cycle-auto-card">
+        <div className="row between" style={{ gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div className="wrap">
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <h3 className="mb4">Passage automatique</h3>
+              <span className={`badge ${rapport.actif ? 'b-green' : 'b-grey'}`}>
+                <span className={`dot ${rapport.actif ? 'dot-green' : 'dot-grey'}`} />
+                {rapport.actif ? 'Actif' : 'Arrêté'}
+              </span>
+            </div>
+            <p className="small muted" style={{ maxWidth: 620 }}>
+              Lorsqu’il est actif, le robot vérifie deux fois par jour ce qui a atteint sa durée et le purge sans
+              bloquer le campus. Dernier passage :{' '}
               {rapport.dernierPassageMs ? new Date(rapport.dernierPassageMs).toLocaleString('fr-FR') : 'aucun à ce jour'}.
             </p>
           </div>
-          <button className={rapport.actif ? 'btn btn-ghost' : 'btn btn-primary'} type="button" disabled={enCours === 'actif'} onClick={basculerActif}>
-            {rapport.actif ? 'Mettre en pause' : 'Autoriser le passage'}
-          </button>
+          <label className="cycle-toggle" aria-label="Activer le passage automatique">
+            <input type="checkbox" checked={rapport.actif} disabled={enCours === 'actif'} onChange={() => void basculerActif()} />
+            <i aria-hidden="true" />
+            <span>{rapport.actif ? 'Arrêter' : 'Activer'}</span>
+          </label>
         </div>
-        <span className={rapport.actif ? 'badge' : 'badge b-grey'} style={rapport.actif ? { background: 'var(--green-soft, #e6f4ea)', color: 'var(--green-deep, #1e6b3a)' } : undefined}>
-          {rapport.actif ? 'autorisation donnée' : 'en pause'}
-        </span>
       </div>
 
       <div className="card card-pad">
@@ -191,7 +225,13 @@ export function CycleDeVieAdmin({
             onChange={(evenement) => setPhrase(evenement.target.value)}
           />
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-primary" type="button" disabled={enCours === 'passage'} onClick={passage}>
+            <button
+              className="btn btn-primary cycle-run-button"
+              type="button"
+              disabled={enCours === 'passage' || phrase.trim() !== 'PURGER' || motDePasse.trim().length === 0}
+              onClick={() => void passage()}
+            >
+              {enCours === 'passage' && <span className="cycle-progress" style={{ '--cycle-progress': `${progression}%` } as React.CSSProperties}>{progression}%</span>}
               {enCours === 'passage' ? 'Passage en cours…' : 'Effectuer le passage'}
             </button>
             <button className="btn btn-ghost" type="button" onClick={rafraichirEtat}>
@@ -224,6 +264,15 @@ export function CycleDeVieAdmin({
           ))
         )}
       </div>
+      {toasts.length > 0 && (
+        <div className="toasts cycle-toasts" aria-live="polite" aria-atomic="false">
+          {toasts.map((element) => (
+            <div key={element.id} className={`toast ${element.kind}`} role="status">
+              {element.kind === 'ok' ? '✓' : element.kind === 'err' ? '!' : '⋯'} {element.texte}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

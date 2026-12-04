@@ -97,7 +97,7 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                     {etudiant.estTest ? 'Compte réel' : 'Marquer test'}
                   </button>
                   <button
-                    className="dv-mini"
+                    className={`dv-mini${etudiant.statut === 'suspended' ? '' : ' danger'}`}
                     disabled={enCours}
                     onClick={() => agir({ action: 'set-status', email: etudiant.email, statut: etudiant.statut === 'suspended' ? 'active' : 'suspended' })}
                   >
@@ -123,7 +123,7 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                           disabled={enCours}
                           onClick={() => agir({ action: 'revoke-access', email: etudiant.email, formation: acces.trainingId })}
                         >
-                          Retirer
+                          Retirer l’accès
                         </button>
                       ) : (
                         <span className="small muted">un achat ne se retire pas</span>
@@ -148,11 +148,15 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                   ))}
                 </select>
                 <button
-                  className="btn"
-                  disabled={enCours || formations.length === 0}
+                  className="btn btn-gold"
+                  disabled={
+                    enCours ||
+                    formations.length === 0 ||
+                    etudiant.acces.some((acces) => acces.trainingId === (choix[etudiant.id] ?? formations[0]?.id))
+                  }
                   onClick={() => agir({ action: 'grant-access', email: etudiant.email, formation: choix[etudiant.id] ?? formations[0]?.id })}
                 >
-                  Ouvrir cet accès
+                  Offrir cet accès
                 </button>
               </div>
             </div>

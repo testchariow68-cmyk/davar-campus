@@ -32,7 +32,7 @@ const GROUPES: GroupDefinition[] = [
       ['sante', 'Santé technique', '/direction/sante', 'wallet'],
       ['assistants', 'Analyse assistants virtuels', '/direction/assistants', 'sparkles'],
       ['badges', 'Badges & distinctions', '/direction/badges', 'rw_seal'],
-      ['activite', 'Activité étudiants', '/direction/activite', 'users'],
+      ['activites', 'Activités', '/direction/activites', 'chart'],
     ],
   ],
   [
@@ -62,7 +62,6 @@ const GROUPES: GroupDefinition[] = [
       ['cycle', 'Cycle de vie', '/direction/cycle-de-vie', 'clock'],
       ['assistant', 'Assistant virtuel', '/direction/assistant', 'sparkles'],
       ['emails', 'E-mails', '/direction/emails', 'mail'],
-      ['activites', 'Activités', '/direction/activites', 'chart'],
       ['equipe', 'Équipe', '/direction/equipe', 'shield'],
       ['reglages', 'Configuration', '/direction/reglages', 'settings'],
     ],

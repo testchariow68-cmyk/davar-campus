@@ -37,6 +37,10 @@ export function RecompensesOutils({
   const [absenceDays, setAbsenceDays] = useState(String(reglages.absenceDays));
   const [periodDays, setPeriodDays] = useState(String(reglages.periodDays));
   const [minActiveDays, setMinActiveDays] = useState(String(reglages.minActiveDays));
+  const reglagesModifies =
+    absenceDays !== String(reglages.absenceDays) ||
+    periodDays !== String(reglages.periodDays) ||
+    minActiveDays !== String(reglages.minActiveDays);
 
   const [choix, setChoix] = useState({ userId: etudiants[0]?.id ?? '', badgeId: badges[0]?.id ?? '', motif: '' });
   const [nouveau, setNouveau] = useState({ label: '', fonction: '', moment: '', conditions: '' });
@@ -69,64 +73,6 @@ export function RecompensesOutils({
       )}
 
       <div className="grid g2 mb16" style={{ alignItems: 'start' }}>
-        {proprietaire && (
-          <div className="card card-pad">
-            <div className="eyebrow mb8">Réglages du moteur</div>
-            <div className="field">
-              <label>Absence avant rappel (jours)</label>
-              <input
-                className="inp"
-                type="number"
-                min={1}
-                value={absenceDays}
-                onChange={(evenement) => setAbsenceDays(evenement.target.value)}
-              />
-              <div className="hint">
-                Rappel chaleureux à J+{absenceDays || '—'}, puis à chaque nouveau cycle (
-                {Number(absenceDays) * 2 || '—'} j, {Number(absenceDays) * 3 || '—'} j…). Jamais culpabilisant.
-              </div>
-            </div>
-            <div className="row" style={{ gap: 8 }}>
-              <div className="field wrap">
-                <label>Régularité — période (jours)</label>
-                <input
-                  className="inp"
-                  type="number"
-                  min={1}
-                  value={periodDays}
-                  onChange={(evenement) => setPeriodDays(evenement.target.value)}
-                />
-              </div>
-              <div className="field wrap">
-                <label>Jours actifs minimum</label>
-                <input
-                  className="inp"
-                  type="number"
-                  min={1}
-                  value={minActiveDays}
-                  onChange={(evenement) => setMinActiveDays(evenement.target.value)}
-                />
-              </div>
-            </div>
-            <button
-              className="btn btn-primary btn-sm"
-              disabled={enCours}
-              onClick={() => agir({ action: 'reglages', absenceDays, periodDays, minActiveDays })}
-            >
-              Enregistrer les réglages
-            </button>
-            <div className="divider" />
-            <div className="eyebrow mb8">Cycle d&apos;assiduité</div>
-            <p className="small muted mb8">
-              Les rappels partent à la demande, jamais en tâche de fond : le campus ne dépense pas de quota pour dormir.
-              Rejouer la vérification ne double rien.
-            </p>
-            <button className="btn btn-sm" disabled={enCours} onClick={() => agir({ action: 'verifier' })}>
-              Vérifier le cycle maintenant
-            </button>
-          </div>
-        )}
-
         <div className="card card-pad">
           <div className="eyebrow mb8">Attribution manuelle (situation exceptionnelle)</div>
           <div className="field">
@@ -254,6 +200,64 @@ export function RecompensesOutils({
               Ajouter le badge
             </button>
           </div>
+        </div>
+      )}
+
+      {proprietaire && (
+        <div className="card card-pad reward-engine-card mb16">
+          <div className="eyebrow mb8">Réglages du moteur</div>
+          <p className="small muted mb16">Réglez les rappels après avoir préparé les contenus et les actions de récompense.</p>
+          <div className="field">
+            <label>Absence avant rappel (jours)</label>
+            <input
+              className="inp"
+              type="number"
+              min={1}
+              value={absenceDays}
+              onChange={(evenement) => setAbsenceDays(evenement.target.value)}
+            />
+            <div className="hint">
+              Rappel chaleureux à J+{absenceDays || '—'}, puis à chaque nouveau cycle (
+              {Number(absenceDays) * 2 || '—'} j, {Number(absenceDays) * 3 || '—'} j…). Jamais culpabilisant.
+            </div>
+          </div>
+          <div className="row reward-engine-fields" style={{ gap: 8 }}>
+            <div className="field wrap">
+              <label>Régularité — période (jours)</label>
+              <input
+                className="inp"
+                type="number"
+                min={1}
+                value={periodDays}
+                onChange={(evenement) => setPeriodDays(evenement.target.value)}
+              />
+            </div>
+            <div className="field wrap">
+              <label>Jours actifs minimum</label>
+              <input
+                className="inp"
+                type="number"
+                min={1}
+                value={minActiveDays}
+                onChange={(evenement) => setMinActiveDays(evenement.target.value)}
+              />
+            </div>
+          </div>
+          <button
+            className="btn btn-primary btn-sm"
+            disabled={enCours || !reglagesModifies}
+            onClick={() => void agir({ action: 'reglages', absenceDays, periodDays, minActiveDays })}
+          >
+            Enregistrer les réglages
+          </button>
+          <div className="divider" />
+          <div className="eyebrow mb8">Cycle d&apos;assiduité</div>
+          <p className="small muted mb8">
+            Les rappels partent à la demande : rejouer la vérification ne double rien.
+          </p>
+          <button className="btn btn-sm" disabled={enCours} onClick={() => void agir({ action: 'verifier' })}>
+            Vérifier le cycle maintenant
+          </button>
         </div>
       )}
 

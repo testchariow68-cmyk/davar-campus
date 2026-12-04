@@ -54,7 +54,7 @@ test('chaque rôle ouvre son périmètre, et rien de plus', () => {
   assert.deepEqual(sectionsPour(['correcteur']), ['accueil', 'devoirs', 'conversations']);
   assert.deepEqual(
     sectionsPour(['analyste']),
-    ['accueil', 'analytics', 'sante', 'assistants', 'badges', 'activite'],
+    ['accueil', 'analytics', 'sante', 'assistants', 'badges', 'activites'],
     'l’analyste reçoit les écrans d’analyse du prototype — et rien d’autre'
   );
   // Le responsable de contenu tient les formations, les ressources et les

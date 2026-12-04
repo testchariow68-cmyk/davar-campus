@@ -89,7 +89,7 @@ export const SECTIONS_PAR_ROLE: Record<RoleEquipe, SectionDirection[]> = {
   contenu: ['formations', 'ressources', 'exercices'],
   support: ['conversations'],
   // Les écrans d'analyse du prototype, dans son ordre.
-  analyste: ['analytics', 'sante', 'assistants', 'badges', 'activite'],
+  analyste: ['analytics', 'sante', 'assistants', 'badges', 'activites'],
   manager: [
     'analytics',
     'formations',
