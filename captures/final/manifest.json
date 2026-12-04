@@ -1,0 +1,756 @@
+{
+  "generatedAt": "2026-12-04T21:58:59.267Z",
+  "note": "Captures finales annotées par le thème actif.",
+  "captures": [
+    {
+      "file": "direction-accueil-clair.png",
+      "theme": "light",
+      "route": "/direction",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-accueil-sombre.png",
+      "theme": "dark",
+      "route": "/direction",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-etudiants-clair.png",
+      "theme": "light",
+      "route": "/direction/activites?onglet=etudiants",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-etudiants-sombre.png",
+      "theme": "dark",
+      "route": "/direction/activites?onglet=etudiants",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-equipe-clair.png",
+      "theme": "light",
+      "route": "/direction/activites?onglet=equipe",
+      "state": "onglet équipe",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-equipe-sombre.png",
+      "theme": "dark",
+      "route": "/direction/activites?onglet=equipe",
+      "state": "onglet équipe",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-formations-clair.png",
+      "theme": "light",
+      "route": "/direction/formations",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-formations-sombre.png",
+      "theme": "dark",
+      "route": "/direction/formations",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-ressources-clair.png",
+      "theme": "light",
+      "route": "/direction/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-ressources-sombre.png",
+      "theme": "dark",
+      "route": "/direction/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-etudiants-clair.png",
+      "theme": "light",
+      "route": "/direction/etudiants",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-etudiants-sombre.png",
+      "theme": "dark",
+      "route": "/direction/etudiants",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-recompenses-clair.png",
+      "theme": "light",
+      "route": "/direction/recompenses",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Récompenses — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-recompenses-sombre.png",
+      "theme": "dark",
+      "route": "/direction/recompenses",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Récompenses — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-cycle-de-vie-clair.png",
+      "theme": "light",
+      "route": "/direction/cycle-de-vie",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Cycle de vie — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-cycle-de-vie-sombre.png",
+      "theme": "dark",
+      "route": "/direction/cycle-de-vie",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Cycle de vie — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-exports-verrouille-clair.png",
+      "theme": "light",
+      "route": "/direction/exports",
+      "state": "accès verrouillé",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Exports — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-exports-verrouille-sombre.png",
+      "theme": "dark",
+      "route": "/direction/exports",
+      "state": "accès verrouillé",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Exports — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-exports-deverrouille-clair.png",
+      "theme": "light",
+      "route": "/direction/exports",
+      "state": "accès déverrouillé",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Exports — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-exports-deverrouille-sombre.png",
+      "theme": "dark",
+      "route": "/direction/exports",
+      "state": "accès déverrouillé",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Exports — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-recompenses-reglages-prets-clair.png",
+      "theme": "light",
+      "route": "/direction/recompenses",
+      "state": "réglages modifiés, enregistrement actif",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Récompenses — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-recompenses-reglages-prets-sombre.png",
+      "theme": "dark",
+      "route": "/direction/recompenses",
+      "state": "réglages modifiés, enregistrement actif",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Récompenses — Direction",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-accueil-clair.png",
+      "theme": "light",
+      "route": "/campus",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Tableau de bord — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-accueil-sombre.png",
+      "theme": "dark",
+      "route": "/campus",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Tableau de bord — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formations-clair.png",
+      "theme": "light",
+      "route": "/campus/formations",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Mes formations — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formations-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formations",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Mes formations — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-ressources-clair.png",
+      "theme": "light",
+      "route": "/campus/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-ressources-sombre.png",
+      "theme": "dark",
+      "route": "/campus/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-questions-clair.png",
+      "theme": "light",
+      "route": "/campus/questions",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Mes questions — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-questions-sombre.png",
+      "theme": "dark",
+      "route": "/campus/questions",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Mes questions — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formation-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formation-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-assistant-ouvert-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "assistant virtuel ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-assistant-ouvert-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "assistant virtuel ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-coach-ouvert-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "coach humain ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-coach-ouvert-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "coach humain ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-support-ouvert-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur",
+      "state": "canaux Support ouverts",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "campus-support-ouvert-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur",
+      "state": "canaux Support ouverts",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "direction-accueil-mobile-clair.png",
+      "theme": "light",
+      "route": "/direction",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "direction-accueil-mobile-sombre.png",
+      "theme": "dark",
+      "route": "/direction",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-mobile-clair.png",
+      "theme": "light",
+      "route": "/direction/activites?onglet=equipe",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "direction-activites-mobile-sombre.png",
+      "theme": "dark",
+      "route": "/direction/activites?onglet=equipe",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Activités — Direction",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "direction-ressources-tablette-clair.png",
+      "theme": "light",
+      "route": "/direction/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Direction",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0
+    },
+    {
+      "file": "direction-ressources-tablette-sombre.png",
+      "theme": "dark",
+      "route": "/direction/ressources",
+      "state": "normal",
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 1
+      },
+      "title": "Bibliothèque — Direction",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0
+    },
+    {
+      "file": "campus-accueil-tablette-clair.png",
+      "theme": "light",
+      "route": "/campus",
+      "state": "normal",
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 1
+      },
+      "title": "Tableau de bord — Davar Académie Campus",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0
+    },
+    {
+      "file": "campus-accueil-tablette-sombre.png",
+      "theme": "dark",
+      "route": "/campus",
+      "state": "normal",
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 1
+      },
+      "title": "Tableau de bord — Davar Académie Campus",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formation-mobile-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "campus-formation-mobile-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "title": "Davar Académie Campus",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "file": "connexion-clair.png",
+      "theme": "light",
+      "route": "/connexion",
+      "state": "page publique",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Connexion — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "file": "connexion-sombre.png",
+      "theme": "dark",
+      "route": "/connexion",
+      "state": "page publique",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "title": "Connexion — Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    }
+  ]
+}
