@@ -124,7 +124,7 @@ function CarteRessource({
 
   return (
     <article
-      className={`card resource-card${ordonnable ? ' resource-card-orderable' : ''}`}
+      className={`card resource-card resource-card-${ressource.kind}${ordonnable ? ' resource-card-orderable' : ''}`}
       draggable={ordonnable}
       onDragStart={(event) => {
         if (!ordonnable) return;
