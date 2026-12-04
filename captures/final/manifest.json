@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T23:14:18.528Z",
-  "note": "Captures finales des comportements actuels, sans ajout de libellé visuel de thème.",
+  "generatedAt": "2026-12-04T23:48:26.429Z",
+  "note": "Captures finales en densité 2x, sans ajout de libellé visuel de thème.",
   "captures": [
     {
       "file": "direction-accueil-clair.png",
@@ -10,12 +10,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-accueil-sombre.png",
@@ -25,12 +28,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-activites-etudiants-clair.png",
@@ -40,12 +46,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Activités — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-activites-etudiants-sombre.png",
@@ -55,12 +64,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Activités — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-activites-equipe-clair.png",
@@ -70,12 +82,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Activités — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-activites-equipe-sombre.png",
@@ -85,12 +100,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Activités — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-formations-clair.png",
@@ -100,12 +118,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-formations-sombre.png",
@@ -115,12 +136,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-ressources-clair.png",
@@ -130,12 +154,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Bibliothèque — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-ressources-sombre.png",
@@ -145,12 +172,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Bibliothèque — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-etudiants-clair.png",
@@ -160,12 +190,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-etudiants-sombre.png",
@@ -175,12 +208,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-recompenses-clair.png",
@@ -190,12 +226,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 5438,
       "title": "Récompenses — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2719
     },
     {
       "file": "direction-recompenses-sombre.png",
@@ -205,12 +244,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 5438,
       "title": "Récompenses — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2719
     },
     {
       "file": "direction-cycle-de-vie-clair.png",
@@ -220,12 +262,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 4600,
       "title": "Cycle de vie — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2300
     },
     {
       "file": "direction-cycle-de-vie-sombre.png",
@@ -235,12 +280,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 4600,
       "title": "Cycle de vie — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2300
     },
     {
       "file": "direction-exports-verrouille-clair.png",
@@ -250,12 +298,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Exports — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-exports-verrouille-sombre.png",
@@ -265,12 +316,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Exports — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "direction-exports-deverrouille-clair.png",
@@ -280,12 +334,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1988,
       "title": "Exports — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 994
     },
     {
       "file": "direction-exports-deverrouille-sombre.png",
@@ -295,12 +352,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1988,
       "title": "Exports — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 994
     },
     {
       "file": "direction-recompenses-reglages-prets-clair.png",
@@ -310,12 +370,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 5438,
       "title": "Récompenses — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2719
     },
     {
       "file": "direction-recompenses-reglages-prets-sombre.png",
@@ -325,12 +388,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 5438,
       "title": "Récompenses — Direction",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 2719
     },
     {
       "file": "campus-accueil-clair.png",
@@ -340,12 +406,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1812,
       "title": "Tableau de bord — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 906
     },
     {
       "file": "campus-accueil-sombre.png",
@@ -355,12 +424,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1812,
       "title": "Tableau de bord — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 906
     },
     {
       "file": "campus-formations-clair.png",
@@ -370,12 +442,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Mes formations — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-formations-sombre.png",
@@ -385,12 +460,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Mes formations — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-ressources-clair.png",
@@ -400,12 +478,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Bibliothèque — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-ressources-sombre.png",
@@ -415,12 +496,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Bibliothèque — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-questions-clair.png",
@@ -430,12 +514,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Mes questions — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-questions-sombre.png",
@@ -445,12 +532,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Mes questions — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "campus-formation-clair.png",
@@ -460,12 +550,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-formation-sombre.png",
@@ -475,12 +568,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-assistant-ouvert-clair.png",
@@ -490,12 +586,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-assistant-ouvert-sombre.png",
@@ -505,12 +604,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-coach-ouvert-clair.png",
@@ -520,12 +622,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-coach-ouvert-sombre.png",
@@ -535,42 +640,51 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-support-ouvert-clair.png",
       "theme": "light",
-      "route": "/campus/formation/t-orateur",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
       "state": "canaux Support ouverts",
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "campus-support-ouvert-sombre.png",
       "theme": "dark",
-      "route": "/campus/formation/t-orateur",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
       "state": "canaux Support ouverts",
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
       "title": "Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1517
     },
     {
       "file": "direction-accueil-mobile-clair.png",
@@ -580,12 +694,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 2424,
       "title": "Davar Académie Campus",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1212
     },
     {
       "file": "direction-accueil-mobile-sombre.png",
@@ -595,12 +712,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 2424,
       "title": "Davar Académie Campus",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1212
     },
     {
       "file": "direction-activites-mobile-clair.png",
@@ -610,12 +730,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 1964,
       "title": "Activités — Direction",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 982
     },
     {
       "file": "direction-activites-mobile-sombre.png",
@@ -625,12 +748,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 1964,
       "title": "Activités — Direction",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 982
     },
     {
       "file": "direction-ressources-tablette-clair.png",
@@ -640,12 +766,15 @@
       "viewport": {
         "width": 768,
         "height": 1024,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 1536,
+      "pixelHeight": 2048,
       "title": "Bibliothèque — Direction",
       "width": 768,
       "height": 1024,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1024
     },
     {
       "file": "direction-ressources-tablette-sombre.png",
@@ -655,12 +784,15 @@
       "viewport": {
         "width": 768,
         "height": 1024,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 1536,
+      "pixelHeight": 2048,
       "title": "Bibliothèque — Direction",
       "width": 768,
       "height": 1024,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1024
     },
     {
       "file": "campus-accueil-tablette-clair.png",
@@ -670,12 +802,15 @@
       "viewport": {
         "width": 768,
         "height": 1024,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 1536,
+      "pixelHeight": 2480,
       "title": "Tableau de bord — Davar Académie Campus",
       "width": 768,
       "height": 1024,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1240
     },
     {
       "file": "campus-accueil-tablette-sombre.png",
@@ -685,12 +820,15 @@
       "viewport": {
         "width": 768,
         "height": 1024,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 1536,
+      "pixelHeight": 2480,
       "title": "Tableau de bord — Davar Académie Campus",
       "width": 768,
       "height": 1024,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1240
     },
     {
       "file": "campus-formation-mobile-clair.png",
@@ -700,12 +838,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 3762,
       "title": "Davar Académie Campus",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1881
     },
     {
       "file": "campus-formation-mobile-sombre.png",
@@ -715,12 +856,15 @@
       "viewport": {
         "width": 390,
         "height": 844,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 780,
+      "pixelHeight": 3762,
       "title": "Davar Académie Campus",
       "width": 390,
       "height": 844,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 1881
     },
     {
       "file": "connexion-clair.png",
@@ -730,12 +874,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Connexion — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     },
     {
       "file": "connexion-sombre.png",
@@ -745,12 +892,15 @@
       "viewport": {
         "width": 1440,
         "height": 900,
-        "deviceScaleFactor": 1
+        "deviceScaleFactor": 2
       },
+      "pixelWidth": 2880,
+      "pixelHeight": 1800,
       "title": "Connexion — Davar Académie Campus",
       "width": 1440,
       "height": 900,
-      "overflow": 0
+      "overflow": 0,
+      "documentHeight": 900
     }
   ]
 }

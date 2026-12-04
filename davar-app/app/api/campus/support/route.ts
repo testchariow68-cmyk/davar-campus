@@ -127,7 +127,7 @@ export async function POST(request: Request) {
         message:
           mode === 'discussion'
             ? 'Message transmis dans la discussion en temps réel. L’équipe vous répond ici même.'
-            : 'Report transmis. L’équipe vous répond sous 48 h maximum.',
+            : 'Signalement transmis. L’équipe vous répond sous 48 h maximum.',
       });
     } catch (erreur) {
       if (erreur instanceof Error && erreur.message === 'support_indisponible') {

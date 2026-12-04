@@ -1,4 +1,4 @@
-import { verrouProprietaire } from '@/lib/server/direction-access';
+import { verrouEcriture, verrouProprietaire } from '@/lib/server/direction-access';
 import { jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import { enregistrerEvenement, type ActionJournal } from '@/lib/server/journal';
@@ -21,14 +21,20 @@ export const dynamic = 'force-dynamic';
 /** Équipe, invitations, transfert de propriété, et purge du contenu d'essai. */
 export async function POST(request: Request) {
   await trackApiRequest();
-  const verrou = await verrouProprietaire(request);
-  if (!verrou.ok) return verrou.reponse;
-  const { db, reel } = verrou.session;
-
   const body = await readJsonBody(request);
   const action = typeof body?.action === 'string' ? body.action : '';
   const email = typeof body?.email === 'string' ? body.email : '';
   const formation = typeof body?.formation === 'string' ? body.formation : '';
+
+  // Le Manager a un droit d’exploitation limité sur les étudiants : il peut
+  // suspendre/réactiver un compte et retirer un accès offert par la direction.
+  // Les accès offerts, les comptes « Test », les rôles et le reste de la
+  // configuration restent réservés au Super Administrateur.
+  const verrou = action === 'revoke-access' || action === 'set-status'
+    ? await verrouEcriture(request, 'gerer-etudiants')
+    : await verrouProprietaire(request);
+  if (!verrou.ok) return verrou.reponse;
+  const { db, reel } = verrou.session;
 
   try {
     let resultat: Resultat;

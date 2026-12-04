@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
 import { Icon } from '@/components/campus/Icon';
 
@@ -42,6 +42,37 @@ export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJ
   const [factures, setFactures] = useState<Facture[] | null>(null);
   const [factureTexte, setFactureTexte] = useState<string | null>(null);
 
+  useEffect(() => {
+    let reverrouille = false;
+
+    function fermerCoteServeur() {
+      if (reverrouille || typeof window === 'undefined') return;
+      reverrouille = true;
+      const corps = JSON.stringify({ action: 'fermer' });
+      const paquet = new Blob([corps], { type: 'application/json' });
+      try {
+        if (navigator.sendBeacon?.('/api/direction/export', paquet)) return;
+      } catch {
+        // Le repli keepalive ci-dessous couvre les navigateurs sans Beacon.
+      }
+      void fetch('/api/direction/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: corps,
+        keepalive: true,
+      }).catch(() => undefined);
+    }
+
+    // `pagehide` couvre fermeture/actualisation ; le nettoyage React couvre la
+    // navigation interne Next. Le cookie HttpOnly est donc révoqué même après
+    // un déverrouillage réussi, au lieu de rester actif en arrière-plan.
+    window.addEventListener('pagehide', fermerCoteServeur);
+    return () => {
+      window.removeEventListener('pagehide', fermerCoteServeur);
+      fermerCoteServeur();
+    };
+  }, []);
+
   type ReponseApi = {
     ok?: boolean;
     message?: string;
@@ -65,8 +96,9 @@ export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJ
 
   async function appeler(corps: Record<string, unknown>): Promise<ReponseApi> {
     try {
-      // La preuve n'est nécessaire qu'à l'entrée. Une fois le cookie HttpOnly
-      // posé, les actions suivantes n'envoient ni le mot de passe ni sa dérivée.
+      // La preuve n'est nécessaire qu'à l'entrée. Tant que cette page reste
+      // montée, le cookie HttpOnly permet les actions sans renvoyer le mot de
+      // passe ni sa dérivée ; sa sortie le révoque via pagehide/nettoyage.
       const preuve = ouvert ? '' : await preuveProprietaire();
       const reponse = await fetch('/api/direction/export', {
         method: 'POST',
@@ -91,7 +123,7 @@ export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJ
       }
       setOuvert(true);
       setMotDePasse('');
-      setNote('Espace Exports déverrouillé pour cette session.');
+      setNote('Espace Exports déverrouillé tant que cette page reste ouverte.');
     } catch {
       setErreur('Le réseau n’a pas répondu.');
     } finally {
@@ -160,7 +192,7 @@ export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJ
         <h2 className="mb8">Déverrouiller les exports</h2>
         <p className="small muted mb16">
           Confirmez votre mot de passe Super Admin avant d’entrer. Une fois validé, l’ensemble de la page reste ouvert
-          pour cette session : aucun bouton ne vous le redemandera.
+          tant que vous restez sur cette page : aucun bouton ne vous le redemandera. En la quittant, l’accès est révoqué.
         </p>
         <form className="exports-entry-form" onSubmit={(evenement) => { evenement.preventDefault(); void ouvrir(); }}>
           <label className="field">
@@ -188,7 +220,7 @@ export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJ
     <div className="col" style={{ gap: 16 }}>
       <div className="exports-unlocked-bar" role="status">
         <Icon nom="checkCircle" taille={15} />
-        <span><b>Exports déverrouillés.</b> Votre validation reste active pour cette session.</span>
+        <span><b>Exports déverrouillés.</b> Votre validation reste active tant que cette page est ouverte.</span>
         {note && <span className="xs">{note}</span>}
       </div>
 

@@ -1,5 +1,5 @@
 import { verrouProprietaire } from '@/lib/server/direction-access';
-import { accesExportsValide, ouvrirAccesExports } from '@/lib/server/export-access';
+import { accesExportsValide, fermerAccesExports, ouvrirAccesExports } from '@/lib/server/export-access';
 import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import {
@@ -46,6 +46,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (action === 'fermer') {
+      await fermerAccesExports();
+      return jsonNoStore({ ok: true, message: 'Espace Exports reverrouillé.' });
+    }
+
     if (action === 'ouvrir') {
       const valide = await motDePasseProprietaireValide(db, reel.id, motDePasse).catch(() => false);
       if (!valide)

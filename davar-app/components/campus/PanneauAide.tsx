@@ -7,7 +7,7 @@ export type Contacts = { whatsapp: string; telephone: string; courriel: string }
 export type AideDepart = 'contacts' | 'discussion' | 'report';
 type ModeAide = AideDepart;
 
-const MESSAGE_SUPPORT_INDISPONIBLE = 'Discussion directe indisponible : aucun membre Support actif pour le moment.';
+const MESSAGE_SUPPORT_INDISPONIBLE = 'Discussion en direct indisponible : aucun membre Support actif pour le moment.';
 
 type SupportMessage = {
   id: string;
@@ -42,7 +42,7 @@ export function PanneauAide({
   contacts,
   onFermer,
   depart = 'contacts',
-  discussionLibelle = 'Discussion directe',
+  discussionLibelle = 'Discussion en direct',
 }: {
   contacts: Contacts;
   onFermer: () => void;
@@ -223,7 +223,7 @@ export function PanneauAide({
           ]);
           setRetour(donnees.message ?? 'Message transmis dans la discussion en temps réel. L’équipe vous répond ici même.');
         } else {
-          setRetour(donnees.message ?? 'Report transmis. L’équipe vous répond sous 48 h maximum.');
+          setRetour(donnees.message ?? 'Signalement transmis. L’équipe vous répond sous 48 h maximum.');
         }
         setMessage('');
         setFichier(null);
@@ -305,8 +305,8 @@ export function PanneauAide({
                 <Icon nom="edit" taille={15} />
               </span>
               <span className="wrap">
-                <span className="lb">Report</span>
-                <small>Signalez un problème au support</small>
+                <span className="lb">Signaler un problème</span>
+                <small>Décrivez le problème au support</small>
               </span>
             </button>
           </div>

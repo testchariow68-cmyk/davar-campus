@@ -18,8 +18,22 @@ type EtudiantVue = {
   leconsTerminees: number;
 };
 
-/** Liste des étudiants : ouvrir un accès, le retirer, suspendre ou réactiver un compte. */
-export function EtudiantsOutils({ etudiants, formations }: { etudiants: EtudiantVue[]; formations: { id: string; title: string }[] }) {
+/** Liste des étudiants : les droits d’action viennent du serveur et sont reflétés ici. */
+export function EtudiantsOutils({
+  etudiants,
+  formations,
+  peutRetirerAcces,
+  peutSuspendre,
+  peutOuvrirAcces,
+  peutMarquerTest,
+}: {
+  etudiants: EtudiantVue[];
+  formations: { id: string; title: string }[];
+  peutRetirerAcces: boolean;
+  peutSuspendre: boolean;
+  peutOuvrirAcces: boolean;
+  peutMarquerTest: boolean;
+}) {
   const router = useRouter();
   const [recherche, setRecherche] = useState('');
   const [bilan, setBilan] = useState<{ ok: boolean; texte: string } | null>(null);
@@ -89,16 +103,20 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                   </div>
                 </div>
                 <span className="dv-actions">
-                  <button
-                    className="dv-mini"
-                    disabled={enCours}
-                    onClick={() => agir({ action: 'toggle-test', email: etudiant.email, estTest: !etudiant.estTest })}
-                  >
-                    {etudiant.estTest ? 'Compte réel' : 'Marquer test'}
-                  </button>
+                  {peutMarquerTest && (
+                    <button
+                      className="dv-mini"
+                      disabled={enCours}
+                      title="Test : marque ce compte comme compte d’essai, sans changer ses droits ni son statut."
+                      onClick={() => agir({ action: 'toggle-test', email: etudiant.email, estTest: !etudiant.estTest })}
+                    >
+                      {etudiant.estTest ? 'Compte réel' : 'Test'}
+                    </button>
+                  )}
                   <button
                     className={`dv-mini${etudiant.statut === 'suspended' ? '' : ' danger'}`}
-                    disabled={enCours}
+                    disabled={enCours || !peutSuspendre}
+                    title={peutSuspendre ? 'Suspendre ou réactiver le compte étudiant.' : 'Réservé au Manager ou au Super Administrateur.'}
                     onClick={() => agir({ action: 'set-status', email: etudiant.email, statut: etudiant.statut === 'suspended' ? 'active' : 'suspended' })}
                   >
                     {etudiant.statut === 'suspended' ? 'Réactiver' : 'Suspendre'}
@@ -118,13 +136,18 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                         {new Date(acces.acquisMs).toLocaleDateString('fr-FR')}
                       </span>
                       {acces.source === 'staff_grant' ? (
-                        <button
-                          className="dv-mini danger"
-                          disabled={enCours}
-                          onClick={() => agir({ action: 'revoke-access', email: etudiant.email, formation: acces.trainingId })}
-                        >
-                          Retirer l’accès
-                        </button>
+                        peutRetirerAcces ? (
+                          <button
+                            className="dv-mini danger"
+                            disabled={enCours}
+                            title="Retirer uniquement un accès offert par la direction."
+                            onClick={() => agir({ action: 'revoke-access', email: etudiant.email, formation: acces.trainingId })}
+                          >
+                            Retirer l’accès
+                          </button>
+                        ) : (
+                          <span className="small muted">retrait réservé au Manager ou au Super Administrateur</span>
+                        )
                       ) : (
                         <span className="small muted">un achat ne se retire pas</span>
                       )}
@@ -133,32 +156,38 @@ export function EtudiantsOutils({ etudiants, formations }: { etudiants: Etudiant
                 )}
               </div>
 
-              <div className="row mt8" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <select
-                  className="inp"
-                  style={{ maxWidth: 260 }}
-                  value={choix[etudiant.id] ?? formations[0]?.id ?? ''}
-                  onChange={(e) => setChoix({ ...choix, [etudiant.id]: e.target.value })}
-                  aria-label={`Formation à ouvrir pour ${etudiant.nom}`}
-                >
-                  {formations.map((formation) => (
-                    <option key={formation.id} value={formation.id}>
-                      {formation.title}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="btn btn-gold"
-                  disabled={
-                    enCours ||
-                    formations.length === 0 ||
-                    etudiant.acces.some((acces) => acces.trainingId === (choix[etudiant.id] ?? formations[0]?.id))
-                  }
-                  onClick={() => agir({ action: 'grant-access', email: etudiant.email, formation: choix[etudiant.id] ?? formations[0]?.id })}
-                >
-                  Offrir cet accès
-                </button>
-              </div>
+              {peutOuvrirAcces ? (
+                <div className="row mt8" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <select
+                    className="inp"
+                    style={{ maxWidth: 260 }}
+                    value={choix[etudiant.id] ?? formations[0]?.id ?? ''}
+                    onChange={(e) => setChoix({ ...choix, [etudiant.id]: e.target.value })}
+                    aria-label={`Formation à ouvrir pour ${etudiant.nom}`}
+                  >
+                    {formations.map((formation) => (
+                      <option key={formation.id} value={formation.id}>
+                        {formation.title}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="btn btn-gold"
+                    disabled={
+                      enCours ||
+                      formations.length === 0 ||
+                      etudiant.acces.some((acces) => acces.trainingId === (choix[etudiant.id] ?? formations[0]?.id))
+                    }
+                    onClick={() => agir({ action: 'grant-access', email: etudiant.email, formation: choix[etudiant.id] ?? formations[0]?.id })}
+                  >
+                    Offrir cet accès
+                  </button>
+                </div>
+              ) : (
+                <span className="small muted mt8" style={{ display: 'block' }}>
+                  Ouverture d’un nouvel accès : Super Administrateur uniquement.
+                </span>
+              )}
             </div>
           ))}
         </div>
