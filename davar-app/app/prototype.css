@@ -3718,39 +3718,6 @@ img, video, iframe, object { max-width: 100%; }
    lumineuse et reposante ; le sombre conserve ses niveaux de profondeur.
    ============================================================ */
 
-/* Le mode actif reste lisible sans ouvrir le contrôle de thème. */
-.theme-visible-label {
-  display: block;
-  color: currentColor;
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: .02em;
-  text-align: center;
-  white-space: normal;
-}
-.theme-visible-label-inline {
-  display: inline;
-  font-size: 11px;
-  white-space: nowrap;
-  letter-spacing: .01em;
-}
-.icon-btn:has(.theme-visible-label-inline) {
-  width: auto;
-  min-width: 36px;
-  padding-inline: 8px;
-  gap: 5px;
-  border-color: var(--line);
-  background: color-mix(in srgb, var(--card) 88%, var(--violet-soft));
-  color: var(--txt);
-}
-.icon-btn:has(.theme-visible-label-inline):hover {
-  background: var(--violet-soft);
-  border-color: var(--violet-line);
-  color: var(--violet);
-}
-.rail-theme .theme-visible-label { max-width: 50px; }
-
 /* Direction : une page lumineuse, un cadre de lecture confortable et une
    accentuation discrète qui ne transforme pas chaque carte en bouton. */
 [data-theme="light"] .admin-shell {
@@ -3887,7 +3854,6 @@ img, video, iframe, object { max-width: 100%; }
    du prototype utilise `.inp` : le rendu doit rester identique. */
 .exports-entry-card .input { width: 100%; }
 
-[data-theme="dark"] .theme-visible-label-inline { color: var(--txt); }
 [data-theme="dark"] .activity-tabs { background: #171321; border-color: #433951; box-shadow: none; }
 [data-theme="dark"] .activity-tab.active { background: #272039; color: #F1EAFE; box-shadow: 0 2px 7px rgba(0, 0, 0, .25); }
 [data-theme="dark"] .activity-tab:hover { background: #2A2140; color: #D5BFFF; }
@@ -3895,8 +3861,6 @@ img, video, iframe, object { max-width: 100%; }
 [data-theme="dark"] .exports-unlocked-bar { color: #9CE8B9; background: #142B1E; border-color: #2C6945; }
 
 @media (max-width: 767px) {
-  .theme-visible-label-inline { font-size: 10px; }
-  .icon-btn:has(.theme-visible-label-inline) { padding-inline: 6px; }
   .activity-page-head { align-items: stretch !important; }
   .activity-tabs { width: 100%; }
   .activity-tab { flex: 1; min-width: 0; }

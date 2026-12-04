@@ -28,8 +28,8 @@ export function ThemeButton({ variante = 'barre' }: { variante?: 'barre' | 'rail
   }
 
   const libelle = `Mode ${theme === 'dark' ? 'clair' : 'sombre'}`;
-  // Le thème reste à sa place dans le rail du campus : on renforce simplement
-  // son aspect de contrôle, son intitulé et son annonce aux lecteurs d’écran.
+  // Le thème reste à sa place dans le rail du campus. Le bouton reste visuel
+  // et discret ; son intitulé complet demeure disponible pour l’accessibilité.
   const classe = variante === 'rail' ? 'rail-ico rail-theme' : variante === 'mobile' ? 'icon-btn d-lg-none' : 'icon-btn';
 
   return (
@@ -42,9 +42,6 @@ export function ThemeButton({ variante = 'barre' }: { variante?: 'barre' | 'rail
       aria-pressed={theme === 'light'}
     >
       <Icon nom={theme === 'dark' ? 'sun' : 'moon'} taille={variante === 'rail' ? 18 : 17} />
-      <span className={variante === 'rail' ? 'theme-visible-label' : 'theme-visible-label theme-visible-label-inline'}>
-        Mode {theme === 'dark' ? 'sombre' : 'clair'}
-      </span>
     </button>
   );
 }
