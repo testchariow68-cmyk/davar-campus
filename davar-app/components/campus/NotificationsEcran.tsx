@@ -15,11 +15,10 @@ export type NotificationAffichee = {
 };
 
 /**
- * LES DEUX COLONNES DU PROTOTYPE (`vNotifs`) : « Formation (prioritaire) »
- * puis « Campus ». La première ne prend que les types que le prototype y met
- * (`exercise, eval, coach, module, quiz, formation`) — ici : une réponse de
- * coach et une décision sur un devoir. Une distinction, une motivation, une
- * ressource ou un rappel restent dans « Campus », comme le prototype les range.
+ * LES DEUX GROUPES DU PROTOTYPE (`vNotifs`) : « Formation (prioritaire) »
+ * puis « Campus ». Ils sont présentés ici en une seule liste verticale, plus
+ * calme et plus proche des interfaces de messagerie : une ligne par notification,
+ * avec seulement les espacements et séparateurs nécessaires.
  */
 const FORMATION = ['coach', 'devoir'];
 
@@ -29,8 +28,8 @@ function jour(atMs: number): string {
 
 /**
  * NOTIFICATIONS — `vNotifs()` du prototype : « Vos formations d'abord, la vie
- * du campus ensuite ». Deux colonnes, un bouton « Tout marquer comme lu », et
- * une ligne qui confirme la lecture sans ouvrir une page de détail.
+ * du campus ensuite ». Les groupes restent distincts dans une liste verticale,
+ * avec un bouton « Tout marquer comme lu » et une ligne qui confirme la lecture.
  */
 export function NotificationsEcran({ initiales }: { initiales: NotificationAffichee[] }) {
   const router = useRouter();
@@ -82,41 +81,45 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
   }
 
   const colonne = (titre: string, lignes: NotificationAffichee[]) => (
-    <div className="card card-pad">
-      <div className="eyebrow mb8">{titre}</div>
+    <section className="notification-group" aria-labelledby={`notification-group-${titre.startsWith('Formation') ? 'formation' : 'campus'}`}>
+      <div className="notification-group-head">
+        <span className="eyebrow" id={`notification-group-${titre.startsWith('Formation') ? 'formation' : 'campus'}`}>
+          {titre}
+        </span>
+      </div>
       {lignes.length === 0 ? (
-        <div className="xs muted">
+        <div className="xs muted notification-group-empty">
           {titre.startsWith('Formation')
             ? 'Aucune notification de formation.'
             : 'Aucune notification du campus.'}
         </div>
       ) : (
-        lignes.map((notification) => (
-          <div
-            key={notification.id}
-            className={`nt-line ${notification.lue ? '' : 'unread'}`}
-            onClick={() => ouvrir(notification)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                ouvrir(notification);
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            title="Marquer comme lu"
-          >
-            <div className="row between" style={{ gap: 8 }}>
-              <b>{notification.titre}</b>
-              {!notification.lue && <span className="notification-new-signal">New</span>}
+        <div className="notification-list">
+          {lignes.map((notification) => (
+            <div
+              key={notification.id}
+              className={`nt-line ${notification.lue ? '' : 'unread'}`}
+              onClick={() => ouvrir(notification)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  ouvrir(notification);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              title="Marquer comme lu"
+            >
+              <div className="row between" style={{ gap: 8 }}>
+                <b>{notification.titre}</b>
+              </div>
+              {notification.corps && <span className="xs muted">{notification.corps}</span>}
+              <span className="xs faint">{jour(notification.atMs)}</span>
             </div>
-            <span className="xs muted">{notification.corps}</span>
-            <span className="xs faint">{jour(notification.atMs)}</span>
-            {!notification.lue && <span className="xs faint">Cliquez pour marquer comme lu</span>}
-          </div>
-        ))
+          ))}
+        </div>
       )}
-    </div>
+    </section>
   );
 
   return (
@@ -131,7 +134,7 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
         </button>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: '1.4fr 1fr', alignItems: 'start' }}>
+      <div className="notifications-flow">
         {colonne('Formation (prioritaire)', formations)}
         {colonne('Campus', campus)}
       </div>
