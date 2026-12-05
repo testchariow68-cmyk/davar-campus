@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T01:32:01.633Z",
+  "generatedAt": "2026-12-05T01:51:08.452Z",
   "note": "Captures finales en densité 2x, sans ajout de libellé visuel de thème.",
   "captures": [
     {
@@ -687,6 +687,42 @@
       "documentHeight": 1517
     },
     {
+      "file": "campus-support-signalement-clair.png",
+      "theme": "light",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "formulaire de signalement ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 2
+      },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "documentHeight": 1517
+    },
+    {
+      "file": "campus-support-signalement-sombre.png",
+      "theme": "dark",
+      "route": "/campus/formation/t-orateur?chapitre=chap-demo-1&module=mod-demo-1-1&cours=les-demo-1-1-1",
+      "state": "formulaire de signalement ouvert",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 2
+      },
+      "pixelWidth": 2880,
+      "pixelHeight": 3034,
+      "title": "Davar Académie Campus",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "documentHeight": 1517
+    },
+    {
       "file": "direction-accueil-mobile-clair.png",
       "theme": "light",
       "route": "/direction",
@@ -867,10 +903,10 @@
       "documentHeight": 1881
     },
     {
-      "file": "connexion-clair.png",
-      "theme": "light",
+      "file": "connexion.png",
+      "theme": "unique",
       "route": "/connexion",
-      "state": "page publique",
+      "state": "page publique — identité unique",
       "viewport": {
         "width": 1440,
         "height": 900,
@@ -885,10 +921,10 @@
       "documentHeight": 900
     },
     {
-      "file": "connexion-sombre.png",
-      "theme": "dark",
-      "route": "/connexion",
-      "state": "page publique",
+      "file": "inscription.png",
+      "theme": "unique",
+      "route": "/inscription",
+      "state": "page publique — identité unique",
       "viewport": {
         "width": 1440,
         "height": 900,
@@ -896,7 +932,7 @@
       },
       "pixelWidth": 2880,
       "pixelHeight": 1800,
-      "title": "Connexion — Davar Académie Campus",
+      "title": "Inscription — Davar Académie Campus",
       "width": 1440,
       "height": 900,
       "overflow": 0,

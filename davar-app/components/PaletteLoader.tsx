@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   COULEURS_DEFAUT,
   PALETTE_DEFAUT,
@@ -13,13 +14,27 @@ import {
 export const CLE_PALETTE_NAVIGATEUR = 'davar_palette';
 export const CLE_COULEURS_NAVIGATEUR = 'davar_palette_couleurs';
 
+/** Les routes publiques gardent l’identité visuelle unique de l’ancien prototype. */
+export function estPagePublique(pathname: string | null): boolean {
+  if (!pathname || pathname === '/') return true;
+  return /^\/(?:connexion|inscription|transfert|reinitialiser|verification|verifier-email|auth|securite)(?:\/|$)/.test(pathname);
+}
+
+function retirerHabillageCampus(): void {
+  if (typeof document === 'undefined') return;
+  const racine = document.documentElement;
+  racine.removeAttribute('data-theme');
+  racine.removeAttribute('data-palette');
+  for (const nom of VARIABLES_PERSONNALISEES) racine.style.removeProperty(nom);
+}
+
 /**
- * Applique la palette du propriétaire à toute la page, dans le navigateur.
+ * Applique la palette du propriétaire dans l’espace Campus, dans le navigateur.
  *
- * Pourquoi ici et pas au rendu serveur : la page d'accueil doit rester statique
+ * Pourquoi ici et pas au rendu serveur : la page publique doit rester statique
  * — un visiteur qui n'est pas encore étudiant ne doit provoquer AUCUNE requête
- * base. La palette est donc lue une fois, mise en cache, puis appliquée sans
- * clignotement. Le choix reste celui du propriétaire : il vaut pour tout le monde.
+ * base ni recevoir l’habillage du Campus. La palette est donc lue une fois,
+ * mise en cache, puis appliquée sans clignotement dans l’espace privé.
  */
 export function appliquerPalette(palette: string, couleurs?: CouleursPersonnalisees | null): void {
   if (typeof document === 'undefined') return;
@@ -36,8 +51,26 @@ export function appliquerPalette(palette: string, couleurs?: CouleursPersonnalis
 }
 
 export function PaletteLoader() {
+  const pathname = usePathname();
+
   useEffect(() => {
     let annule = false;
+
+    // Le thème et la palette du Campus ne franchissent jamais la frontière des
+    // pages publiques, y compris lors d’une navigation client sans rechargement.
+    if (estPagePublique(pathname)) {
+      retirerHabillageCampus();
+      return () => {
+        annule = true;
+      };
+    }
+
+    try {
+      const theme = localStorage.getItem('davar_theme');
+      document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
 
     function relireLeCache(): boolean {
       try {
@@ -94,7 +127,7 @@ export function PaletteLoader() {
       annule = true;
       observateur.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
