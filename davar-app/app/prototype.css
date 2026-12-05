@@ -3981,3 +3981,141 @@ img, video, iframe, object { max-width: 100%; }
 .sup-pop > .row > div:first-child > b { display: block; line-height: 1.25; }
 .sup-pop > .row > div:first-child > .xs { display: block; margin-top: 3px; line-height: 1.35; }
 .sp-btn > .wrap { min-width: 0; text-align: left; }
+/* Les quatre canaux Support ont la même hauteur et le même alignement visuel. */
+.sp-btn { min-height: 58px; text-align: left; }
+.sp-btn > .wrap { display: flex; flex-direction: column; justify-content: center; }
+/* Direction : « Organiser » remplace l’ancien verbe technique et reste compact. */
+.formation-organiser-btn {
+  min-height: 32px !important;
+  padding: 6px 13px !important;
+}
+/* Actions étudiants : un bouton autorisé doit ressembler à une action, pas à un texte désactivé. */
+.admin-content .dv-mini {
+  cursor: pointer;
+  opacity: 1;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.admin-content .dv-mini:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.admin-content .dv-mini.action {
+  color: var(--staff-accent);
+  border-color: color-mix(in srgb, var(--staff-accent) 42%, var(--admin-border));
+  background: color-mix(in srgb, var(--staff-accent) 8%, var(--admin-card));
+}
+.admin-content .dv-mini.danger {
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 42%, var(--admin-border));
+  background: color-mix(in srgb, var(--red) 9%, var(--admin-card));
+}
+.admin-content .dv-mini.success {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 42%, var(--admin-border));
+  background: color-mix(in srgb, var(--green) 9%, var(--admin-card));
+}
+.admin-content .dv-mini.action:hover,
+.admin-content .dv-mini.danger:hover,
+.admin-content .dv-mini.success:hover {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--staff-accent) 12%, transparent);
+}
+[data-theme="dark"] .admin-content .dv-mini.action {
+  color: #E5D8FF;
+  border-color: #7655A5;
+  background: #2A2040;
+}
+[data-theme="dark"] .admin-content .dv-mini.danger {
+  color: #FFB7AB;
+  border-color: #85453B;
+  background: #3A1D1A;
+}
+[data-theme="dark"] .admin-content .dv-mini.success {
+  color: #B9F0C8;
+  border-color: #3C8051;
+  background: #173421;
+}
+/* Assistant : le panneau et ses conversations restent opaques et lisibles pendant l’ouverture. */
+.chat-overlay { animation: none; }
+.assistant-chat-panel {
+  background: var(--card);
+  color: var(--txt);
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 0 46px rgba(30, 18, 55, .18);
+  animation: assistantPanelIn .18s ease both;
+}
+@keyframes assistantPanelIn {
+  from { transform: translateX(24px); }
+  to { transform: translateX(0); }
+}
+.assistant-chat-panel .chat-head {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--violet-soft) 78%, var(--card)), var(--card));
+}
+.assistant-chat-panel .chat-msgs { background: #F7F5FB; }
+.assistant-chat-panel .chat-assistance-note {
+  padding: 10px 12px;
+  border: 1px solid var(--violet-line);
+  border-radius: 11px;
+  background: var(--violet-soft);
+  color: var(--violet-deep);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.assistant-chat-panel .msg.ai .bubble {
+  background: #EEE7FF;
+  border: 1px solid #CDB9F2;
+  color: #2D1B55;
+  box-shadow: 0 2px 7px rgba(86, 48, 145, .10);
+}
+.assistant-chat-panel .msg.coach .bubble {
+  background: #FFF6DD;
+  border: 1px solid #E5CA81;
+  color: #513B0A;
+  box-shadow: 0 2px 7px rgba(153, 111, 30, .10);
+}
+.assistant-chat-panel .msg.me .bubble {
+  box-shadow: 0 3px 10px rgba(91, 33, 182, .20);
+}
+[data-theme="dark"] .assistant-chat-panel {
+  background: #171321;
+  border-left-color: #3E3353;
+  box-shadow: -18px 0 50px rgba(0, 0, 0, .45);
+}
+[data-theme="dark"] .assistant-chat-panel .chat-head {
+  background: linear-gradient(135deg, #28203B, #1B1727);
+}
+[data-theme="dark"] .assistant-chat-panel .chat-msgs { background: #0F0D16; }
+[data-theme="dark"] .assistant-chat-panel .chat-assistance-note {
+  background: #2B2140;
+  border-color: #604B82;
+  color: #F4EDFF;
+}
+[data-theme="dark"] .assistant-chat-panel .chat-tab {
+  background: #1E1929;
+  border-color: #4A3D62;
+  color: #C7BADB;
+}
+[data-theme="dark"] .assistant-chat-panel .chat-tab.active {
+  background: #3A2860;
+  border-color: #9E7BE3;
+  color: #FFF;
+}
+[data-theme="dark"] .assistant-chat-panel .chat-tab.active.coach {
+  background: #3B2D15;
+  border-color: #C39D4F;
+  color: #FFE7A8;
+}
+[data-theme="dark"] .assistant-chat-panel .chat-ctx {
+  background: #221D31;
+  border-color: #4A3D62;
+  color: #C7BADB;
+}
+[data-theme="dark"] .assistant-chat-panel .msg.ai .bubble {
+  background: #FFF;
+  border-color: #E2D6F5;
+  color: #241632;
+}
+[data-theme="dark"] .assistant-chat-panel .msg.coach .bubble {
+  background: #3B2D16;
+  border-color: #A98235;
+  color: #FFF1C7;
+}

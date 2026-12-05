@@ -28,8 +28,8 @@ export async function POST(request: Request) {
 
   // Le Manager a un droit d’exploitation limité sur les étudiants : il peut
   // suspendre/réactiver un compte et retirer un accès offert par la direction.
-  // Les accès offerts, les comptes « Test », les rôles et le reste de la
-  // configuration restent réservés au Super Administrateur.
+  // Le Super Administrateur peut retirer n’importe quel accès d’apprentissage,
+  // sans effacer la vente vérifiée qui reste la pièce comptable.
   const verrou = action === 'revoke-access' || action === 'set-status'
     ? await verrouEcriture(request, 'gerer-etudiants')
     : await verrouProprietaire(request);
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         resultat = await accorderAcces(db, email, formation);
         break;
       case 'revoke-access':
-        resultat = await retirerAcces(db, email, formation);
+        resultat = await retirerAcces(db, email, formation, { autoriserAchat: reel.role === 'admin' });
         break;
       case 'roles-equipe': {
         const attribution = await definirRolesEquipe(db, email, String(body?.roles ?? ''));

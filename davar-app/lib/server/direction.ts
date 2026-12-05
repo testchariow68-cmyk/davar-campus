@@ -1367,7 +1367,12 @@ export async function accorderAcces(db: Db, email: string, formationId: string):
   return { ok: true, message: `Accès ouvert à ${texte(utilisateur.rows[0].display_name)} pour « ${texte(formation.rows[0].title)} ».` };
 }
 
-export async function retirerAcces(db: Db, email: string, formationId: string): Promise<Resultat> {
+export async function retirerAcces(
+  db: Db,
+  email: string,
+  formationId: string,
+  options: { autoriserAchat?: boolean } = {}
+): Promise<Resultat> {
   const normalise = normalizeEmail(email);
   const utilisateur = await db.execute({
     sql: 'SELECT id FROM users WHERE email_normalized=?',
@@ -1379,8 +1384,8 @@ export async function retirerAcces(db: Db, email: string, formationId: string): 
     args: [texte(utilisateur.rows[0].id), formationId],
   });
   if (!acces.rows.length) return echec('aucun_acces');
-  if (texte(acces.rows[0].source) === 'verified_purchase')
-    return echec('achat_verifie : cet accès vient d’un achat réel. Le retirer effacerait une vente — la plateforme ne le fait pas.');
+  if (texte(acces.rows[0].source) === 'verified_purchase' && !options.autoriserAchat)
+    return echec('achat_verifie : cet accès vient d’un achat réel. Seul le Super Administrateur peut retirer l’accès sans effacer la vente.');
   await db.execute({
     sql: 'DELETE FROM enrollments WHERE user_id=? AND training_id=?',
     args: [texte(utilisateur.rows[0].id), formationId],

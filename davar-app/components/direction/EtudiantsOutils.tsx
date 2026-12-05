@@ -23,6 +23,7 @@ export function EtudiantsOutils({
   etudiants,
   formations,
   peutRetirerAcces,
+  peutRetirerAchat,
   peutSuspendre,
   peutOuvrirAcces,
   peutMarquerTest,
@@ -30,6 +31,7 @@ export function EtudiantsOutils({
   etudiants: EtudiantVue[];
   formations: { id: string; title: string }[];
   peutRetirerAcces: boolean;
+  peutRetirerAchat: boolean;
   peutSuspendre: boolean;
   peutOuvrirAcces: boolean;
   peutMarquerTest: boolean;
@@ -105,7 +107,7 @@ export function EtudiantsOutils({
                 <span className="dv-actions">
                   {peutMarquerTest && (
                     <button
-                      className="dv-mini"
+                      className="dv-mini action"
                       disabled={enCours}
                       title="Test : marque ce compte comme compte d’essai, sans changer ses droits ni son statut."
                       onClick={() => agir({ action: 'toggle-test', email: etudiant.email, estTest: !etudiant.estTest })}
@@ -114,7 +116,7 @@ export function EtudiantsOutils({
                     </button>
                   )}
                   <button
-                    className={`dv-mini${etudiant.statut === 'suspended' ? '' : ' danger'}`}
+                    className={`dv-mini ${etudiant.statut === 'suspended' ? 'success' : 'danger'}`}
                     disabled={enCours || !peutSuspendre}
                     title={peutSuspendre ? 'Suspendre ou réactiver le compte étudiant.' : 'Réservé au Manager ou au Super Administrateur.'}
                     onClick={() => agir({ action: 'set-status', email: etudiant.email, statut: etudiant.statut === 'suspended' ? 'active' : 'suspended' })}
@@ -135,21 +137,25 @@ export function EtudiantsOutils({
                         {acces.source === 'verified_purchase' ? 'achat vérifié' : 'accès ouvert par la direction'} —{' '}
                         {new Date(acces.acquisMs).toLocaleDateString('fr-FR')}
                       </span>
-                      {acces.source === 'staff_grant' ? (
-                        peutRetirerAcces ? (
-                          <button
-                            className="dv-mini danger"
-                            disabled={enCours}
-                            title="Retirer uniquement un accès offert par la direction."
-                            onClick={() => agir({ action: 'revoke-access', email: etudiant.email, formation: acces.trainingId })}
-                          >
-                            Retirer l’accès
-                          </button>
-                        ) : (
-                          <span className="small muted">retrait réservé au Manager ou au Super Administrateur</span>
-                        )
+                      {(acces.source === 'staff_grant' ? peutRetirerAcces : peutRetirerAchat) ? (
+                        <button
+                          className="dv-mini danger"
+                          disabled={enCours}
+                          title={
+                            acces.source === 'verified_purchase'
+                              ? 'Retirer l’accès d’apprentissage sans effacer la vente vérifiée.'
+                              : 'Retirer uniquement l’accès offert par la direction.'
+                          }
+                          onClick={() => agir({ action: 'revoke-access', email: etudiant.email, formation: acces.trainingId })}
+                        >
+                          Retirer l’accès
+                        </button>
                       ) : (
-                        <span className="small muted">un achat ne se retire pas</span>
+                        <span className="small muted">
+                          {acces.source === 'verified_purchase'
+                            ? 'retrait réservé au Super Administrateur'
+                            : 'retrait réservé au Manager ou au Super Administrateur'}
+                        </span>
                       )}
                     </div>
                   ))

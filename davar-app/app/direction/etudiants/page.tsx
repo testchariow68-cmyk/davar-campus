@@ -41,6 +41,7 @@ export default async function EtudiantsPage() {
         etudiants={etudiants}
         formations={formations.map((formation) => ({ id: formation.id, title: formation.title }))}
         peutRetirerAcces={estSuperAdministrateur || estManager}
+        peutRetirerAchat={estSuperAdministrateur}
         peutSuspendre={estSuperAdministrateur || estManager}
         peutOuvrirAcces={estSuperAdministrateur}
         peutMarquerTest={estSuperAdministrateur}
