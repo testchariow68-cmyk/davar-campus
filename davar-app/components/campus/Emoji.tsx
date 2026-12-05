@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react';
  * notamment la variante de teint brun/métissé de 👋🏽.
  */
 const ASSETS: Record<string, string> = {
-  // Salutations exactes du prototype, rendues avec leur asset Twemoji local.
+  // Salutations exactes du prototype ; 🌚 utilise ici le visuel Microsoft Fluent Emoji.
   '🌚': '1f31a.svg',
   '👋🏽': '1f44b-1f3fd.svg',
   '🌤️': '1f324.svg',

@@ -1,4 +1,11 @@
-These emoji SVG assets are from Twemoji by Twitter, Inc.
+The emoji SVG assets in this directory come from two sources:
+
+Twemoji assets by Twitter, Inc.
 Copyright 2020 Twitter, Inc and other contributors.
 Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Source: https://github.com/twitter/twemoji/tree/master/assets/svg
+
+The new moon face (🌚) asset is Microsoft Fluent Emoji.
+Copyright Microsoft Corporation.
+Licensed under the MIT License: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
+Source: https://github.com/microsoft/fluentui-emoji/tree/main/assets/New%20moon%20face/Color
