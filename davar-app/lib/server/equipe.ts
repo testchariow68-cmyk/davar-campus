@@ -108,13 +108,17 @@ export const SECTIONS_PAR_ROLE: Record<RoleEquipe, SectionDirection[]> = {
   ],
 };
 
-/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture). */
+/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture).
+ * `gerer-etudiants` couvre uniquement la suspension/réactivation et le retrait
+ * d'un accès offert par la direction ; les achats vérifiés restent intouchables.
+ */
 export type Ecriture =
   | 'repondre-conversation'
   | 'resoudre-conversation'
   | 'valider-conversation'
   | 'decider-devoir'
-  | 'attribuer-distinction';
+  | 'attribuer-distinction'
+  | 'gerer-etudiants';
 
 export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   coach: ['repondre-conversation'],
@@ -123,7 +127,7 @@ export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   contenu: [],
   support: ['repondre-conversation', 'resoudre-conversation'],
   analyste: [],
-  manager: ['repondre-conversation', 'resoudre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction'],
+  manager: ['repondre-conversation', 'resoudre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction', 'gerer-etudiants'],
 };
 
 /**

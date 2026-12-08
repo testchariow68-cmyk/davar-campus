@@ -19,9 +19,9 @@ export const metadata: Metadata = {
  * Amorce du thème — réglage du PROTOTYPE pour le Campus : le mode SOMBRE est
  * celui par défaut, et le choix de la personne est mémorisé (clé
  * `davar_theme`, la même que dans le prototype). Les routes publiques ne
- * reçoivent volontairement aucun attribut de thème ou de palette.
+ * reçoivent volontairement aucun attribut de thème.
  */
-const themeScript = `(function(){try{var p=window.location.pathname;var pub=p==='/'||/^\\/(?:connexion|inscription|transfert|reinitialiser|verification|verifier-email|auth|securite)(?:\\/|$)/.test(p);var r=document.documentElement;if(pub){r.removeAttribute('data-theme');r.removeAttribute('data-palette');}else{var t=localStorage.getItem('davar_theme');if(t!=='light'&&t!=='dark')t='dark';r.dataset.theme=t;var pal=localStorage.getItem('davar_palette');if(pal)r.dataset.palette=pal;}}catch(e){document.documentElement.removeAttribute('data-theme');document.documentElement.removeAttribute('data-palette');}})();`;
+const themeScript = `(function(){try{var p=window.location.pathname;var pub=p==='/'||/^\/(?:connexion|inscription|transfert|reinitialiser|verification|verifier-email|auth|securite)(?:\/|$)/.test(p);var r=document.documentElement;if(pub){r.removeAttribute('data-theme');r.removeAttribute('data-palette');}else{var t=localStorage.getItem('davar_theme');if(t!=='light'&&t!=='dark')t='dark';r.dataset.theme=t;var pal=localStorage.getItem('davar_palette');if(pal)r.dataset.palette=pal;}}catch(e){document.documentElement.removeAttribute('data-theme');document.documentElement.removeAttribute('data-palette');}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

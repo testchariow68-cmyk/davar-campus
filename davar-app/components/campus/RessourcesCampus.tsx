@@ -93,7 +93,7 @@ function ordreFiltre(
   });
 }
 
-function CarteRessource({
+function EntreeRessource({
   ressource,
   contenance,
   couverture,
@@ -124,7 +124,7 @@ function CarteRessource({
 
   return (
     <article
-      className={`card resource-card resource-card-${ressource.kind}${ordonnable ? ' resource-card-orderable' : ''}`}
+      className={`resource-entry resource-entry-${ressource.kind}${ordonnable ? ' resource-entry-orderable' : ''}`}
       draggable={ordonnable}
       onDragStart={(event) => {
         if (!ordonnable) return;
@@ -156,7 +156,7 @@ function CarteRessource({
         </div>
       )}
 
-      <div className="resource-card-body">
+      <div className="resource-entry-body">
         <div className="row between" style={{ gap: 8 }}>
           <div className="eyebrow">{libelleCategorie(ressource.kind)}</div>
           {ordonnable && (
@@ -197,7 +197,7 @@ function CarteRessource({
           </div>
         )}
 
-        <div className="resource-card-actions mt16">
+        <div className="resource-entry-actions mt16">
           {href && (estLivre || contenance.pistes > 0) ? (
             <Link className="btn btn-primary btn-sm" href={href}>
               <Icon nom={estLivre ? 'book' : 'headset'} taille={14} />{' '}
@@ -304,12 +304,12 @@ export function RessourcesCampus({ ressources, contenance, categorie, couverture
               <h2>{titre}</h2>
               <p className="small muted mt4">{description}</p>
             </div>
-            {categorie !== 'all' && <span className="xs faint">Maintenez une carte ou utilisez ↑ ↓ pour la déplacer.</span>}
+            {categorie !== 'all' && <span className="xs faint">Utilisez les flèches ou faites glisser un élément pour le déplacer.</span>}
           </div>
           {message && <p className="xs profile-message-error mb8" role="status">{message}</p>}
           <div className={`grid resource-grid${ordreAnime ? ' resource-grid-ordering' : ''}`}>
             {liste.map((ressource, index) => (
-              <CarteRessource
+              <EntreeRessource
                 key={ressource.id}
                 ressource={ressource}
                 contenance={contenance[ressource.id] ?? { pages: 0, pistes: 0 }}

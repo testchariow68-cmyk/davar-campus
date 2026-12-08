@@ -7,7 +7,7 @@ export type Contacts = { whatsapp: string; telephone: string; courriel: string }
 export type AideDepart = 'contacts' | 'discussion' | 'report';
 type ModeAide = AideDepart;
 
-const MESSAGE_SUPPORT_INDISPONIBLE = 'Discussion directe indisponible : aucun membre Support actif pour le moment.';
+const MESSAGE_SUPPORT_INDISPONIBLE = 'Discussion en direct indisponible : aucun membre Support actif pour le moment.';
 
 type SupportMessage = {
   id: string;
@@ -42,7 +42,7 @@ export function PanneauAide({
   contacts,
   onFermer,
   depart = 'contacts',
-  discussionLibelle = 'Discussion directe',
+  discussionLibelle = 'Discussion en direct',
 }: {
   contacts: Contacts;
   onFermer: () => void;

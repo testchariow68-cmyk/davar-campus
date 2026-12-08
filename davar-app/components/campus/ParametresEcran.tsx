@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
-import { BoutonAide, type Contacts } from './PanneauAide';
+import type { Contacts } from './PanneauAide';
 import { abonner, desabonner } from '@/lib/client/push';
 import { SecuriteEmpreinte } from './SecuriteEmpreinte';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
@@ -50,7 +50,6 @@ export function ParametresEcran({
   const [recherchePays, setRecherchePays] = useState('');
   const [enregistrement, setEnregistrement] = useState<'pays' | 'telephone' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [canalOuvert, setCanalOuvert] = useState<string | null>(null);
   const [aProposOuvert, setAProposOuvert] = useState(false);
   const paysRef = useRef<HTMLDivElement | null>(null);
   const recherchePaysRef = useRef<HTMLInputElement | null>(null);
@@ -371,42 +370,6 @@ export function ParametresEcran({
         )}
       </div>
 
-      <div className="card card-pad">
-        <div className="eyebrow mb8">Support</div>
-        <p className="xs muted mb8">La Discussion directe ouvre le même fil Support que le bouton d’aide ; le signalement reçoit une réponse sous 48 h maximum.</p>
-        <BoutonAide
-          contacts={contacts}
-          libelle="Discussion directe"
-          icone="message"
-          depart="discussion"
-        />
-        <a
-          className="btn"
-          style={{ width: '100%', marginBottom: 8 }}
-          href={contacts.whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-support-action="whatsapp"
-          onClick={() => setCanalOuvert('WhatsApp s’ouvre dans un nouvel onglet avec le contact enregistré.')}
-        >
-          <Icon nom="whatsapp" taille={16} /> WhatsApp
-        </a>
-        <a
-          className="btn"
-          style={{ width: '100%', marginBottom: 8 }}
-          href={`tel:${contacts.telephone.replace(/\s+/g, '')}`}
-          data-support-action="appel"
-          onClick={() => setCanalOuvert('Votre application Téléphone s’ouvre avec le numéro enregistré.')}
-        >
-          <Icon nom="phone" taille={16} /> Appeler
-        </a>
-        <BoutonAide contacts={contacts} libelle="Signaler un problème" icone="mail" depart="report" style={{ marginBottom: 0 }} />
-        {canalOuvert && (
-          <div className="xs support-action-status" role="status" aria-live="polite">
-            {canalOuvert}
-          </div>
-        )}
-      </div>
       </div>
       {aProposOuvert && <AProposCampus contacts={contacts} onFermer={() => setAProposOuvert(false)} />}
     </>

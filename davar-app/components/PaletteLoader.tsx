@@ -29,12 +29,12 @@ function retirerHabillageCampus(): void {
 }
 
 /**
- * Applique la palette du propriétaire à toute la page, dans le navigateur.
+ * Applique la palette du propriétaire dans l’espace Campus, dans le navigateur.
  *
- * Pourquoi ici et pas au rendu serveur : la page d'accueil doit rester statique
+ * Pourquoi ici et pas au rendu serveur : la page publique doit rester statique
  * — un visiteur qui n'est pas encore étudiant ne doit provoquer AUCUNE requête
- * base. La palette est donc lue une fois, mise en cache, puis appliquée sans
- * clignotement. Le choix reste celui du propriétaire : il vaut pour tout le monde.
+ * base ni recevoir l’habillage du Campus. La palette est donc lue une fois,
+ * mise en cache, puis appliquée sans clignotement dans l’espace privé.
  */
 export function appliquerPalette(palette: string, couleurs?: CouleursPersonnalisees | null): void {
   if (typeof document === 'undefined') return;
@@ -65,8 +65,6 @@ export function PaletteLoader() {
       };
     }
 
-    // Après une navigation client depuis une page publique, l’amorce inline ne
-    // se rejoue pas : le Campus reprend donc explicitement le thème mémorisé.
     try {
       const theme = localStorage.getItem('davar_theme');
       document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
