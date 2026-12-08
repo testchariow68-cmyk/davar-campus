@@ -16,7 +16,7 @@ export function PlatformGreeting({ nom, texte }: { nom: string; texte: string })
   return (
     <div className="platform-greeting" aria-label={`Salutation : ${texte}, ${prenom}`}>
       <span>{texte}, {prenom}</span>
-      <Emoji value="👋" label="Salutation" className="greeting-wave" />
+      <Emoji value="👋🏽" label="Salutation" className="greeting-wave" />
     </div>
   );
 }

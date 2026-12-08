@@ -137,6 +137,16 @@ export default defineConfig({
       // Moteur personnalisé : n'est utilisé que si les deux sont posés.
       ASSISTANT_CUSTOM_URL: bindings.secret(),
       ASSISTANT_CUSTOM_KEY: bindings.secret(),
+      // Symboles des badges ajoutés : Gemini et Qwen restent des options côté
+      // serveur. Seules les clés sont secrètes ; les modèles, l'URL et l'ordre
+      // préféré sont des réglages explicites, déclarés pour qu'un Worker ne les
+      // perde pas silencieusement. Aucune de ces valeurs ne part dans le bundle.
+      GEMINI_BADGE_API_KEY: bindings.secret(),
+      GEMINI_BADGE_MODEL: bindings.text((process.env.GEMINI_BADGE_MODEL ?? 'gemini-2.5-flash').trim() || 'gemini-2.5-flash'),
+      QWEN_API_KEY: bindings.secret(),
+      QWEN_API_URL: bindings.text((process.env.QWEN_API_URL ?? 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions').trim()),
+      QWEN_BADGE_MODEL: bindings.text((process.env.QWEN_BADGE_MODEL ?? 'qwen-plus').trim() || 'qwen-plus'),
+      BADGE_SYMBOL_PROVIDER: bindings.text((process.env.BADGE_SYMBOL_PROVIDER ?? 'auto').trim() || 'auto'),
       // Stockage des fichiers (livres, audios, documents) : Cloudflare R2, dans le
       // palier gratuit (10 Go). Ces quatre valeurs sont saisies dans le tableau de
       // bord, jamais ici. Tant qu'elles manquent, l'application DIT que le fichier

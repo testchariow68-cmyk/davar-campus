@@ -80,13 +80,13 @@ export function EmpreinteConnexion() {
         }),
       });
       if (!envoi.ok) {
-        if (!silencieux) setMessage('Empreinte non reconnue ou lecture annulée.');
+        if (!silencieux) setMessage('Vérification biométrique non reconnue ou annulée.');
         return;
       }
       router.replace('/campus');
       router.refresh();
     } catch {
-      if (!silencieux) setMessage('Empreinte non reconnue ou lecture annulée.');
+      if (!silencieux) setMessage('Vérification biométrique non reconnue ou annulée.');
     } finally {
       setEnCours(false);
     }
@@ -97,7 +97,7 @@ export function EmpreinteConnexion() {
   return (
     <>
       <button type="button" className="gl-fp" onClick={() => connecter()} disabled={enCours}>
-        <Icon nom="fingerprint" taille={15} /> Se connecter avec l’empreinte digitale
+        <Icon nom="fingerprint" taille={15} /> Se connecter avec l’empreinte ou le visage
       </button>
       {message && (
         <div className="xs faint mt8" role="status" style={{ textAlign: 'center' }}>

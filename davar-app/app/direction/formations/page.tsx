@@ -56,9 +56,16 @@ export default async function FormationsPage() {
                     {formation.inscrits > 1 ? 's' : ''} · {formation.acheteurs} achat{formation.acheteurs > 1 ? 's' : ''}
                   </div>
                 </div>
-                <Link href={`/direction/formations/${formation.id}`} className="btn btn-primary">
-                  Construire
-                </Link>
+                <span className="formation-build-action">
+                  <Link
+                    href={`/direction/formations/${formation.id}`}
+                    className="btn btn-primary"
+                    title="Construire ouvre l’éditeur des chapitres, modules et leçons de cette formation."
+                  >
+                    Construire
+                  </Link>
+                  <span className="xs faint">Organiser chapitres, modules et leçons</span>
+                </span>
               </div>
             </div>
           ))}

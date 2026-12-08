@@ -17,11 +17,13 @@ export function RailCampus({
   email,
   formation,
   pourcent,
+  photoUrl,
 }: {
   nom: string;
   email: string;
   formation: string | null;
   pourcent: number;
+  photoUrl?: string | null;
 }) {
   const initiale = nom.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((morceau) => morceau[0]).join('').toUpperCase() || '?';
 
@@ -43,6 +45,7 @@ export function RailCampus({
         pourcent={pourcent}
         initiale={initiale}
         variante="rail"
+        photoUrl={photoUrl}
       />
 
       <div className="rail-sp" />

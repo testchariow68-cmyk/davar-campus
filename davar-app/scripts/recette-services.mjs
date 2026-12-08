@@ -135,7 +135,7 @@ async function verifierBase() {
     // depuis un AUTRE fichier se voit immédiatement.
     const migrations = await db.execute('SELECT version, checksum FROM schema_migrations ORDER BY version DESC LIMIT 1');
     const version = Number(migrations.rows[0]?.version ?? 0);
-    controler('les migrations sont appliquées', version >= 16, `dernière version ${version || 'aucune'} — le manifeste en attend 16`);
+    controler('les migrations sont appliquées', version >= 33, `dernière version ${version || 'aucune'} — le manifeste en attend 33`);
     const dossier = new URL('../turso/migrations/', import.meta.url);
     const fichier = readdirSync(dossier).find((nom) => nom.startsWith(`${String(version).padStart(3, '0')}_`));
     const empreinte = fichier

@@ -8,7 +8,7 @@ const TITRES: Record<string, string> = {
   '/direction/sante': 'Santé technique',
   '/direction/assistants': 'Analyse assistants virtuels',
   '/direction/badges': 'Badges & distinctions',
-  '/direction/activite': 'Activité étudiants',
+  '/direction/activite': 'Activités',
   '/direction/formations': 'Formations',
   '/direction/ressources': 'Bibliothèque',
   '/direction/exercices': 'Exercices',
@@ -23,7 +23,7 @@ const TITRES: Record<string, string> = {
   '/direction/cycle-de-vie': 'Cycle de vie',
   '/direction/assistant': 'Assistant virtuel',
   '/direction/emails': 'E-mails',
-  '/direction/activites': 'Activités de l’équipe',
+  '/direction/activites': 'Activités',
   '/direction/equipe': 'Équipe',
   '/direction/reglages': 'Configuration',
 };

@@ -39,8 +39,8 @@ export function SecuriteEmpreinte({
       setIndice(
         cap.api
           ? cap.authentifie
-            ? `Votre empreinte ne quitte jamais votre appareil (${appareil}) : la plateforme ne garde qu’une clé publique.`
-            : `Enregistrez votre empreinte (ou visage) dans les réglages de cet appareil (${appareil}), puis activez-la ici.`
+            ? `La vérification biométrique ne quitte jamais votre appareil (${appareil}) : la plateforme ne garde qu’une clé publique.`
+            : `Enregistrez votre biométrie (empreinte ou visage) dans les réglages de cet appareil (${appareil}), puis activez-la ici.`
           : `Appareil détecté (${appareil}), mais ce navigateur n’expose pas la biométrie. Rouvrez la plateforme dans Chrome ou Safari pour l’activer.`
       );
     });
@@ -64,9 +64,14 @@ export function SecuriteEmpreinte({
     setOccupe(true);
     try {
       if (active) {
-        await poster({ action: 'desactiver' });
+        const resultat = await poster({ action: 'desactiver' });
+        if (!resultat.ok) {
+          setIndice('La désactivation n’a pas pu être enregistrée. Réessayez dans un instant.');
+          return;
+        }
         retenirCompte(octetsVersBase64url(new TextEncoder().encode(utilisateurId)), false);
         setActive(false);
+        setIndice('Connexion biométrique désactivée sur ce compte.');
         return;
       }
 
@@ -74,14 +79,17 @@ export function SecuriteEmpreinte({
       if (!cap.api || !cap.authentifie) {
         setIndice(
           cap.api
-            ? `Votre appareil (${nomAppareil()}) est compatible : enregistrez d’abord votre empreinte (ou visage) dans les réglages de l’appareil, puis revenez ici.`
+            ? `Votre appareil (${nomAppareil()}) est compatible : enregistrez d’abord votre biométrie (empreinte ou visage) dans les réglages de l’appareil, puis revenez ici.`
             : `Votre appareil (${nomAppareil()}) est compatible, mais le navigateur utilisé n’expose pas la vérification biométrique. Rouvrez cette adresse dans Chrome ou Safari, puis activez-la.`
         );
         return;
       }
 
       const preparation = await poster({ action: 'defi-enregistrement' });
-      if (!preparation.ok) return;
+      if (!preparation.ok || !preparation.donnees.options) {
+        setIndice('La préparation de la connexion biométrique a échoué. Réessayez dans un instant.');
+        return;
+      }
       const options = preparation.donnees.options as {
         challenge: string;
         rp: { id: string; name: string };
@@ -120,7 +128,7 @@ export function SecuriteEmpreinte({
         },
       });
       if (!envoi.ok) {
-        setIndice('Lecture de l’empreinte annulée. Réessayez quand vous voulez.');
+        setIndice('Vérification biométrique annulée. Réessayez quand vous voulez.');
         return;
       }
       // L'empreinte est retenue sur CET appareil : l'écran de connexion la
@@ -128,10 +136,10 @@ export function SecuriteEmpreinte({
       retenirCompte(options.user.id, true);
       setActive(true);
       setIndice(
-        `Empreinte enregistrée ✓ Sur cet appareil (${nomAppareil()}), vous pourrez vous connecter d’un geste depuis l’écran de connexion.`
+        `Connexion biométrique enregistrée ✓ Sur cet appareil (${nomAppareil()}), vous pourrez vous connecter d’un geste depuis l’écran de connexion.`
       );
     } catch {
-      setIndice('Lecture de l’empreinte annulée. Réessayez quand vous voulez.');
+      setIndice('Vérification biométrique annulée. Réessayez quand vous voulez.');
     } finally {
       setOccupe(false);
     }
@@ -143,12 +151,13 @@ export function SecuriteEmpreinte({
 
       <div className="eyebrow mb8">Sécurité</div>
       <div className="row between">
-        <span className="small">Connexion par empreinte digitale</span>
+        <span className="small">Connexion par empreinte digitale ou visage</span>
         <label className="switch">
           <input type="checkbox" checked={active} disabled={occupe} onChange={basculer} />
           <i />
         </label>
       </div>
+      <div className="xs faint mt8">Accéder à votre compte par votre Empreinte digital Ou par Déverrouillage facial</div>
       <div className="xs faint mt8">{indice}</div>
     </>
   );

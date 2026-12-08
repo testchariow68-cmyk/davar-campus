@@ -88,6 +88,7 @@ export default async function CommandePage({
       nom={session.user.displayName}
       email={session.user.email}
       telephoneInitial={profil?.telephone ?? ''}
+      paysInitial={profil?.pays ?? ''}
       dejaAcquise={possedee}
       etapeInitiale={etapeInitiale}
       retourPaiement={echec}

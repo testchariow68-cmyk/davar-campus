@@ -31,7 +31,7 @@ export default async function MesEvaluationsPage() {
       <div className="page-head">
         <div>
           <h1>Mes évaluations</h1>
-          <p>Votre historique, et la prochaine étape pour valider vos acquis.</p>
+          <p>Des travaux corrigés personnellement par votre coach.</p>
         </div>
       </div>
 

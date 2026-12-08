@@ -117,6 +117,61 @@ const LEGENDES = {
     appareil: 'logo',
     texte: "Le nom court le long de l’anneau, la marque trône au centre : un véritable sceau. Le plus orné des quatre.",
   },
+  connexion: {
+    titre: 'Connexion — identité publique unique',
+    appareil: 'ordinateur',
+    texte: 'La page publique conserve une seule apparence : aucun mode clair ou sombre ne s’y applique.',
+  },
+  inscription: {
+    titre: 'Inscription — identité publique unique',
+    appareil: 'ordinateur',
+    texte: 'La page publique conserve la même apparence que la connexion : aucun mode clair ou sombre ne s’y applique.',
+  },
+  'campus-assistant-ouvert': {
+    titre: 'Assistant virtuel — conversation lisible',
+    appareil: 'ordinateur',
+    texte: 'Le panneau de l’assistant est opaque et les bulles de conversation restent visibles et lisibles.',
+  },
+  'campus-coach-ouvert': {
+    titre: 'Coach humain — conversation lisible',
+    appareil: 'ordinateur',
+    texte: 'Le panneau du coach reste opaque, utilisable et lisible dans les deux thèmes.',
+  },
+  'campus-support-ouvert': {
+    titre: 'Support — quatre canaux alignés',
+    appareil: 'ordinateur',
+    texte: 'Discussion en direct, WhatsApp, Appeler et Signaler un problème partagent la même grille et la même hauteur.',
+  },
+  'campus-support-signalement': {
+    titre: 'Support — signaler un problème',
+    appareil: 'ordinateur',
+    texte: 'Le formulaire de signalement s’ouvre dans le même panneau Support et reste lisible sans quitter le lecteur.',
+  },
+  'campus-profil': {
+    titre: 'Profil apprenant — thème conservé',
+    appareil: 'ordinateur',
+    texte: 'Les informations personnelles, notifications et sécurité restent lisibles dans les deux thèmes du Campus.',
+  },
+  'campus-menu-ouvert': {
+    titre: 'Menu Campus — navigation complète',
+    appareil: 'ordinateur',
+    texte: 'Les cinq sections de navigation et les actions de thème et de déconnexion restent accessibles dans le panneau.',
+  },
+  'campus-notifications': {
+    titre: 'Notifications Campus',
+    appareil: 'ordinateur',
+    texte: 'Les groupes de notifications et leurs états restent contenus dans la largeur de l’écran.',
+  },
+  'campus-parametres': {
+    titre: 'Paramètres Campus',
+    appareil: 'ordinateur',
+    texte: 'Le réglage du thème, de l’affichage et des canaux Support reste disponible dans les deux thèmes.',
+  },
+  'direction-assistant': {
+    titre: 'Direction — configuration de l’assistant',
+    appareil: 'ordinateur',
+    texte: 'La configuration de l’assistant et de sa base de connaissances conserve une mise en page lisible.',
+  },
 };
 
 const APPAREILS = {
@@ -161,7 +216,7 @@ for (const nom of fichiers) {
   const octets = readFileSync(chemin);
   const base64 = octets.toString('base64');
   const mime = estSvg ? 'image/svg+xml' : 'image/png';
-  const legende = LEGENDES[cle] ?? {};
+  const legende = LEGENDES[cle] ?? LEGENDES[cle.replace(/-(?:clair|sombre)$/, '')] ?? {};
   const appareil = legende.appareil ?? appareilDuNom(nom);
   let largeurReelle = null;
   try {

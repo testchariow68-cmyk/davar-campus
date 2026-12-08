@@ -2,7 +2,9 @@ import { currentSession } from '@/lib/server/auth';
 import { lireFormationPubliee } from '@/lib/server/campus';
 import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
+import { paysParNom, telephoneValidePourPays } from '@/lib/countries';
 import { creerIntention, ouvrirPaiementFlutterwave, voiePaiement } from '@/lib/server/paiement';
+import { lireProfil } from '@/lib/server/profil';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +44,12 @@ export async function POST(request: Request) {
   });
   if (deja.rows.length > 0) return jsonNoStore({ error: 'deja_acquise' }, 409);
 
+  const profil = await lireProfil(session.db, session.user.id);
+  const pays = paysParNom(profil?.pays);
+  if (telephone.length < 8 || (pays && !telephoneValidePourPays(pays, telephone))) {
+    return jsonNoStore({ error: 'invalide' }, 400);
+  }
+
   // Le prix affiché, rien de plus : aucun frais ajouté sur cette voie.
   const total = formation.prixCfa;
   const intentionId = await creerIntention(session.db, {
@@ -60,6 +68,7 @@ export async function POST(request: Request) {
     email: session.user.email,
     nom: session.user.displayName,
     telephone,
+    pays: pays?.nom ?? '',
     trainingId,
     // Le prototype ramène l'étudiant sur la page de commande, et c'est cette
     // page — côté serveur — qui vérifie le paiement avant d'ouvrir quoi que
