@@ -4,6 +4,7 @@ import { currentSession } from '@/lib/server/auth';
 import { lireFormationPubliee } from '@/lib/server/campus';
 import { attribuerApresPaiement, verifierTransactionFlutterwave } from '@/lib/server/paiement';
 import { lireProfil } from '@/lib/server/profil';
+import { sensitiveSecurityConfig } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Commande — Davar Académie Campus' };
@@ -82,15 +83,18 @@ export default async function CommandePage({
         })
       ).rows.length > 0;
 
+  const security = sensitiveSecurityConfig();
   return (
     <Commande
       formation={{ id: formation.id, title: formation.title, prixCfa: formation.prixCfa }}
       nom={session.user.displayName}
       email={session.user.email}
       telephoneInitial={profil?.telephone ?? ''}
+      paysInitial={profil?.pays ?? ''}
       dejaAcquise={possedee}
       etapeInitiale={etapeInitiale}
       retourPaiement={echec}
+      {...security}
     />
   );
 }

@@ -7,6 +7,7 @@ import {
 import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,8 @@ export async function POST(request: Request) {
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
 
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.password-reset');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
     const { userId } = await consumeEmailToken(db, lireChaine(body.token), 'reset_password');
     await reinitialiserMotDePasseClient(db, userId, {

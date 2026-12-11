@@ -13,6 +13,35 @@ prouvé. Il complète `REAL-LAUNCH-STATUS.md` (état d'ensemble) et
 > reste fermé, l'envoi d'e-mails n'est pas configuré, et aucune base hébergée
 > n'a été modifiée.
 
+## Protection ajoutée dans la tranche du 6 octobre 2026
+
+Le choix de protection progressive est désormais branché dans `davar-app` :
+
+- honeypot déterministe et Turnstile vérifié côté serveur sur les routes
+  d'authentification sensibles ;
+- `security_events` avec chaîne SHA-256, migration additive 034 et contrôle
+  `verifySecurityChain` ;
+- preuve d'appareil WebAuthn déjà existante et conservée, sans empreinte
+  biométrique ou silicium envoyée au serveur ;
+- rate limits mémoire dans `proxy.ts` avant Turso : auth 60/min, checkout 30/min,
+  assistant/transcription 20/min, Direction 120/min et webhooks 30/min, sans
+  Durable Object ni écriture de compteur ;
+- en-têtes HTTP déterministes et `private, no-store` pour les pages/API
+  personnalisées ; les URLs R2 de médias restent signées, courtes et renvoyées
+  avec `no-referrer` ;
+- rejet précoce de l'origine, des corps trop lourds et des retours checkout avant
+  les appels coûteux, tout en conservant les contrôles d'accès applicatifs.
+
+En staging/production, `TURNSTILE_REQUIRED=true` ferme l'action si les clés ne
+sont pas présentes. Renseigner les clés dans les bindings Cloudflare, jamais dans
+Git ; la recette locale ne les invente pas. Access n'est pas attaché aux
+étudiants. Un vérificateur JWT optionnel existe pour le seul staff dans
+`lib/server/staff-access.ts`, mais reste inactif tant que `CF_ACCESS_TEAM_DOMAIN`
+et `CF_ACCESS_AUD` ne sont pas tous les deux renseignés ; IA par requête,
+Durable Objects, FHE et rotation automatique des secrets restent écartés selon
+`PROTECTIONS-ACTIVEES.md`. L'Access éventuel reste une barrière staff séparée,
+jamais une condition d'accès des étudiants.
+
 ## 1. Ce qui fonctionne maintenant
 
 | Fonctionnalité | État | Preuve locale |
@@ -73,7 +102,8 @@ où ce lien sort vers le navigateur, et cela disparaît hors `APP_ENV=developmen
 ## 3. Variables d'environnement
 
 Voir `.env.example` (versionné, sans secret) : environnement, base Turso,
-itérations PBKDF2, envoi d'e-mail, diagnostic, Pulse Chariow. Règles :
+itérations PBKDF2, envoi d'e-mail, diagnostic, Pulse Chariow et seuils
+`EDGE_*` du rate limit mémoire. Règles :
 
 - `APP_ENV` absent → production si `NODE_ENV=production`, sinon développement ;
   toute autre valeur est refusée.
@@ -275,7 +305,9 @@ en gardant la fidélité au prototype (95 vues) comme règle de conduite.
 - **015** : `badge_awards.note` — le motif d'une attribution manuelle (le
   prototype l'exige : « Motif (consigné dans l'historique) »).
 - **016** : `staff_events` — le journal de l'équipe (table + 2 index).
-- Manifeste `staging-schema.mjs` : **16 migrations, 49 tables attendues**,
+- **034** : `security_events` — journal de défense à chaîne SHA-256 (table + 2
+  index), sans ligne semée ni donnée personnelle en clair.
+- Manifeste `staging-schema.mjs` : **34 migrations, 62 tables attendues**,
   empreintes et nombre de DDL revus. `test_migrations_manifest.py` continue de
   refuser tout écart.
 

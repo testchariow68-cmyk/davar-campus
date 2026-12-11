@@ -8,6 +8,7 @@ import {
 import { clientIp, isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,8 @@ export async function POST(request: Request) {
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
 
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.signup-check');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
     const bucket = await rateLimitKey('signup.check', clientIp(request));
     const verdict = await consumeRateLimit(db, bucket, { limit: 30, windowMs: 60 * 60 * 1000 });

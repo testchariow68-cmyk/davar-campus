@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/server/auth';
 import { mailerConfigured } from '@/lib/server/mailer';
 import { openDb } from '@/lib/server/turso';
 import { isDevelopment } from '@/lib/server/http';
+import { sensitiveSecurityConfig } from '@/lib/server/security';
 
 export const metadata = { title: 'Inscription — Davar Académie Campus' };
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,7 @@ export default async function InscriptionPage() {
     configured = false;
   }
   const emailFlowReady = mailerConfigured() || isDevelopment();
+  const security = sensitiveSecurityConfig();
 
   return (
     <div className="login-glass">
@@ -55,7 +57,7 @@ export default async function InscriptionPage() {
             </div>
           </>
         ) : (
-          <SignupForm />
+          <SignupForm {...security} />
         )}
       </div>
       <div className="lg-pied">

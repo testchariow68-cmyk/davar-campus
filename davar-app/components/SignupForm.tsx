@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/campus/Icon';
 import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
+import { TurnstileWidget } from './TurnstileWidget';
 
 /**
  * INSCRIPTION EN DEUX ÉTAPES — à l'identique du prototype.
@@ -24,14 +25,29 @@ const MESSAGES: Record<string, string> = {
   origin_refused: 'Requête refusée : origine non reconnue.',
   not_configured: 'Les inscriptions ne sont pas encore configurées sur ce serveur.',
   unavailable: 'Service momentanément indisponible. Réessayez plus tard.',
+  bot_detected: 'Requête refusée.',
+  security_challenge_failed: 'Vérification anti-robot échouée. Rechargez le contrôle et réessayez.',
+  security_not_configured: 'La protection anti-robot n’est pas encore configurée sur ce serveur.',
+  security_required: 'Validez la vérification anti-robot avant de continuer.',
 };
 
 type Result = { mode: 'sent'; photoPerdue?: boolean } | { mode: 'dev'; url: string };
 
-export function SignupForm({ invitation }: { invitation?: string } = {}) {
+export function SignupForm({
+  invitation,
+  turnstileSiteKey,
+  turnstileRequired,
+}: {
+  invitation?: string;
+  turnstileSiteKey: string | null;
+  turnstileRequired: boolean;
+} = { turnstileSiteKey: null, turnstileRequired: false }) {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
   const [formations, setFormations] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -46,12 +62,19 @@ export function SignupForm({ invitation }: { invitation?: string } = {}) {
     event.preventDefault();
     setBusy('checking');
     setError(null);
+    if (turnstileRequired && !turnstileToken) {
+      setError(MESSAGES.security_required);
+      setBusy(null);
+      return;
+    }
     try {
       const response = await fetch('/api/auth/verifier-achat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website, turnstileToken: turnstileToken || undefined }),
       });
+      setTurnstileToken('');
+      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
@@ -100,6 +123,10 @@ export function SignupForm({ invitation }: { invitation?: string } = {}) {
       setError('Mots de passe invalides ou différents.');
       return;
     }
+    if (turnstileRequired && !turnstileToken) {
+      setError(MESSAGES.security_required);
+      return;
+    }
     setBusy('params');
     setError(null);
     try {
@@ -131,8 +158,12 @@ export function SignupForm({ invitation }: { invitation?: string } = {}) {
           verifier,
           salt: parameters.parameters.salt,
           iterations: parameters.parameters.iterations,
+          website,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
+      setTurnstileToken('');
+      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;
         emailSent?: boolean;
@@ -195,6 +226,22 @@ export function SignupForm({ invitation }: { invitation?: string } = {}) {
           de succès de votre achat.
         </p>
         <form onSubmit={verifierEmail} noValidate>
+          <input
+            className="security-honeypot"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
+          <TurnstileWidget
+            siteKey={turnstileSiteKey}
+            onToken={setTurnstileToken}
+            resetKey={turnstileResetKey}
+            id="davar-turnstile-signup-check"
+          />
           {error && (
             <div className="banner err" role="alert">
               <span>{error}</span>
@@ -234,6 +281,22 @@ export function SignupForm({ invitation }: { invitation?: string } = {}) {
         </span>
       </div>
       <form onSubmit={creerCompte} noValidate>
+        <input
+          className="security-honeypot"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+        />
+        <TurnstileWidget
+          siteKey={turnstileSiteKey}
+          onToken={setTurnstileToken}
+          resetKey={turnstileResetKey}
+          id="davar-turnstile-signup"
+        />
         {error && (
           <div className="banner err" role="alert">
             <span>{error}</span>

@@ -2,7 +2,10 @@ import { currentSession } from '@/lib/server/auth';
 import { lireFormationPubliee } from '@/lib/server/campus';
 import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
+import { paysParNom, telephoneValidePourPays } from '@/lib/countries';
 import { creerIntention, ouvrirPaiementFlutterwave, voiePaiement } from '@/lib/server/paiement';
+import { lireProfil } from '@/lib/server/profil';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,13 +22,17 @@ export const dynamic = 'force-dynamic';
  * n'est écrit : la route répond `paiement_non_configure`, et l'écran le dit.
  */
 export async function POST(request: Request) {
-  await trackApiRequest();
+  // Refus déterministe avant toute ouverture de base : une origine étrangère ou
+  // un corps invalide ne doit pas consommer le compteur Turso du paiement.
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
+  const body = await readJsonBody(request);
+  if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
+  await trackApiRequest();
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);
 
-  const body = await readJsonBody(request);
-  if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
+  const security = await protectSensitiveRequest(session.db, request, body, 'payments.checkout');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
 
   const trainingId = typeof body.trainingId === 'string' ? body.trainingId : '';
   const telephone = typeof body.phone === 'string' ? body.phone.trim() : '';
@@ -41,6 +48,12 @@ export async function POST(request: Request) {
     args: [session.user.id, trainingId],
   });
   if (deja.rows.length > 0) return jsonNoStore({ error: 'deja_acquise' }, 409);
+
+  const profil = await lireProfil(session.db, session.user.id);
+  const pays = paysParNom(profil?.pays);
+  if (telephone.length < 8 || (pays && !telephoneValidePourPays(pays, telephone))) {
+    return jsonNoStore({ error: 'invalide' }, 400);
+  }
 
   // Le prix affiché, rien de plus : aucun frais ajouté sur cette voie.
   const total = formation.prixCfa;
@@ -60,6 +73,7 @@ export async function POST(request: Request) {
     email: session.user.email,
     nom: session.user.displayName,
     telephone,
+    pays: pays?.nom ?? '',
     trainingId,
     // Le prototype ramène l'étudiant sur la page de commande, et c'est cette
     // page — côté serveur — qui vérifie le paiement avant d'ouvrir quoi que

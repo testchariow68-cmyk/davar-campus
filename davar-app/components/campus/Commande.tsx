@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/campus/Icon';
 import { teinte } from '@/components/campus/CarteFormation';
+import { paysParNom } from '@/lib/countries';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 const MESSAGES: Record<string, string> = {
   paiement_non_configure:
@@ -20,6 +22,10 @@ const MESSAGES: Record<string, string> = {
   paiement_attente:
     'Le paiement est en cours de confirmation : la formation sera ajoutée à votre compte dès que le service l’a confirmé. Rechargez cette page dans un instant.',
   unavailable: 'Service momentanément indisponible. Réessayez plus tard.',
+  bot_detected: 'Requête refusée.',
+  security_challenge_failed: 'Vérification anti-robot échouée. Rechargez le contrôle et réessayez.',
+  security_not_configured: 'La protection anti-robot n’est pas encore configurée sur ce serveur.',
+  security_required: 'Validez la vérification anti-robot avant de continuer.',
 };
 
 function argent(valeur: number): string {
@@ -42,22 +48,31 @@ export function Commande({
   nom,
   email,
   telephoneInitial,
+  paysInitial,
   dejaAcquise,
   retourPaiement = null,
   etapeInitiale = 1,
+  turnstileSiteKey,
+  turnstileRequired,
 }: {
   formation: FormationCommande;
   nom: string;
   email: string;
   telephoneInitial: string;
+  paysInitial: string;
   dejaAcquise: boolean;
   /** Ce qu'a répondu le fournisseur au retour de paiement, s'il y en a eu un. */
   retourPaiement?: 'refuse' | 'attente' | null;
   /** 3 quand le serveur vient de confirmer le paiement : la confirmation prime. */
   etapeInitiale?: 1 | 2 | 3;
+  turnstileSiteKey: string | null;
+  turnstileRequired: boolean;
 }) {
   const [etape, setEtape] = useState<1 | 2 | 3>(etapeInitiale);
   const [telephone, setTelephone] = useState(telephoneInitial);
+  const [website, setWebsite] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(
     retourPaiement === 'refuse'
@@ -68,10 +83,20 @@ export function Commande({
   );
 
   const teinteFormation = teinte(formation.id);
+  const pays = paysParNom(paysInitial);
+  const mobileMoneyDisponible = pays?.mobileMoney ?? true;
 
   async function payer() {
     if (telephone.trim().length < 8) {
       setErreur(MESSAGES.invalide);
+      return;
+    }
+    if (turnstileRequired && !turnstileSiteKey) {
+      setErreur(MESSAGES.security_not_configured);
+      return;
+    }
+    if (turnstileRequired && !turnstileToken) {
+      setErreur(MESSAGES.security_required);
       return;
     }
     setEnvoi(true);
@@ -80,8 +105,15 @@ export function Commande({
       const response = await fetch('/api/payments/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ trainingId: formation.id, phone: telephone.trim() }),
+        body: JSON.stringify({
+          trainingId: formation.id,
+          phone: telephone.trim(),
+          website,
+          turnstileToken: turnstileToken || undefined,
+        }),
       });
+      setTurnstileToken('');
+      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as { error?: string; lien?: string };
       if (!response.ok) {
         setErreur(MESSAGES[payload.error ?? 'unavailable'] ?? MESSAGES.unavailable);
@@ -162,7 +194,7 @@ export function Commande({
                   className="inp"
                   value={telephone}
                   onChange={(event) => setTelephone(event.target.value)}
-                  placeholder="+225 …"
+                  placeholder={pays?.indicatif ? `${pays.indicatif} …` : '+225 …'}
                 />
               </div>
               <button
@@ -178,11 +210,30 @@ export function Commande({
           {etape === 2 && (
             <>
               <div className="eyebrow">Paiement sécurisé — voie universelle</div>
-              <h3 style={{ fontSize: 15, marginTop: 6 }}>Mobile money ou carte bancaire</h3>
+              <h3 style={{ fontSize: 15, marginTop: 6 }}>
+                {mobileMoneyDisponible ? 'Mobile money ou carte bancaire' : 'Carte bancaire internationale'}
+              </h3>
               <p className="xs muted mt4">
-                Wave, Orange Money, MTN MoMo, Moov Money (Côte d’Ivoire, Sénégal…) et cartes
-                internationales : un seul paiement sécurisé pour tous, où que vous soyez.
+                {mobileMoneyDisponible
+                  ? 'Wave, Orange Money, MTN MoMo, Moov Money et cartes internationales : un seul paiement sécurisé, adapté à votre pays.'
+                  : 'Votre pays est configuré pour un paiement par carte bancaire internationale sécurisé.'}
               </p>
+              <input
+                className="security-honeypot"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+              />
+              <TurnstileWidget
+                siteKey={turnstileSiteKey}
+                onToken={setTurnstileToken}
+                resetKey={turnstileResetKey}
+                id="davar-turnstile-checkout"
+              />
 
               {erreur && (
                 <div className="banner err mt16" role="alert">

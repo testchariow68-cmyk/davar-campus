@@ -26,15 +26,10 @@ export const dynamic = 'force-dynamic';
  * réponse dit à l'étudiant de basculer sur son appareil : `repli: 'navigateur'`.
  */
 export async function POST(request: Request) {
-  await trackApiRequest();
+  // Origine et taille sont déterministes : on rejette avant session, Turso et
+  // tout appel de transcription. La taille est recontrôlée après lecture car
+  // certains clients envoient le corps en chunked.
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
-  const session = await currentSession();
-  if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
-  if (session.vueTest) return jsonNoStore({ error: 'vue_test_lecture_seule' }, 403);
-
-  const formationId = new URL(request.url).searchParams.get('formation')?.trim() ?? '';
-  if (!formationId) return jsonNoStore({ error: 'invalid_input' }, 400);
-
   const annonce = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(annonce) && annonce > PLAFOND_AUDIO_OCTETS)
     return jsonNoStore(
@@ -45,6 +40,14 @@ export async function POST(request: Request) {
       },
       413
     );
+
+  await trackApiRequest();
+  const session = await currentSession();
+  if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
+  if (session.vueTest) return jsonNoStore({ error: 'vue_test_lecture_seule' }, 403);
+
+  const formationId = new URL(request.url).searchParams.get('formation')?.trim() ?? '';
+  if (!formationId) return jsonNoStore({ error: 'invalid_input' }, 400);
 
   const { db, user } = session;
   let inscription;

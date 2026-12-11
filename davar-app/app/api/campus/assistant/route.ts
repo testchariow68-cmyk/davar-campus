@@ -36,8 +36,12 @@ const LONGUEUR_MAX = 1200;
  *   5. vue test = lecture seule : elle n'écrit rien et ne consomme aucun quota d'étudiant.
  */
 export async function POST(request: Request) {
-  await trackApiRequest();
+  // Contrôle sans base avant le compteur et la session : un POST cross-site ou
+  // manifestement trop gros ne doit pas consommer le quota Worker/Turso.
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
+  const annonce = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(annonce) && annonce > 64 * 1024) return jsonNoStore({ error: 'invalid_input' }, 413);
+  await trackApiRequest();
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
 

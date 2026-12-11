@@ -223,8 +223,50 @@ const MIGRATIONS = [
     ddl: 2, // dernière ouverture des ressources multimédias et son index
     creates: ['resource_activity'],
   },
+  {
+    version: 29,
+    file: '029_ressources_ordre_etudiant.sqlite.sql',
+    sha256: '6d4191d6c4ec18d2511a1cedab8323e0aec8e4de1303437cf947dded56a1c005',
+    ddl: 2, // ordre personnel des ressources, avec son index par étudiant et catégorie
+    creates: ['resource_user_order'],
+  },
+  {
+    version: 30,
+    file: '030_certificats_annulation.sqlite.sql',
+    sha256: 'fc4346fe19495ef1ff0311b5ba357bd6cafea5681bdbcedbf4e283be773d0e8e',
+    ddl: 1, // colonne additive : annulation explicitement demandée par l’étudiant
+    creates: [],
+  },
+  {
+    version: 31,
+    file: '031_code_secret_annulation.sqlite.sql',
+    sha256: '1442af9dc51f089b28e69ed2860bfd0e0d5e0dbd7a3fa7dc068658e67af48e2d',
+    ddl: 3, // historique empreinté du code précédent, avec deux index de purge/compte
+    creates: ['code_change_rollbacks'],
+  },
+  {
+    version: 32,
+    file: '032_support_affectation.sqlite.sql',
+    sha256: 'b54bf88f6f59270c092de8769f2844596238adea22ac5e2716dc0c9f1572244c',
+    ddl: 3, // deux colonnes d’affectation et l’index de rotation des fils Support
+    creates: [],
+  },
+  {
+    version: 33,
+    file: '033_badges_personnalises.sqlite.sql',
+    sha256: 'e3476b6307c96d4e3b56866cbdc9bd0ed35816c752971b740165dd4bfdbbddd7',
+    ddl: 2, // catalogue séparé des badges ajoutés et index de lecture chronologique
+    creates: ['badge_custom_defs'],
+  },
+  {
+    version: 34,
+    file: '034_securite_defense.sqlite.sql',
+    sha256: '9e80ef0ee4974143d68a93aec614949f1b2f97a63948c17b527b355aa25949cd',
+    ddl: 3, // journal de défense chaîné + deux index de lecture
+    creates: ['security_events'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 58; // 027 ajoute les interactions, 028 la dernière ouverture des multimédias
+const EXPECTED_TABLE_COUNT = 62; // 034 ajoute le journal de défense
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];
