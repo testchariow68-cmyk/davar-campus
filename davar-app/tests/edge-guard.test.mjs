@@ -115,6 +115,9 @@ test('les corps annoncés trop lourds sont rejetés avant lecture du flux', () =
   assert.equal(declaredBodyLimitForPath('/api/flutterwave/webhook'), 64 * 1024);
   assert.equal(declaredBodyLimitForPath('/api/auth/login'), 1024 * 1024);
   assert.equal(declaredBodyLimitForPath('/campus'), null);
+  const flutterwave = readFileSync(new URL('../app/api/flutterwave/webhook/route.ts', import.meta.url), 'utf8');
+  assert.match(flutterwave, /readBoundedText/);
+  assert.match(flutterwave, /64 \* 1024/);
 });
 
 test('le proxy conserve le verrou cookie pour campus/direction', () => {

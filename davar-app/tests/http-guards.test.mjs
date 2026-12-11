@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clientIp, isSameOrigin, linkOrigin, publicOrigin, readJsonBody } from '../lib/server/http.ts';
+import { clientIp, isSameOrigin, linkOrigin, publicOrigin, readBoundedText, readJsonBody } from '../lib/server/http.ts';
 
 function request(headers, url = 'https://campus.exemple.ci/api/auth/login') {
   return new Request(url, { method: 'POST', headers });
@@ -76,4 +76,17 @@ test('corps JSON borné et refusé au-delà d’1 Mio', async () => {
   assert.equal(await readJsonBody(new Request('https://exemple.ci/api', { method: 'POST', body: 'pas du json' })), null);
   const big = JSON.stringify({ a: 'x'.repeat(1_048_600) });
   assert.equal(await readJsonBody(new Request('https://exemple.ci/api', { method: 'POST', body: big })), null);
+
+  const chunked = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"a":"' + 'x'.repeat(200) + '"}'));
+      controller.close();
+    },
+  });
+  const chunkedRequest = new Request('https://exemple.ci/api', {
+    method: 'POST',
+    body: chunked,
+    duplex: 'half',
+  });
+  assert.equal(await readBoundedText(chunkedRequest, 64), null, 'un corps chunked dépasse la borne sans Content-Length');
 });

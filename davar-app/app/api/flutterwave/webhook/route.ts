@@ -1,4 +1,4 @@
-import { jsonNoStore } from '@/lib/server/http';
+import { jsonNoStore, readBoundedText } from '@/lib/server/http';
 import { attribuerApresPaiement, lireClesPaiement, verifierTransactionFlutterwave } from '@/lib/server/paiement';
 import { openDb } from '@/lib/server/turso';
 
@@ -17,16 +17,26 @@ export const dynamic = 'force-dynamic';
  * ne rien attribuer que d'attribuer sur la foi d'un inconnu.
  */
 export async function POST(request: Request) {
+  // Le proxy coupe les Content-Length annoncés ; cette lecture bornée couvre
+  // aussi un client chunked qui tenterait de contourner cette garde.
+  const raw = await readBoundedText(request, 64 * 1024);
+  if (raw === null) return jsonNoStore({ error: 'payload_too_large' }, 413);
+
   const db = await openDb();
   const cles = await lireClesPaiement(db);
   if (!cles.secret) return jsonNoStore({ error: 'webhook_non_configure' }, 503);
   if (request.headers.get('verif-hash') !== cles.secret)
     return jsonNoStore({ error: 'signature_refusee' }, 401);
 
-  const corps = (await request.json().catch(() => ({}))) as {
+  let corps: {
     event?: string;
     data?: { id?: number | string; tx_ref?: string; status?: string };
-  };
+  } = {};
+  try {
+    corps = (raw ? JSON.parse(raw) : {}) as typeof corps;
+  } catch {
+    return jsonNoStore({ ok: true, ignore: true });
+  }
   const data = corps.data;
   if (corps.event !== 'charge.completed' || !data?.tx_ref || !data?.id)
     return jsonNoStore({ ok: true, ignore: true });
