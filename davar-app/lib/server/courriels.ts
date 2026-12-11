@@ -10,7 +10,8 @@
  * Les dix modèles de l'écran « E-mails » restent ce qu'ils sont : ce sont des
  * modèles d'essai. Ici, ce sont les neuf scénarios que la plateforme envoie
  * vraiment — le dixième, la motivation, part en notification et n'a jamais
- * été un e-mail dans le prototype.
+ * été un e-mail dans le prototype. Le message de sécurité du code PIN est
+ * ajouté à part : il ne remplace aucun scénario pédagogique.
  *
  * Décision du propriétaire : l'achat est confirmé par Chariow, pas par nous.
  * Notre e-mail d'achat ne répétait donc que ce que Chariow avait déjà dit.
@@ -59,13 +60,15 @@ export type ScenarioCourriel =
   | 'reactivation'
   | 'certificat-pret'
   | 'demande-certificat'
-  | 'acces-ouvert';
+  | 'acces-ouvert'
+  | 'code-change';
 
 export type VariablesCourriel = {
   nom?: string;
   titre?: string;
   code?: string;
   roles?: string;
+  lien?: string;
   userId?: string;
 };
 
@@ -77,7 +80,15 @@ type Scenario = {
   corps: (v: VariablesCourriel) => string;
 };
 
-export const SCENARIOS: Record<ScenarioCourriel, Scenario> = {
+/** Message de sécurité hors catalogue pédagogique : il ne doit pas modifier les neuf scénarios du prototype. */
+const SCENARIO_CODE_CHANGE: Scenario = {
+  role: 'support',
+  objet: () => 'Votre code PIN Davar Campus a été modifié',
+  corps: (v) =>
+    `Bonjour${v.nom ? ' ' + v.nom : ''},\n\nVotre code PIN de connexion au Campus vient d’être modifié.\n\nSi vous êtes à l’origine de cette action, vous n’avez rien à faire.\n\nSi ce n’était pas vous, annulez immédiatement le changement et restaurez votre ancien code PIN ici :\n${v.lien ?? '(lien indisponible)'}\n\nCe lien est valable 24 heures, ne sert qu’une seule fois et fermera les sessions ouvertes afin de protéger votre compte.`,
+};
+
+export const SCENARIOS: Record<Exclude<ScenarioCourriel, 'code-change'>, Scenario> = {
   bienvenue: {
     role: 'infos',
     dual: true,
@@ -135,13 +146,17 @@ export const SCENARIOS: Record<ScenarioCourriel, Scenario> = {
   },
 };
 
+function modeleCourriel(scenario: ScenarioCourriel): Scenario {
+  return scenario === 'code-change' ? SCENARIO_CODE_CHANGE : SCENARIOS[scenario];
+}
+
 /** Composer l'e-mail d'un scénario : objet, corps signé, adresse du rôle. */
 export function composerCourriel(
   scenario: ScenarioCourriel,
   destinataire: string,
   variables: VariablesCourriel = {}
 ): OutgoingEmail {
-  const modele = SCENARIOS[scenario];
+  const modele = modeleCourriel(scenario);
   let corps = modele.corps(variables) + SIGNATURES[modele.role];
   if (modele.role === 'infos') corps += piedInfos(destinataire);
   return { to: destinataire, subject: modele.objet(variables), text: corps };
@@ -158,7 +173,7 @@ export async function envoyerScenario(
   destinataire: string,
   variables: VariablesCourriel = {}
 ): Promise<boolean> {
-  const modele = SCENARIOS[scenario];
+  const modele = modeleCourriel(scenario);
   const message = composerCourriel(scenario, destinataire, variables);
   const de = adresseDuRole(modele.role);
   try {

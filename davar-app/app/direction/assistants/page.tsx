@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { Icon } from '@/components/campus/Icon';
 import { analyseAssistants } from '@/lib/server/assistants';
 import { sessionSection } from '@/lib/server/direction-access';
 
@@ -22,34 +23,38 @@ export default async function AssistantsPage() {
   const sansTexte = analyse.baseDeConnaissances.filter((formation) => formation.associee && formation.leconsAvecTexte === 0);
 
   return (
-    <>
-      <div className="page-head">
+    <div className="direction-page direction-assistants-page">
+      <div className="page-head direction-page-head">
         <div>
-          <h1 style={{ fontSize: 19 }}>Analyse assistants virtuels</h1>
+          <div className="eyebrow">Pilotage · intelligence pédagogique</div>
+          <h1>Analyse assistants virtuels</h1>
           <p>Fréquence de changement entre TOUS les assistants (0 si aucune bascule). Chaque bascule réelle est journalisée avec sa date.</p>
         </div>
+        <span className="direction-page-mark"><Icon nom="sparkles" taille={18} /> Chaîne supervisée</span>
       </div>
 
-      <div className="banner info mb16">
+      <div className="banner info direction-insight-banner mb16" role="status">
+        <Icon nom="trend" taille={18} />
         <span>{analyse.basculeDuJour}</span>
       </div>
 
-      <div className="grid g3 mb16">
-        <div className="card card-pad">
+      <div className="grid g3 mb16 direction-kpi-grid">
+        <div className="card direction-stat-card accent-violet">
+          <span className="direction-stat-icon"><Icon nom="message" taille={18} /></span>
           <div className="eyebrow">Questions aujourd&apos;hui</div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginTop: 6 }}>{analyse.questionsAujourdhui}</div>
-          <div className="xs muted">
-            {analyse.etudiantsServisAujourdhui} étudiant(s) · {analyse.questionsTrenteJours} sur 30 jours
-          </div>
+          <div className="direction-stat-value">{analyse.questionsAujourdhui}</div>
+          <div className="xs muted">{analyse.etudiantsServisAujourdhui} étudiant(s) · {analyse.questionsTrenteJours} sur 30 jours</div>
         </div>
-        <div className="card card-pad">
+        <div className="card direction-stat-card accent-gold">
+          <span className="direction-stat-icon"><Icon nom="shieldCheck" taille={18} /></span>
           <div className="eyebrow">Plafond par étudiant et par jour</div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginTop: 6 }}>{analyse.plafondParEtudiant}</div>
+          <div className="direction-stat-value">{analyse.plafondParEtudiant}</div>
           <div className="xs muted">C&apos;est ce plafond qui fait tenir l&apos;offre gratuite à 3 000 étudiants.</div>
         </div>
-        <div className="card card-pad">
+        <div className="card direction-stat-card accent-green">
+          <span className="direction-stat-icon"><Icon nom="users" taille={18} /></span>
           <div className="eyebrow">En attente d&apos;une réponse humaine</div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginTop: 6 }}>{analyse.enAttente.coach}</div>
+          <div className="direction-stat-value">{analyse.enAttente.coach}</div>
           <div className="xs muted">
             {analyse.enAttente.iaNonValidee} réponse(s) de l&apos;assistant à valider ·{' '}
             <Link href="/direction/conversations">superviser</Link>
@@ -57,136 +62,152 @@ export default async function AssistantsPage() {
         </div>
       </div>
 
-      <div className="card card-pad mb16" style={{ overflowX: 'auto' }}>
-        <h3 className="mb8">Les fournisseurs, dans l&apos;ordre</h3>
-        <table className="dv-tbl">
-          <thead>
-            <tr>
-              <th>Assistant</th>
-              <th>Aujourd&apos;hui</th>
-              <th>30 jours</th>
-              <th>Quota atteint</th>
-              <th>Dernière fois</th>
-            </tr>
-          </thead>
-          <tbody>
-            {analyse.fournisseurs.map((fournisseur) => (
-              <tr key={fournisseur.provider}>
-                <td>
-                  <b className="small">
-                    {fournisseur.position}. {fournisseur.nom}
-                  </b>
-                  {fournisseur.actif && <span className="dv-tag open" style={{ marginLeft: 8 }}>répond</span>}
-                  {!fournisseur.cle && <span className="dv-tag closed" style={{ marginLeft: 8 }}>clé absente</span>}
-                </td>
-                <td className="small">{fournisseur.requetesAujourdhui}</td>
-                <td className="small">{fournisseur.requetesTrenteJours}</td>
-                <td className="small muted">{fournisseur.joursEpuises} jour(s)</td>
-                <td className="small muted">{fournisseur.dernierEpuisement ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {analyse.actif === null && (
-          <div className="banner warn mt8" role="status">
-            <span>
-              Aucun assistant ne peut répondre en ce moment. Le campus le dit à l&apos;étudiant et transmet la question au
-              coach — il ne fait jamais semblant.
-            </span>
+      <section className="card card-pad direction-panel mb16">
+        <div className="direction-section-head">
+          <div>
+            <div className="eyebrow">Routage réel</div>
+            <h2>Les fournisseurs, dans l&apos;ordre</h2>
           </div>
-        )}
-      </div>
-
-      <div className="grid g2 mb16" style={{ alignItems: 'start' }}>
-        <div className="card card-pad">
-          <h3 className="mb8">Questions, jour par jour (30 jours)</h3>
-          {analyse.parJour.length === 0 ? (
-            <p className="small muted">Aucune question posée pour l&apos;instant.</p>
-          ) : (
-            <div className="dv-list">
-              {analyse.parJour.map((jour) => (
-                <div key={jour.jour} className="row" style={{ gap: 10, alignItems: 'center' }}>
-                  <span className="xs faint" style={{ width: 78 }}>{jour.jour}</span>
-                  <span style={{ flex: 1, background: 'var(--violet-soft)', height: 8, borderRadius: 99 }}>
-                    <span
-                      style={{
-                        display: 'block',
-                        width: `${Math.round((jour.questions / maximum) * 100)}%`,
-                        background: 'var(--violet)',
-                        height: 8,
-                        borderRadius: 99,
-                      }}
-                    />
-                  </span>
-                  <span className="xs">{jour.questions}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          <span className="small muted">Le premier disponible répond</span>
         </div>
-
-        <div className="card card-pad">
-          <h3 className="mb8">Où les questions tombent</h3>
-          {analyse.parFormation.length === 0 ? (
-            <p className="small muted">Aucune conversation enregistrée pour l&apos;instant.</p>
-          ) : (
-            <div className="dv-list">
-              {analyse.parFormation.map((ligne) => (
-                <div key={ligne.formation} className="dv-item row between">
-                  <span className="small">{ligne.formation}</span>
-                  <span className="small muted">{ligne.questions}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="card card-pad">
-        <h3 className="mb8">Ce que l&apos;assistant a le droit de lire</h3>
-        <p className="small muted mb8">
-          Deux conditions, cumulatives : la formation doit être <b>associée</b> à l&apos;assistant, et l&apos;étudiant doit
-          y être <b>inscrit</b>. Aucune autre formation ne peut donc fuiter dans une réponse. L&apos;association se règle
-          dans <Link href="/direction/assistant">Assistant virtuel</Link>.
-        </p>
-        {analyse.baseDeConnaissances.length === 0 ? (
-          <p className="small muted">Aucune formation créée pour l&apos;instant.</p>
-        ) : (
-          <table className="dv-tbl">
+        <div className="direction-table-wrap">
+          <table className="dv-tbl direction-table">
             <thead>
               <tr>
-                <th>Formation</th>
-                <th>Associée</th>
-                <th>Leçons</th>
-                <th>Leçons avec du texte</th>
+                <th>Assistant</th>
+                <th>Aujourd&apos;hui</th>
+                <th>30 jours</th>
+                <th>Quota atteint</th>
+                <th>Dernière fois</th>
               </tr>
             </thead>
             <tbody>
-              {analyse.baseDeConnaissances.map((formation) => (
-                <tr key={formation.titre}>
-                  <td className="small">{formation.titre}</td>
-                  <td className="small muted">{formation.associee ? 'oui' : 'non'}</td>
-                  <td className="small">{formation.lecons}</td>
-                  <td className="small">
-                    {formation.leconsAvecTexte}
-                    {formation.leconsAvecTexte === 0 && formation.lecons > 0 && (
-                      <span className="xs faint"> — sans texte, l’assistant lit surtout les titres</span>
-                    )}
+              {analyse.fournisseurs.map((fournisseur) => (
+                <tr key={fournisseur.provider}>
+                  <td>
+                    <div className="direction-provider-name">
+                      <span className={`direction-provider-rank${fournisseur.actif ? ' is-active' : ''}`}>{fournisseur.position}</span>
+                      <b className="small">{fournisseur.nom}</b>
+                      {fournisseur.actif && <span className="direction-pill is-green">répond</span>}
+                      {!fournisseur.cle && <span className="direction-pill is-neutral">clé absente</span>}
+                    </div>
                   </td>
+                  <td className="small">{fournisseur.requetesAujourdhui}</td>
+                  <td className="small">{fournisseur.requetesTrenteJours}</td>
+                  <td className="small muted">{fournisseur.joursEpuises} jour(s)</td>
+                  <td className="small muted">{fournisseur.dernierEpuisement ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-        {sansTexte.length > 0 && (
-          <div className="banner warn mt8" role="status">
-            <span>
-              {sansTexte.length} formation(s) associée(s) n&apos;ont aucune leçon rédigée : l&apos;assistant répondra surtout
-              d&apos;après les titres. C&apos;est votre texte de leçon qui lui donne sa matière.
-            </span>
+        </div>
+        {analyse.actif === null && (
+          <div className="banner warn direction-inline-alert mt12" role="status">
+            <Icon nom="alert" taille={16} />
+            <span>Aucun assistant ne peut répondre en ce moment. Le campus le dit à l&apos;étudiant et transmet la question au coach — il ne fait jamais semblant.</span>
           </div>
         )}
+      </section>
+
+      <div className="grid g2 mb16 direction-balanced-grid">
+        <section className="card card-pad direction-panel">
+          <div className="direction-section-head">
+            <div>
+              <div className="eyebrow">Volume observé</div>
+              <h2>Questions, jour par jour <span className="direction-title-note">30 jours</span></h2>
+            </div>
+            <Icon nom="chart" taille={20} className="direction-section-icon" />
+          </div>
+          {analyse.parJour.length === 0 ? (
+            <p className="small muted">Aucune question posée pour l&apos;instant.</p>
+          ) : (
+            <div className="assistant-chart-list">
+              {analyse.parJour.map((jour) => (
+                <div key={jour.jour} className="assistant-chart-row">
+                  <span className="xs faint assistant-chart-date">{jour.jour}</span>
+                  <span className="assistant-chart-track">
+                    <i style={{ width: `${Math.round((jour.questions / maximum) * 100)}%` }} />
+                  </span>
+                  <span className="xs assistant-chart-number">{jour.questions}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="card card-pad direction-panel">
+          <div className="direction-section-head">
+            <div>
+              <div className="eyebrow">Répartition</div>
+              <h2>Où les questions tombent</h2>
+            </div>
+            <Icon nom="book" taille={20} className="direction-section-icon" />
+          </div>
+          {analyse.parFormation.length === 0 ? (
+            <p className="small muted">Aucune conversation enregistrée pour l&apos;instant.</p>
+          ) : (
+            <div className="direction-data-list">
+              {analyse.parFormation.map((ligne) => (
+                <div key={ligne.formation} className="direction-data-row">
+                  <span className="small">{ligne.formation}</span>
+                  <span className="direction-data-number">{ligne.questions}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-    </>
+
+      <section className="card card-pad direction-panel">
+        <div className="direction-section-head">
+          <div>
+            <div className="eyebrow">Périmètre de connaissance</div>
+            <h2>Ce que l&apos;assistant a le droit de lire</h2>
+          </div>
+          <Link className="small direction-panel-link" href="/direction/assistant">Configurer la base <Icon nom="arrowR" taille={14} /></Link>
+        </div>
+        <p className="small muted mb8">
+          Deux conditions, cumulatives : la formation doit être <b>associée</b> à l&apos;assistant, et l&apos;étudiant doit
+          y être <b>inscrit</b>. Aucune autre formation ne peut donc fuiter dans une réponse.
+        </p>
+        {analyse.baseDeConnaissances.length === 0 ? (
+          <p className="small muted">Aucune formation créée pour l&apos;instant.</p>
+        ) : (
+          <div className="direction-table-wrap">
+            <table className="dv-tbl direction-table">
+              <thead>
+                <tr>
+                  <th>Formation</th>
+                  <th>Associée</th>
+                  <th>Leçons</th>
+                  <th>Leçons avec du texte</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analyse.baseDeConnaissances.map((formation) => (
+                  <tr key={formation.titre}>
+                    <td className="small">{formation.titre}</td>
+                    <td><span className={`direction-pill ${formation.associee ? 'is-green' : 'is-neutral'}`}>{formation.associee ? 'oui' : 'non'}</span></td>
+                    <td className="small">{formation.lecons}</td>
+                    <td className="small">
+                      {formation.leconsAvecTexte}
+                      {formation.leconsAvecTexte === 0 && formation.lecons > 0 && (
+                        <span className="xs faint"> — sans texte, l’assistant lit surtout les titres</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {sansTexte.length > 0 && (
+          <div className="banner warn direction-inline-alert mt12" role="status">
+            <Icon nom="alert" taille={16} />
+            <span>{sansTexte.length} formation(s) associée(s) n&apos;ont aucune leçon rédigée : l&apos;assistant répondra surtout d&apos;après les titres. C&apos;est votre texte de leçon qui lui donne sa matière.</span>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

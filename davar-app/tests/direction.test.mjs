@@ -206,6 +206,14 @@ test('une formation achetée ne se supprime pas, elle se ferme', async () => {
   assert.equal(retrait.ok, false);
   assert.match(retrait.erreur, /achat_verifie/);
 
+  const retraitSuperAdministrateur = await retirerAcces(db, 'etudiant@davar.test', formation.id, { autoriserAchat: true });
+  assert.equal(retraitSuperAdministrateur.ok, true);
+  assert.equal(
+    (await db.execute({ sql: 'SELECT COUNT(*) AS n FROM verified_purchases WHERE sale_id=?', args: ['sale_test'] })).rows[0].n,
+    1,
+    'retirer l’accès ne supprime jamais la vente vérifiée'
+  );
+
   const purge = await purgerContenu(db, 'VIDER');
   assert.equal(purge.ok, false);
   assert.match(purge.erreur, /ventes_reelles/);

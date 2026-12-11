@@ -12,6 +12,7 @@
  *
  * Aucune dépendance à Next : la signature est testable en Node.
  */
+import { isDevelopment } from './http.ts';
 
 const ENCODEUR = new TextEncoder();
 
@@ -161,9 +162,25 @@ export async function urlDepot(cle: string, expireSecondes = 900, maintenant?: n
   return urlSignee({ methode: 'PUT', cle, expireSecondes, maintenant });
 }
 
+/**
+ * Fixture locale pour la recette visuelle des ressources.
+ *
+ * Le préfixe `demo/` est volontairement réservé au développement : il permet
+ * d'ouvrir un fichier généré dans `public/demo/` quand R2 n'est pas configuré,
+ * sans transformer cette solution de recette en chemin de stockage de production.
+ */
+export function urlDemoLocale(cle: string): string | null {
+  if (!isDevelopment()) return null;
+  const propre = clePropre(cle);
+  if (!propre || !propre.startsWith('demo/')) return null;
+  const fichier = propre.slice('demo/'.length);
+  if (!fichier || fichier.includes('/')) return null;
+  return `/demo/${encodeURIComponent(fichier)}`;
+}
+
 /** Adresse de lecture, plus courte encore : quelques minutes suffisent pour ouvrir un fichier. */
 export async function urlLecture(cle: string, expireSecondes = 300, maintenant?: number): Promise<string | null> {
-  return urlSignee({ methode: 'GET', cle, expireSecondes, maintenant });
+  return urlDemoLocale(cle) ?? urlSignee({ methode: 'GET', cle, expireSecondes, maintenant });
 }
 
 /* ------------------------------------------------------------------------- tailles */

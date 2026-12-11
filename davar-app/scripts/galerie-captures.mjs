@@ -117,6 +117,36 @@ const LEGENDES = {
     appareil: 'logo',
     texte: "Le nom court le long de l’anneau, la marque trône au centre : un véritable sceau. Le plus orné des quatre.",
   },
+  connexion: {
+    titre: 'Connexion — identité publique unique',
+    appareil: 'ordinateur',
+    texte: 'La page publique conserve une seule apparence : aucun sélecteur de mode clair ou sombre n’est proposé sur la connexion.',
+  },
+  inscription: {
+    titre: 'Inscription — identité publique unique',
+    appareil: 'ordinateur',
+    texte: 'La page publique conserve la même apparence que la connexion : aucun mode clair ou sombre ne s’y applique.',
+  },
+  'campus-assistant-ouvert': {
+    titre: 'Assistant virtuel — conversation lisible',
+    appareil: 'ordinateur',
+    texte: 'Le panneau de l’assistant est opaque et la conversation reste visible : les bulles de l’étudiant et de l’assistant sont immédiatement lisibles.',
+  },
+  'campus-coach-ouvert': {
+    titre: 'Coach humain — conversation lisible',
+    appareil: 'ordinateur',
+    texte: 'Le panneau du coach reste opaque, utilisable et lisible dans les deux thèmes, avec les bulles de conversation visibles.',
+  },
+  'campus-support-ouvert': {
+    titre: 'Support — quatre canaux alignés',
+    appareil: 'ordinateur',
+    texte: 'Discussion en direct, WhatsApp, Appeler et Signaler un problème partagent la même grille, la même hauteur et le même alignement.',
+  },
+  'campus-support-signalement': {
+    titre: 'Support — signaler un problème',
+    appareil: 'ordinateur',
+    texte: 'Le formulaire de signalement s’ouvre dans le même panneau Support et conserve ses actions lisibles sans quitter le lecteur.',
+  },
 };
 
 const APPAREILS = {
@@ -161,7 +191,7 @@ for (const nom of fichiers) {
   const octets = readFileSync(chemin);
   const base64 = octets.toString('base64');
   const mime = estSvg ? 'image/svg+xml' : 'image/png';
-  const legende = LEGENDES[cle] ?? {};
+  const legende = LEGENDES[cle] ?? LEGENDES[cle.replace(/-(?:clair|sombre)$/, '')] ?? {};
   const appareil = legende.appareil ?? appareilDuNom(nom);
   let largeurReelle = null;
   try {

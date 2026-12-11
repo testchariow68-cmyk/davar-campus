@@ -1,4 +1,5 @@
 import { verrouProprietaire } from '@/lib/server/direction-access';
+import { accesExportsValide, fermerAccesExports, ouvrirAccesExports } from '@/lib/server/export-access';
 import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import {
@@ -31,18 +32,36 @@ export async function POST(request: Request) {
   const action = typeof body?.action === 'string' ? body.action : '';
   const motDePasse = typeof body?.motDePasse === 'string' ? body.motDePasse : '';
 
-  /** Le mot de passe est exigé pour tout ce qui contient des données de personnes. */
+  /** Le déverrouillage d'entrée évite de redemander le mot de passe devant chaque action. */
   async function passe(): Promise<Response | null> {
+    if (await accesExportsValide(reel.id).catch(() => false)) return null;
     const valide = await motDePasseProprietaireValide(db, reel.id, motDePasse).catch(() => false);
     if (!valide)
       return jsonNoStore(
         { error: 'mot_de_passe_requis', message: 'Mot de passe incorrect. Les exports restent fermés.' },
         403
       );
+    await ouvrirAccesExports(reel.id).catch(() => false);
     return null;
   }
 
   try {
+    if (action === 'fermer') {
+      await fermerAccesExports();
+      return jsonNoStore({ ok: true, message: 'Espace Exports reverrouillé.' });
+    }
+
+    if (action === 'ouvrir') {
+      const valide = await motDePasseProprietaireValide(db, reel.id, motDePasse).catch(() => false);
+      if (!valide)
+        return jsonNoStore(
+          { error: 'mot_de_passe_requis', message: 'Mot de passe incorrect. Les exports restent fermés.' },
+          403
+        );
+      await ouvrirAccesExports(reel.id);
+      return jsonNoStore({ ok: true, message: 'Espace Exports déverrouillé pour cette session.' });
+    }
+
     if (action === 'journal') {
       return jsonNoStore({ ok: true, journal: await derniersExports(db, 30), types: TYPES_EXPORT });
     }

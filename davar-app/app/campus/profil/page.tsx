@@ -15,7 +15,11 @@ export default async function ProfilPage() {
   if (!profil) redirect('/connexion');
 
   const photoUrl =
-    profil.preferences.photoCle && stockagePret() ? await urlLecture(profil.preferences.photoCle, 300) : null;
+    profil.preferences.photoCle && stockagePret()
+      ? await urlLecture(profil.preferences.photoCle, 300)
+      : profil.nom.trim().toLocaleLowerCase('fr-FR') === 'awa visiteuse'
+        ? '/demo/awa-visiteuse.jpg'
+        : null;
 
   return (
     <>

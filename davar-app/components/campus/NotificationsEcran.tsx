@@ -15,11 +15,10 @@ export type NotificationAffichee = {
 };
 
 /**
- * LES DEUX COLONNES DU PROTOTYPE (`vNotifs`) : « Formation (prioritaire) »
- * puis « Campus ». La première ne prend que les types que le prototype y met
- * (`exercise, eval, coach, module, quiz, formation`) — ici : une réponse de
- * coach et une décision sur un devoir. Une distinction, une motivation, une
- * ressource ou un rappel restent dans « Campus », comme le prototype les range.
+ * LES DEUX GROUPES DU PROTOTYPE (`vNotifs`) : « Formation (prioritaire) »
+ * puis « Campus ». Ils sont présentés ici en une seule liste verticale, plus
+ * calme et plus proche des interfaces de messagerie : une ligne par notification,
+ * avec seulement les espacements et séparateurs nécessaires.
  */
 const FORMATION = ['coach', 'devoir'];
 
@@ -29,29 +28,41 @@ function jour(atMs: number): string {
 
 /**
  * NOTIFICATIONS — `vNotifs()` du prototype : « Vos formations d'abord, la vie
- * du campus ensuite ». Deux colonnes, un bouton « Tout marquer comme lu », et
- * une ligne qui s'ouvre sur la page concernée quand elle en a une.
+ * du campus ensuite ». Les groupes restent distincts dans une liste verticale,
+ * avec un bouton « Tout marquer comme lu » et une ligne qui confirme la lecture.
  */
 export function NotificationsEcran({ initiales }: { initiales: NotificationAffichee[] }) {
   const router = useRouter();
   const [liste, setListe] = useState(initiales);
 
   async function poster(action: string, id?: string) {
-    const reponse = await fetch('/api/campus/notifications', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action, id }),
-    });
-    const donnees = (await reponse.json().catch(() => ({}))) as { notifications?: NotificationAffichee[] };
-    if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
-    else if (action === 'tout_lire') setListe((precedente) => precedente.map((n) => ({ ...n, lue: true })));
-    router.refresh();
+    const listeAvant = liste;
+    // Le retour visuel ne dépend pas du délai réseau : New disparaît dès le
+    // clic, puis la liste renvoyée par le serveur confirme l’écriture.
+    if (action === 'lire' && id) {
+      setListe((actuelle) => actuelle.map((notification) => (notification.id === id ? { ...notification, lue: true } : notification)));
+    } else if (action === 'tout_lire') {
+      setListe((actuelle) => actuelle.map((notification) => ({ ...notification, lue: true })));
+    }
+    try {
+      const reponse = await fetch('/api/campus/notifications', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action, id, surface: 'page' }),
+      });
+      const donnees = (await reponse.json().catch(() => ({}))) as { notifications?: NotificationAffichee[] };
+      if (Array.isArray(donnees.notifications)) setListe(donnees.notifications);
+      else if (!reponse.ok) throw new Error('notification refusée');
+      router.refresh();
+    } catch {
+      setListe(listeAvant);
+    }
   }
 
   function ouvrir(notification: NotificationAffichee) {
-    if (!notification.route) return;
+    // Une notification est un signal, pas un lien : le clic confirme seulement
+    // qu’elle a été lue. La personne reste sur l’écran qu’elle consulte.
     if (!notification.lue) void poster('lire', notification.id);
-    router.push(notification.route);
   }
 
   const formations = liste.filter((notification) => FORMATION.includes(notification.kind));
@@ -70,30 +81,45 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
   }
 
   const colonne = (titre: string, lignes: NotificationAffichee[]) => (
-    <div className="card card-pad">
-      <div className="eyebrow mb8">{titre}</div>
+    <section className="notification-group" aria-labelledby={`notification-group-${titre.startsWith('Formation') ? 'formation' : 'campus'}`}>
+      <div className="notification-group-head">
+        <span className="eyebrow" id={`notification-group-${titre.startsWith('Formation') ? 'formation' : 'campus'}`}>
+          {titre}
+        </span>
+      </div>
       {lignes.length === 0 ? (
-        <div className="xs muted">
+        <div className="xs muted notification-group-empty">
           {titre.startsWith('Formation')
             ? 'Aucune notification de formation.'
             : 'Aucune notification du campus.'}
         </div>
       ) : (
-        lignes.map((notification) => (
-          <div
-            key={notification.id}
-            className={`nt-line ${notification.lue ? '' : 'unread'} ${notification.route ? 'go' : ''}`}
-            onClick={() => ouvrir(notification)}
-            title={notification.route ? 'Ouvrir la page concernée' : undefined}
-          >
-            <b>{notification.titre}</b>
-            <span className="xs muted">{notification.corps}</span>
-            <span className="xs faint">{jour(notification.atMs)}</span>
-            {notification.route && <Icon nom="chevR" taille={13} />}
-          </div>
-        ))
+        <div className="notification-list">
+          {lignes.map((notification) => (
+            <div
+              key={notification.id}
+              className={`nt-line ${notification.lue ? '' : 'unread'}`}
+              onClick={() => ouvrir(notification)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  ouvrir(notification);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              title="Marquer comme lu"
+            >
+              <div className="row between" style={{ gap: 8 }}>
+                <b>{notification.titre}</b>
+              </div>
+              {notification.corps && <span className="xs muted">{notification.corps}</span>}
+              <span className="xs faint">{jour(notification.atMs)}</span>
+            </div>
+          ))}
+        </div>
       )}
-    </div>
+    </section>
   );
 
   return (
@@ -108,7 +134,7 @@ export function NotificationsEcran({ initiales }: { initiales: NotificationAffic
         </button>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: '1.4fr 1fr', alignItems: 'start' }}>
+      <div className="notifications-flow">
         {colonne('Formation (prioritaire)', formations)}
         {colonne('Campus', campus)}
       </div>

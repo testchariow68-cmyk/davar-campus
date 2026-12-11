@@ -161,6 +161,19 @@ test('l’enregistrement garde la clé publique et allume l’interrupteur', asy
   assert.equal(etat.appareils, 1);
 });
 
+test('la passkey est résidente et exige la vérification de l’appareil', async () => {
+  const db = await baseFraiche();
+  const preparation = await preparerEnregistrement(
+    db,
+    { id: 'u-test', email: 'a@b.test', displayName: 'Awa' },
+    RP_ID
+  );
+  assert.equal(preparation.options.authenticatorSelection.residentKey, 'required');
+  assert.equal(preparation.options.authenticatorSelection.requireResidentKey, true);
+  assert.equal(preparation.options.authenticatorSelection.userVerification, 'required');
+  await db.close();
+});
+
 test('un défi ne sert qu’une seule fois', async () => {
   const db = await baseFraiche();
   const appareil = await fabriquerAppareil();

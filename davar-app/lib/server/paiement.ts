@@ -21,6 +21,7 @@
  * l'appel — l'écran, lui, existe déjà.
  */
 import type { Db } from './auth-core';
+import { optionsPaiementPourPays, paysParNom } from '../countries.ts';
 import { notifier } from './notifications.ts';
 import { lireReglages } from './settings.ts';
 import { envoyerScenario } from './courriels.ts';
@@ -143,6 +144,8 @@ export async function ouvrirPaiementFlutterwave(
     email: string;
     nom: string;
     telephone: string;
+    /** Pays enregistré : il choisit les moyens proposés par le fournisseur. */
+    pays?: string;
     trainingId: string;
     retourUrl: string;
   }
@@ -150,6 +153,8 @@ export async function ouvrirPaiementFlutterwave(
   const cles = await lireClesPaiement(db);
   if (!cles.actif || !cles.cle) return { ok: false, erreur: 'paiement_non_configure' };
 
+  const paysEnregistre = paysParNom(options.pays);
+  const codePays = paysEnregistre?.code;
   const reponse = await fetch(`${FLUTTERWAVE}/payments`, {
     method: 'POST',
     headers: { authorization: `Bearer ${cles.cle}`, 'content-type': 'application/json' },
@@ -157,15 +162,25 @@ export async function ouvrirPaiementFlutterwave(
       tx_ref: options.reference,
       amount: options.montantCfa,
       currency: options.devise,
-      // Mobile money d'Afrique francophone ET carte bancaire : un seul guichet.
-      payment_options: 'card, mobilemoneyfranco',
+      // La carte reste disponible partout ; les pays couverts par le mobile
+      // money francophone reçoivent aussi ce canal, selon leur pays enregistré.
+      payment_options: optionsPaiementPourPays(options.pays),
       redirect_url: options.retourUrl,
-      customer: { email: options.email, phonenumber: options.telephone, name: options.nom },
+      customer: {
+        email: options.email,
+        phonenumber: options.telephone,
+        name: options.nom,
+        ...(codePays ? { country: codePays } : {}),
+      },
       customizations: {
         title: 'Davar Académie',
         description: 'Formation en art oratoire',
       },
-      meta: { training_id: options.trainingId },
+      meta: {
+        training_id: options.trainingId,
+        ...(options.pays ? { country: options.pays } : {}),
+        ...(codePays ? { country_code: codePays } : {}),
+      },
     }),
   });
 

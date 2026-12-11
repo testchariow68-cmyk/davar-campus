@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Icon } from '@/components/campus/Icon';
 import { CarteFormation } from '@/components/campus/CarteFormation';
@@ -36,7 +35,7 @@ export default async function CataloguePage() {
       <div className="page-head">
         <div>
           <h1>Découvrir plus de formations</h1>
-          <p>Des formations que vous ne possédez pas encore, prêtes à rejoindre votre campus.</p>
+          <p>Trouvez la prochaine compétence qu’il vous faut avec des parcours conçus pour passer à l’action.</p>
         </div>
       </div>
 
@@ -90,21 +89,38 @@ export default async function CataloguePage() {
 
       {reservation && (
         <section className="coaching-offer" aria-labelledby="coaching-title">
-          <h3 id="coaching-title">Besoin d’un accompagnement personnalisé&nbsp;?</h3>
+          <div className="coaching-offer-head">
+            <span className="eyebrow">Accompagnement individuel</span>
+            <h3 id="coaching-title">Votre prochaine prise de parole mérite un plan qui vous ressemble.</h3>
+            <p className="small muted">
+              Vous avez déjà la méthode : faites-la maintenant travailler sur votre message, votre contexte et votre échéance.
+            </p>
+          </div>
           <div className="card card-pad coaching-card">
-            <span className="step-ico s-gold coaching-icon" aria-hidden="true">
-              <Icon nom="target" taille={20} />
-            </span>
-            <div className="coaching-copy">
-              <b>Préparez votre prochaine prise de parole avec le coach principal</b>
-              <p className="small muted">
-                Un rendez-vous individuel pour clarifier votre message, travailler votre discours ou préparer un entretien.
-                Choisissez votre créneau et repartez avec un plan concret.
-              </p>
+            <div className="coaching-card-main">
+              <span className="step-ico s-gold coaching-icon" aria-hidden="true">
+                <Icon nom="target" taille={20} />
+              </span>
+              <div className="coaching-copy">
+                <span className="coaching-kicker">Coaching individuel · 45 minutes</span>
+                <b>Clarifiez votre message, répétez sur votre cas réel et gagnez en assurance.</b>
+                <p className="small muted">
+                  Le coach repère le point qui vous freine, personnalise vos priorités et vous laisse un plan d’action concret.
+                  Faites-le avant votre prochaine présentation, votre entretien ou votre rendez-vous client pour arriver prêt.
+                </p>
+                <div className="coaching-proof" aria-label="Ce que comprend le coaching">
+                  <span>Votre situation</span>
+                  <span>Un regard expert</span>
+                  <span>Un plan d’action</span>
+                </div>
+              </div>
             </div>
-            <a className="btn btn-gold coaching-cta" href={reservation} target="_blank" rel="noopener noreferrer">
-              <Icon nom="external" taille={14} /> Réserver mon coaching
-            </a>
+            <div className="coaching-card-action">
+              <span className="coaching-availability">Prochaine étape : choisissez votre date</span>
+              <a className="btn btn-gold coaching-cta" href={reservation} target="_blank" rel="noopener noreferrer">
+                <Icon nom="calendar" taille={14} /> Choisir ma date
+              </a>
+            </div>
           </div>
         </section>
       )}

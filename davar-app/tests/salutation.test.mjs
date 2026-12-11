@@ -37,9 +37,14 @@ test('la salutation ne comporte que les quatre formules du prototype', () => {
   assert.deepEqual([...dites].sort(), ['Bon après-midi', 'Bonjour', 'Bonne nuit', 'Bonsoir']);
 });
 
-test('l’emoji de salutation suit les mêmes plages horaires', () => {
-  assert.equal(emojiSalutation(a(4, 59)), '🌙');
-  assert.equal(emojiSalutation(a(5)), '☀️');
+test('l’emoji de salutation suit les nouvelles plages horaires', () => {
+  assert.equal(emojiSalutation(a(0, 0)), '🌚');
+  assert.equal(emojiSalutation(a(4, 59)), '🌚');
+  assert.equal(emojiSalutation(a(5)), '👋🏽');
+  assert.equal(emojiSalutation(a(11, 59)), '👋🏽');
   assert.equal(emojiSalutation(a(12)), '🌤️');
-  assert.equal(emojiSalutation(a(18)), '🌇');
+  assert.equal(emojiSalutation(a(17, 59)), '🌤️');
+  assert.equal(emojiSalutation(a(18)), '🌛');
+  assert.equal(emojiSalutation(a(22, 59)), '🌛');
+  assert.equal(emojiSalutation(a(23)), '🌚');
 });

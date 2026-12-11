@@ -21,6 +21,8 @@ export type Ressource = {
   formationId: string | null;
   formationTitre: string | null;
   position: number;
+  /** Date d’ajout de la ressource, utilisée pour le tri de la bibliothèque. */
+  createdAtMs: number;
   /** Nombre d'étudiants nommément attribués : 0 = offerte à tous. */
   attribueeA: number;
   obtenueLeMs: number | null;
@@ -51,7 +53,7 @@ function entier(valeur: unknown): number | null {
 export async function ressourcesDeEtudiant(db: Db, userId: string): Promise<Ressource[]> {
   const lignes = await db.execute({
     sql: `SELECT r.id, r.kind, r.title, r.description, r.cover_key, r.file_key, r.duration_min,
-                 r.training_id, r.position, r.published, t.title AS formation_titre,
+                 r.training_id, r.position, r.created_at_ms, r.published, t.title AS formation_titre,
                  (SELECT COUNT(*) FROM resource_allocations ra WHERE ra.resource_id = r.id) AS attribuees,
                  (SELECT at_ms FROM resource_allocations ra WHERE ra.resource_id = r.id AND ra.user_id = ?) AS obtenue,
                  (SELECT mp.position FROM media_progress mp WHERE mp.resource_id = r.id AND mp.user_id = ?) AS position_lecture,
@@ -81,6 +83,7 @@ export async function ressourcesDeEtudiant(db: Db, userId: string): Promise<Ress
     formationId: texte(row.training_id) || null,
     formationTitre: texte(row.formation_titre) || null,
     position: entier(row.position) ?? 0,
+    createdAtMs: entier(row.created_at_ms) ?? 0,
     attribueeA: entier(row.attribuees) ?? 0,
     obtenueLeMs: entier(row.obtenue),
     positionLecture: entier(row.position_lecture),
@@ -153,7 +156,7 @@ export async function retirerAttribution(db: Db, resourceId: string, userId: str
 export async function toutesRessources(db: Db): Promise<Ressource[]> {
   const lignes = await db.execute({
     sql: `SELECT r.id, r.kind, r.title, r.description, r.cover_key, r.file_key, r.duration_min,
-                 r.training_id, r.position, r.published, t.title AS formation_titre,
+                 r.training_id, r.position, r.created_at_ms, r.published, t.title AS formation_titre,
                  (SELECT COUNT(*) FROM resource_allocations ra WHERE ra.resource_id = r.id) AS attribuees
           FROM resources r LEFT JOIN trainings t ON t.id = r.training_id
           ORDER BY r.kind, r.position, r.title`,
@@ -169,6 +172,7 @@ export async function toutesRessources(db: Db): Promise<Ressource[]> {
     formationId: texte(row.training_id) || null,
     formationTitre: texte(row.formation_titre) || null,
     position: entier(row.position) ?? 0,
+    createdAtMs: entier(row.created_at_ms) ?? 0,
     attribueeA: entier(row.attribuees) ?? 0,
     obtenueLeMs: null,
     positionLecture: null,
@@ -176,4 +180,63 @@ export async function toutesRessources(db: Db): Promise<Ressource[]> {
     activiteAtMs: null,
     publiee: entier(row.published) === 1,
   }));
+}
+
+/** L'ordre choisi par l'étudiant, uniquement pour l'onglet Livres ou Audios. */
+export async function ordreRessourcesDeEtudiant(
+  db: Db,
+  userId: string,
+  kind: 'book' | 'audio'
+): Promise<Record<string, number>> {
+  const lignes = await db.execute({
+    sql: 'SELECT resource_id, rank FROM resource_user_order WHERE user_id = ? AND kind = ? ORDER BY rank',
+    args: [userId, kind],
+  });
+  const ordre: Record<string, number> = {};
+  for (const ligne of lignes.rows) {
+    const id = texte(ligne.resource_id);
+    if (id) ordre[id] = entier(ligne.rank) ?? 0;
+  }
+  return ordre;
+}
+
+/**
+ * Enregistre un ordre filtré après avoir revérifié l'accès aux ressources.
+ * L'onglet « Tout » n'appelle jamais cette fonction.
+ */
+export async function enregistrerOrdreRessources(
+  db: Db,
+  options: { userId: string; kind: 'book' | 'audio'; resourceIds: string[] },
+  maintenant = Date.now()
+): Promise<{ ok: boolean; erreur?: string }> {
+  const ids = [...new Set(options.resourceIds.filter((id) => /^[A-Za-z0-9._:-]{1,160}$/.test(id)))].slice(0, 200);
+  if (ids.length === 0) return { ok: false, erreur: 'ordre_vide' };
+  const marques = ids.map(() => '?').join(',');
+  const accessibles = await db.execute({
+    sql: `SELECT r.id FROM resources r
+          WHERE r.id IN (${marques}) AND r.kind = ? AND r.published = 1
+            AND (r.training_id IS NULL OR EXISTS (
+              SELECT 1 FROM enrollments e WHERE e.user_id = ? AND e.training_id = r.training_id
+            ))
+            AND (
+              NOT EXISTS (SELECT 1 FROM resource_allocations ra WHERE ra.resource_id = r.id)
+              OR EXISTS (SELECT 1 FROM resource_allocations ra WHERE ra.resource_id = r.id AND ra.user_id = ?)
+            )`,
+    args: [...ids, options.kind, options.userId, options.userId],
+  });
+  const autorises = new Set(accessibles.rows.map((ligne) => texte(ligne.id)).filter((id): id is string => Boolean(id)));
+  const valides = ids.filter((id) => autorises.has(id));
+  if (valides.length !== ids.length) return { ok: false, erreur: 'ressource_inaccessible' };
+
+  const instructions = [
+    { sql: 'DELETE FROM resource_user_order WHERE user_id = ? AND kind = ?', args: [options.userId, options.kind] },
+    ...valides.map((id, index) => ({
+      sql: `INSERT INTO resource_user_order(user_id, resource_id, kind, rank, updated_at_ms)
+            VALUES (?,?,?,?,?)
+            ON CONFLICT(user_id, resource_id) DO UPDATE SET kind = excluded.kind, rank = excluded.rank, updated_at_ms = excluded.updated_at_ms`,
+      args: [options.userId, id, options.kind, index + 1, maintenant],
+    })),
+  ];
+  await db.batch(instructions, 'write');
+  return { ok: true };
 }

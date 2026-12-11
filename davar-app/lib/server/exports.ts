@@ -6,7 +6,7 @@
  * journalisé (quoi, combien de lignes, qui, quand). C'est la seule manière
  * honnête de tenir la promesse « derrière le mot de passe ».
  */
-import { verifyPassword, type Db } from './auth-core.ts';
+import { verifyClientVerifier, verifyPassword, type Db } from './auth-core.ts';
 import { enregistrerEvenement } from './journal.ts';
 
 function texte(valeur: unknown, defaut = ''): string {
@@ -31,13 +31,26 @@ export const LIBELLES_EXPORT: Record<TypeExport, string> = {
   devoirs: 'Devoirs rendus',
 };
 
-/** Le mot de passe du propriétaire, vérifié à l'instant du geste. */
-export async function motDePasseProprietaireValide(db: Db, userId: string, motDePasse: string): Promise<boolean> {
-  if (typeof motDePasse !== 'string' || motDePasse.length < 1 || motDePasse.length > 300) return false;
-  const ligne = await db.execute({ sql: 'SELECT password_hash FROM users WHERE id = ?', args: [userId] });
+/**
+ * La preuve du propriétaire, vérifiée à l'instant du geste.
+ *
+ * Les comptes client-v1 n'envoient jamais leur mot de passe en clair : le
+ * navigateur transmet la clé PBKDF2 déjà dérivée, que l'on vérifie avec le
+ * même vérificateur léger que la connexion. Les anciens comptes server-v1
+ * restent compatibles avec la vérification historique.
+ */
+export async function motDePasseProprietaireValide(db: Db, userId: string, preuve: string): Promise<boolean> {
+  if (typeof preuve !== 'string' || preuve.length < 1 || preuve.length > 300) return false;
+  const ligne = await db.execute({
+    sql: 'SELECT password_hash, kdf_scheme FROM users WHERE id = ?',
+    args: [userId],
+  });
   const empreinte = texte(ligne.rows[0]?.password_hash);
   if (!empreinte) return false;
-  const verdict = await verifyPassword(motDePasse, empreinte);
+  const scheme = texte(ligne.rows[0]?.kdf_scheme);
+  const verdict = scheme === 'client-v1'
+    ? await verifyClientVerifier(preuve, empreinte)
+    : await verifyPassword(preuve, empreinte);
   return verdict.ok;
 }
 

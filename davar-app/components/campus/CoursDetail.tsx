@@ -79,6 +79,7 @@ function Lecteur({
   duree,
   alternative,
   onVisionnageTermine,
+  onRetourAlternative,
 }: {
   utilisateurId: string;
   lessonId: string;
@@ -88,13 +89,28 @@ function Lecteur({
   duree: string | null;
   alternative: boolean;
   onVisionnageTermine: () => void;
+  onRetourAlternative?: () => void;
 }) {
   const classe = RATIO_CLS[ratio] ?? 'r-169';
   const youtube = url ? idYouTube(url) : null;
   const video = useRef<HTMLVideoElement | null>(null);
   const maximumVu = useRef(0);
   const dernierStockage = useRef(0);
+  const glissementX = useRef<number | null>(null);
   const cleMemoire = `davar-cours-video-max:${encodeURIComponent(utilisateurId)}:${encodeURIComponent(lessonId)}`;
+
+  function toucherDebut(event: React.TouchEvent<HTMLDivElement>) {
+    if (!alternative || !onRetourAlternative) return;
+    glissementX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function toucherFin(event: React.TouchEvent<HTMLDivElement>) {
+    const depart = glissementX.current;
+    glissementX.current = null;
+    if (depart === null || !alternative || !onRetourAlternative) return;
+    const arrivee = event.changedTouches[0]?.clientX ?? depart;
+    if (Math.abs(arrivee - depart) > 56) onRetourAlternative();
+  }
 
   useEffect(() => {
     maximumVu.current = 0;
@@ -124,7 +140,7 @@ function Lecteur({
   }
 
   return (
-    <div className="player-stage">
+    <div className="player-stage" onTouchStart={toucherDebut} onTouchEnd={toucherFin}>
       <div className={`player-box ${classe}`} onDoubleClick={surDoubleClic}>
         {youtube ? (
           <iframe
@@ -184,7 +200,7 @@ function Lecteur({
               }
               onVisionnageTermine();
             }}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000' }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000', objectFit: 'contain' }}
           />
         ) : (
           <div className="player-face">
@@ -205,76 +221,7 @@ function Lecteur({
   );
 }
 
-type PleinEcranElement = HTMLElement & {
-  requestFullscreen?: () => Promise<void>;
-  webkitRequestFullscreen?: () => void;
-};
-
-type PleinEcranDocument = Document & {
-  webkitFullscreenElement?: Element | null;
-  webkitExitFullscreen?: () => void;
-};
-
-function repliPleinEcran(actif: boolean) {
-  const stage = document.querySelector('.player-stage') as HTMLElement | null;
-  if (!stage) return;
-  stage.classList.toggle('fs-css', actif);
-  const sortie = stage.querySelector<HTMLButtonElement>('.fs-exit');
-  if (actif && !sortie) {
-    const bouton = document.createElement('button');
-    bouton.type = 'button';
-    bouton.className = 'fs-exit';
-    bouton.title = 'Quitter le plein écran';
-    bouton.setAttribute('aria-label', 'Quitter le plein écran');
-    bouton.textContent = '×';
-    bouton.addEventListener('click', () => repliPleinEcran(false), { once: true });
-    stage.appendChild(bouton);
-    document.addEventListener('keydown', echapperPleinEcran);
-  } else if (!actif) {
-    sortie?.remove();
-    document.removeEventListener('keydown', echapperPleinEcran);
-  }
-}
-
-function echapperPleinEcran(event: KeyboardEvent) {
-  if (event.key === 'Escape') repliPleinEcran(false);
-}
-
-function pleinEcran() {
-  const stage = document.querySelector('.player-stage') as HTMLElement | null;
-  const element = stage?.querySelector('.player-box') as PleinEcranElement | null;
-  if (!stage || !element) return;
-  const doc = document as PleinEcranDocument;
-  if (document.fullscreenElement || doc.webkitFullscreenElement) {
-    (document.exitFullscreen ?? doc.webkitExitFullscreen)?.call(document);
-    return;
-  }
-  if (stage.classList.contains('fs-css')) {
-    repliPleinEcran(false);
-    return;
-  }
-
-  const demande = element.requestFullscreen ?? element.webkitRequestFullscreen;
-  if (!demande) {
-    repliPleinEcran(true);
-    return;
-  }
-  try {
-    const resultat = demande.call(element);
-    if (resultat && typeof resultat.catch === 'function') {
-      resultat.catch(() => repliPleinEcran(true));
-    } else {
-      window.setTimeout(() => {
-        const doc = document as PleinEcranDocument;
-        if (!document.fullscreenElement && !doc.webkitFullscreenElement) repliPleinEcran(true);
-      }, 300);
-    }
-  } catch {
-    repliPleinEcran(true);
-  }
-}
-
-/** Contrôles visibles sous le lecteur, conservés même quand la vidéo est simulée. */
+/** Progression simulée conservée quand une leçon n’a pas encore de fichier vidéo. */
 function PlayerUI({
   url,
   titre,
@@ -292,16 +239,13 @@ function PlayerUI({
   const [pourcent, setPourcent] = useState(0);
   const [maximumPourcent, setMaximumPourcent] = useState(0);
   const [lecture, setLecture] = useState(false);
-  const [vitesse, setVitesse] = useState(1);
-  const [audio, setAudio] = useState<'fr' | 'en'>('fr');
-  const [reglages, setReglages] = useState(false);
   const finEnvoyee = useRef(false);
 
   useEffect(() => {
     if (!lecture || url) return undefined;
     const timer = window.setInterval(() => {
       setPourcent((actuel) => {
-        const suivant = Math.min(100, actuel + 1.6 * vitesse);
+        const suivant = Math.min(100, actuel + 1.6);
         setMaximumPourcent((maximum) => Math.max(maximum, suivant));
         if (suivant >= 100) {
           window.clearInterval(timer);
@@ -315,7 +259,7 @@ function PlayerUI({
       });
     }, 140);
     return () => window.clearInterval(timer);
-  }, [alternative, lecture, onTermine, url, vitesse]);
+  }, [alternative, lecture, onTermine, url]);
 
   useEffect(() => {
     setPourcent(0);
@@ -368,40 +312,7 @@ function PlayerUI({
             {alternative ? `${titre} · hors progression` : `${formatSecondes(temps)} / ${duree ?? '—'}`}
           </span>
         )}
-        <span className="p-tools">
-          <button className="fs-btn" onClick={() => setReglages((ouvert) => !ouvert)} title="Réglages de lecture" aria-label="Réglages de lecture">
-            <Icon nom="settings" taille={14} />
-            {vitesse !== 1 && <em>{vitesse}×</em>}
-          </button>
-          {!url && (
-            <button className="fs-btn" onClick={pleinEcran} title="Plein écran" aria-label="Plein écran">
-              <Icon nom="expand" taille={14} />
-            </button>
-          )}
-        </span>
       </div>
-      {reglages && (
-        <div className="p-sheet">
-          <div>
-            <span className="ps-lb">Vitesse de lecture</span>
-            <div className="ps-chips">
-              {[0.75, 1, 1.25, 1.5, 2].map((valeur) => (
-                <button key={valeur} className={`ps-chip ${vitesse === valeur ? 'on' : ''}`} onClick={() => setVitesse(valeur)}>
-                  {valeur === 1 ? 'Normale' : `${valeur}×`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className="ps-lb">Audio</span>
-            <div className="ps-chips">
-              <button className={`ps-chip ${audio === 'fr' ? 'on' : ''}`} onClick={() => setAudio('fr')}>Français · original</button>
-              <button className={`ps-chip ${audio === 'en' ? 'on' : ''}`} onClick={() => setAudio('en')}>English · doublée</button>
-            </div>
-            <div className="ps-note">Doublage activé vidéo par vidéo dès qu’une piste doublée est déposée .</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -473,6 +384,7 @@ export function CoursDetail({
   const [afficherTout, setAfficherTout] = useState(false);
   const [programmeOuvert, setProgrammeOuvert] = useState(false);
   const [visionnageTermine, setVisionnageTermine] = useState(false);
+  const lecteurRef = useRef<HTMLDivElement | null>(null);
 
   const illustrations = lesson.assets.filter((asset) => asset.kind === 'illustration');
   const ressources = lesson.assets.filter((asset) => asset.kind === 'ressource');
@@ -490,6 +402,26 @@ export function CoursDetail({
   const coursNecessiteVisionnage = lesson.kind === 'video' || Boolean(lesson.resourceUrl);
   const coursVisionnable = Boolean(lesson.resourceUrl);
   const peutMarquer = !coursNecessiteVisionnage || (coursVisionnable && visionnageTermine);
+
+  function allerAuLecteur() {
+    window.setTimeout(() => lecteurRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
+
+  function lireVideoComplementaire(video: RessourceCours) {
+    setVideoRessource(video);
+    setIllustration(null);
+    allerAuLecteur();
+  }
+
+  function choisirIllustration(index: number) {
+    if (illustration === index) {
+      setIllustration(null);
+      return;
+    }
+    setIllustration(index);
+    setVideoRessource(null);
+    allerAuLecteur();
+  }
 
   useEffect(() => {
     setSocialEtat(social);
@@ -714,7 +646,12 @@ export function CoursDetail({
               )}
             </div>
 
-            <div className={`card course-player-card ${classeFormat}`} style={{ overflow: 'hidden' }}>
+            <div
+              ref={lecteurRef}
+              id="course-player"
+              className={`card course-player-card ${classeFormat}`}
+              style={{ overflow: 'hidden' }}
+            >
               <Lecteur
                 key={`${lesson.id}-${alternative?.id ?? 'principal'}`}
                 utilisateurId={utilisateurId}
@@ -727,14 +664,17 @@ export function CoursDetail({
                 onVisionnageTermine={() => {
                   if (!alternative) setVisionnageTermine(true);
                 }}
+                onRetourAlternative={alternative ? () => { setIllustration(null); setVideoRessource(null); } : undefined}
               />
-              <PlayerUI
-                url={alternative ? alternative.url : lesson.resourceUrl}
-                titre={alternative ? alternative.title : lesson.title}
-                duree={alternative ? alternative.duration : dureePrincipale}
-                alternative={alternative !== null}
-                onTermine={() => setVisionnageTermine(true)}
-              />
+              {(!lesson.resourceUrl || alternative !== null) && (
+                <PlayerUI
+                  url={alternative ? alternative.url : lesson.resourceUrl}
+                  titre={alternative ? alternative.title : lesson.title}
+                  duree={alternative ? alternative.duration : dureePrincipale}
+                  alternative={alternative !== null}
+                  onTermine={() => setVisionnageTermine(true)}
+                />
+              )}
               <div className="react-row" aria-label="Réactions au cours">
                 {reactions.map((reaction) => (
                   <span className={`react-bub ${reaction.parMoi ? 'on' : ''}`} key={reaction.emoji}>
@@ -834,9 +774,9 @@ export function CoursDetail({
               </div>
             )}
 
-            {/* Ordre prototype conservé : ressources d'abord, vidéos ensuite. */}
+            {/* Les ressources restent sous le lecteur principal, comme dans le parcours du prototype. */}
             {ressources.length > 0 && (
-              <div className="card mt16">
+              <div className="card mt16" id="course-resources">
                 <div className="card-head"><h3>Ressources complémentaires</h3><span className="xs faint">{ressources.length} fichier(s)</span></div>
                 <div className="res-list">
                   {ressources.map((ressource) => (
@@ -849,8 +789,8 @@ export function CoursDetail({
                         <div className="xs faint">{LIBELLE_TYPE[ressource.type]}{ressource.size ? ` · ${ressource.size}` : ''}</div>
                       </div>
                       {ressource.type === 'video' ? (
-                        <button className="btn btn-ghost btn-sm" onClick={() => { setVideoRessource(ressource); setIllustration(null); }}>
-                          <Icon nom="play" taille={14} /> Lire
+                        <button className="btn btn-ghost btn-sm" type="button" onClick={() => lireVideoComplementaire(ressource)}>
+                          <Icon nom="play" taille={14} /> Lire dans le lecteur
                         </button>
                       ) : ressource.url ? (
                         <button className="btn btn-ghost btn-sm" onClick={() => setVisionneuse(ressource)} title={`Télécharger ${ressource.title}`}>
@@ -873,14 +813,14 @@ export function CoursDetail({
                     <div
                       key={video.id}
                       className={`vid-card ${illustration === index ? 'on' : ''}`}
-                      onClick={() => { setIllustration(illustration === index ? null : index); setVideoRessource(null); }}
+                      onClick={() => choisirIllustration(index)}
                       role="button"
+                      aria-pressed={illustration === index}
                       tabIndex={0}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
-                          setIllustration(illustration === index ? null : index);
-                          setVideoRessource(null);
+                          choisirIllustration(index);
                         }
                       }}
                     >

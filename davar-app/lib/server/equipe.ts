@@ -89,7 +89,7 @@ export const SECTIONS_PAR_ROLE: Record<RoleEquipe, SectionDirection[]> = {
   contenu: ['formations', 'ressources', 'exercices'],
   support: ['conversations'],
   // Les écrans d'analyse du prototype, dans son ordre.
-  analyste: ['analytics', 'sante', 'assistants', 'badges', 'activite'],
+  analyste: ['analytics', 'sante', 'assistants', 'badges', 'activites'],
   manager: [
     'analytics',
     'formations',
@@ -108,17 +108,26 @@ export const SECTIONS_PAR_ROLE: Record<RoleEquipe, SectionDirection[]> = {
   ],
 };
 
-/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture). */
-export type Ecriture = 'repondre-conversation' | 'valider-conversation' | 'decider-devoir' | 'attribuer-distinction';
+/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture).
+ * `gerer-etudiants` couvre uniquement la suspension/réactivation et le retrait
+ * d'un accès offert par la direction ; les achats vérifiés restent intouchables.
+ */
+export type Ecriture =
+  | 'repondre-conversation'
+  | 'resoudre-conversation'
+  | 'valider-conversation'
+  | 'decider-devoir'
+  | 'attribuer-distinction'
+  | 'gerer-etudiants';
 
 export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   coach: ['repondre-conversation'],
   correcteur: ['decider-devoir'],
   assistant: ['decider-devoir'],
   contenu: [],
-  support: [],
+  support: ['repondre-conversation', 'resoudre-conversation'],
   analyste: [],
-  manager: ['repondre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction'],
+  manager: ['repondre-conversation', 'resoudre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction', 'gerer-etudiants'],
 };
 
 /**
@@ -167,4 +176,33 @@ export async function lireRoles(db: Db, userId: string): Promise<RoleEquipe[]> {
   const resultat = await db.execute({ sql: 'SELECT staff_roles FROM users WHERE id = ?', args: [userId] });
   const valeur = resultat.rows[0]?.staff_roles;
   return normaliserRoles(typeof valeur === 'string' ? valeur : '');
+}
+
+/** Un membre Support qui peut recevoir une discussion directe. */
+export type MembreSupportActif = { id: string; nom: string };
+
+/**
+ * La discussion directe n'est ouverte que lorsqu'un vrai membre du staff porte
+ * le rôle Support. Le propriétaire n'est pas un conseiller support par défaut,
+ * et les comptes de test ne doivent jamais rendre le canal disponible.
+ */
+export async function membresSupportActifs(db: Db): Promise<MembreSupportActif[]> {
+  const resultat = await db.execute({
+    sql: `SELECT id, display_name
+          FROM users
+          WHERE role = 'staff'
+            AND status = 'active'
+            AND is_test = 0
+            AND (',' || REPLACE(COALESCE(staff_roles, ''), ' ', '') || ',') LIKE '%,support,%'
+          ORDER BY id`,
+  });
+  return resultat.rows.flatMap((row) => {
+    const id = typeof row.id === 'string' ? row.id : '';
+    if (!id) return [];
+    return [{ id, nom: typeof row.display_name === 'string' ? row.display_name : 'Support' }];
+  });
+}
+
+export async function supportDisponible(db: Db): Promise<boolean> {
+  return (await membresSupportActifs(db)).length > 0;
 }

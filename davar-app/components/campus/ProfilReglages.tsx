@@ -63,6 +63,7 @@ export function ProfilReglages({
   const [photo, setPhoto] = useState(photoUrl);
   const [enCours, setEnCours] = useState<string | null>(null);
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
+  const [securiteCode, setSecuriteCode] = useState<'envoye' | 'non-envoye' | null>(null);
 
   const [ancien, setAncien] = useState('');
   const [nouveau, setNouveau] = useState('');
@@ -73,7 +74,7 @@ export function ProfilReglages({
 
   const initiale = (nom.trim()[0] ?? '?').toUpperCase();
 
-  async function appeler(corps: Record<string, unknown>): Promise<{ ok?: boolean; message?: string; erreur?: string }> {
+  async function appeler(corps: Record<string, unknown>): Promise<{ ok?: boolean; message?: string; erreur?: string; mailEnvoye?: boolean }> {
     try {
       const reponse = await fetch('/api/campus/profil', {
         method: 'POST',
@@ -201,7 +202,7 @@ export function ProfilReglages({
     const parametres = await fetchDerivationParameters(email);
     if (!parametres.ok || parametres.parameters.scheme !== 'client-v1') {
       setEnCours(null);
-      annoncer('Dérivation impossible dans ce navigateur.', false);
+      annoncer('Nous ne pouvons pas changer votre code pour le moment.', false);
       return;
     }
     try {
@@ -219,13 +220,14 @@ export function ProfilReglages({
         setAncien('');
         setNouveau('');
         setConfirmation('');
+        setSecuriteCode(reponse.mailEnvoye === false ? 'non-envoye' : 'envoye');
         annoncer(reponse.message ?? 'Code secret changé.', true);
       } else {
         annoncer(reponse.message ?? messageErreur(reponse.erreur), false);
       }
     } catch {
       setEnCours(null);
-      annoncer('Dérivation impossible dans ce navigateur.', false);
+      annoncer('Nous ne pouvons pas changer votre code pour le moment.', false);
     }
   }
 
@@ -253,7 +255,7 @@ export function ProfilReglages({
           <div className="divider" />
 
           {depotsPossibles ? (
-            <div className="field">
+            <div className="field" id="photo">
               <label htmlFor="pfPhoto">Photo de profil</label>
               <input
                 id="pfPhoto"
@@ -268,14 +270,13 @@ export function ProfilReglages({
               <div className="hint">Format carré de préférence, 10 Mo au plus.</div>
             </div>
           ) : (
-            <div className="xs faint">
-              Photo de profil : disponible dès que le stockage des fichiers est relié. En attendant, vos initiales
-              s’affichent.
+            <div className="xs faint" id="photo">
+              Votre photo pourra être ajoutée ici prochainement. Vos initiales s’affichent en attendant.
             </div>
           )}
 
           <div className="field">
-            <label htmlFor="pfNom">Nom complet (21 caractères au plus)</label>
+            <label htmlFor="pfNom">Nom complet (Ce nom apparaît sur vos certificats)</label>
             <input
               className="inp"
               id="pfNom"
@@ -283,7 +284,7 @@ export function ProfilReglages({
               value={nom}
               onChange={(evenement) => setNom(evenement.target.value)}
             />
-            <div className="hint">Ce nom apparaît sur vos certificats.</div>
+            <div className="hint">21 caractères au plus.</div>
           </div>
 
           <div className="field">
@@ -397,8 +398,22 @@ export function ProfilReglages({
             onClick={changerCode}
             disabled={enCours === 'code' || !ancien || !nouveau || !confirmation}
           >
-            <Icon nom="lock" taille={14} /> {enCours === 'code' ? 'Dérivation…' : 'Changer le code secret'}
+            <Icon nom="lock" taille={14} /> {enCours === 'code' ? 'Mise à jour…' : 'Changer le code secret'}
           </button>
+          {securiteCode === 'envoye' && (
+            <div className="profile-security-note mt12" role="status">
+              <Icon nom="shieldCheck" taille={16} />
+              <span>
+                <b>E-mail de sécurité envoyé.</b> Gardez-le : si ce n’était pas vous, utilisez son lien « restaurer mon ancien code PIN » dans les 24 heures.
+              </span>
+            </div>
+          )}
+          {securiteCode === 'non-envoye' && (
+            <div className="profile-security-note warning mt12" role="alert">
+              <Icon nom="shield" taille={16} />
+              <span><b>Code changé, mais l’e-mail n’a pas pu partir.</b> Contactez immédiatement le support pour sécuriser votre compte.</span>
+            </div>
+          )}
           <div className="xs faint mt8">
             Le calcul se fait dans votre navigateur : votre code secret ne quitte jamais votre appareil.
           </div>

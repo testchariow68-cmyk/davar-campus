@@ -1,18 +1,13 @@
 import { redirect } from 'next/navigation';
-import { Icon } from '@/components/campus/Icon';
+import { RecompensesCampus } from '@/components/campus/RecompensesCampus';
 import { currentSession } from '@/lib/server/auth';
-import type { NomIcone } from '@/components/campus/Icon';
 import { badgesDeEtudiant, catalogueBadges, installerCatalogue } from '@/lib/server/recompenses';
 import { listUserTrainings } from '@/lib/server/campus';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mes récompenses — Davar Académie Campus' };
 
-function quand(atMs: number): string {
-  return new Date(atMs).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
-}
-
-/** MES DISTINCTIONS — les badges obtenus, et ceux qui restent à conquérir. */
+/** MES RÉCOMPENSES — `vRewards()` du prototype, sans section ajoutée. */
 export default async function DistinctionsPage() {
   const session = await currentSession();
   if (!session) redirect('/connexion');
@@ -21,82 +16,41 @@ export default async function DistinctionsPage() {
     badgesDeEtudiant(session.db, session.user.id),
     catalogueBadges(session.db),
   ]);
-  // Première visite : le catalogue s'installe une fois, et ne se réécrit plus.
   if (catalogue.length === 0) {
     const formations = await listUserTrainings(session.db, session.user.id);
-    await installerCatalogue(
-      session.db,
-      formations.map((formation) => ({ id: formation.id, title: formation.title }))
-    );
+    await installerCatalogue(session.db, formations.map((formation) => ({ id: formation.id, title: formation.title })));
     catalogue = await catalogueBadges(session.db);
   }
-  const obtenusIds = new Set(obtenus.map((badge) => badge.id));
+
+  // Le prototype compte uniquement les définitions réellement découvrables
+  // (les emplacements de formation sans nom restent hors de la collection).
+  const total = catalogue.filter((badge) => Boolean(badge.shortText)).length;
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Mes récompenses</h1>
-          <p>
-            Chaque distinction reconnaît un progrès réel. Elles s’obtiennent par le travail — certaines après
-            quelques étapes, d’autres au bout du chemin.
-          </p>
+          <p>Les étapes qui racontent votre parcours.</p>
         </div>
       </div>
-
-      {obtenus.length > 0 && (
-        <>
-          <h2 className="mb8" style={{ fontSize: 16 }}>
-            Obtenues ({obtenus.length})
-          </h2>
-          <div className="grid g2 mb16">
-            {obtenus.map((badge) => (
-              <div key={badge.id} className="card card-pad">
-                <div className="row between" style={{ gap: 8 }}>
-                  <span className="row" style={{ gap: 8 }}>
-                    <Icon nom={badge.icon as NomIcone} taille={18} />
-                    <b>{badge.name}</b>
-                  </span>
-                  <span className="badge b-gold">{quand(badge.obtenuLeMs)}</span>
-                </div>
-                {badge.shortText && <p className="small mt8" style={{ color: 'var(--gold2)' }}>{badge.shortText}</p>}
-                {badge.emotionText && <p className="xs muted mt8">{badge.emotionText}</p>}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {obtenus.length === 0 && (
-        <div className="banner info mb16">
-          <Icon nom="award" taille={14} />
-          <span className="small">
-            Votre première distinction arrive dès que vous entrez dans un module. La suite se gagne en avançant.
-          </span>
-        </div>
-      )}
-
-      <h2 className="mb8" style={{ fontSize: 16 }}>
-        À conquérir
-      </h2>
-      <div className="card card-pad">
-        {catalogue
-          .filter((badge) => !obtenusIds.has(badge.id))
-          .map((badge) => (
-            <div key={badge.id} className="row" style={{ gap: 10, padding: '9px 0', borderBottom: '1px solid var(--line)' }}>
-              <span style={{ opacity: 0.5 }}>
-                <Icon nom={badge.icon as NomIcone} taille={17} />
-              </span>
-              <span className="small">
-                <b>{badge.name}</b>
-                <div className="xs muted">{badge.description}</div>
-              </span>
-            </div>
-          ))}
-      </div>
-      <p className="xs faint mt16">
-        <Icon nom="lock" taille={12} /> Aucune distinction ne s’achète : elles se gagnent uniquement par le travail.
-      </p>
+      <RecompensesCampus
+        total={total}
+        obtenus={obtenus.map((badge) => ({
+          id: badge.id,
+          name: badge.name,
+          cat: badge.cat,
+          icon: badge.icon,
+          description: badge.description,
+          shortText: badge.shortText,
+          emotionText: badge.emotionText,
+          obtenuLeMs: badge.obtenuLeMs,
+          source: badge.source,
+          personnalise: badge.personnalise
+            ? { assetSvg: badge.personnalise.assetSvg, assetAlt: badge.personnalise.assetAlt }
+            : undefined,
+        }))}
+      />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { RessourcesCampus, type RessourceCampus } from '@/components/campus/RessourcesCampus';
 import { currentSession } from '@/lib/server/auth';
 import { contenanceRessources, positionsDeLEtudiant } from '@/lib/server/medias';
-import { ressourcesDeEtudiant, type Ressource } from '@/lib/server/ressources';
+import { ordreRessourcesDeEtudiant, ressourcesDeEtudiant, type Ressource } from '@/lib/server/ressources';
 import { urlLecture } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
@@ -33,9 +33,15 @@ export default async function RessourcesPage({
   const ressources = (await ressourcesDeEtudiant(session.db, session.user.id)).filter(
     (ressource): ressource is Ressource & { kind: 'book' | 'audio' } => ressource.kind === 'book' || ressource.kind === 'audio'
   );
-  const [contenance, positions] = await Promise.all([
+  const [contenance, positions, ordres] = await Promise.all([
     contenanceRessources(session.db, ressources.map((ressource) => ressource.id)),
     session.vueTest ? Promise.resolve({} as Record<string, number>) : positionsDeLEtudiant(session.db, session.user.id),
+    session.vueTest
+      ? Promise.resolve({ book: {}, audio: {} } as { book: Record<string, number>; audio: Record<string, number> })
+      : Promise.all([
+          ordreRessourcesDeEtudiant(session.db, session.user.id, 'book'),
+          ordreRessourcesDeEtudiant(session.db, session.user.id, 'audio'),
+        ]).then(([book, audio]) => ({ book, audio })),
   ]);
   const params = (await searchParams) ?? {};
   const categorie = categorieValide(params.categorie);
@@ -61,6 +67,7 @@ export default async function RessourcesPage({
       contenance={contenance}
       categorie={categorie}
       couvertures={couvertures}
+      ordres={ordres}
     />
   );
 }

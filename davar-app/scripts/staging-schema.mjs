@@ -258,15 +258,8 @@ const MIGRATIONS = [
     ddl: 2, // catalogue séparé des badges ajoutés et index de lecture chronologique
     creates: ['badge_custom_defs'],
   },
-  {
-    version: 34,
-    file: '034_securite_defense.sqlite.sql',
-    sha256: '9e80ef0ee4974143d68a93aec614949f1b2f97a63948c17b527b355aa25949cd',
-    ddl: 3, // journal de défense chaîné + deux index de lecture
-    creates: ['security_events'],
-  },
 ];
-const EXPECTED_TABLE_COUNT = 62; // 034 ajoute le journal de défense
+const EXPECTED_TABLE_COUNT = 61; // 033 ajoute la table des badges supplémentaires
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

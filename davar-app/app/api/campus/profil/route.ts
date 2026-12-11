@@ -1,6 +1,6 @@
 import { currentSession } from '@/lib/server/auth';
 import { isClientVerifier } from '@/lib/server/auth-core';
-import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
+import { isSameOrigin, jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
 import {
   analyserPreference,
   enregistrerPays,
@@ -12,6 +12,8 @@ import {
   lireProfil,
 } from '@/lib/server/profil';
 import { trackApiRequest } from '@/lib/server/quota';
+import { envoyerScenario } from '@/lib/server/courriels';
+import { notifier } from '@/lib/server/notifications';
 import { clePropre, stockagePret, tailleAcceptable } from '@/lib/server/stockage';
 import { urlDepot } from '@/lib/server/stockage';
 
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
           {
             ok: false,
             erreur: resultat.erreur,
-            message: 'Ce numéro ne peut pas être enregistré : chiffres, espaces et « + » seulement.',
+            message: 'Ce numéro ne peut pas être enregistré : vérifiez les chiffres, l’indicatif et le format du pays choisi.',
           },
           400
         );
@@ -71,11 +73,19 @@ export async function POST(request: Request) {
       );
       if (!resultat.ok) {
         return jsonNoStore(
-          { ok: false, erreur: resultat.erreur, message: 'Ce pays ne peut pas être enregistré.' },
+          {
+            ok: false,
+            erreur: resultat.erreur,
+            message: 'Ce pays ne peut pas être enregistré : choisissez un pays de la liste.',
+          },
           400
         );
       }
-      return jsonNoStore({ ok: true, message: 'Pays enregistré.', pays: resultat.nom });
+      return jsonNoStore({
+        ok: true,
+        message: 'Pays enregistré. Les moyens de paiement s’adapteront à ce choix.',
+        pays: resultat.nom,
+      });
     }
 
     if (action === 'preference') {
@@ -171,7 +181,37 @@ export async function POST(request: Request) {
             : 'Changement impossible pour le moment.';
         return jsonNoStore({ ok: false, erreur: resultat.erreur, message }, 400);
       }
-      return jsonNoStore({ ok: true, message: 'Code secret changé. Vos autres appareils devront se reconnecter.' });
+
+      // La sécurité reste visible même si la personne a coupé les notifications.
+      try {
+        await notifier(session.db, {
+          userId: session.user.id,
+          kind: 'security',
+          titre: 'Votre code PIN a été modifié',
+          corps: 'Un e-mail de sécurité contient un lien pour annuler ce changement si ce n’était pas vous.',
+        }, maintenant);
+      } catch {
+        /* Le changement de code ne doit pas être annulé par une cloche indisponible. */
+      }
+
+      const profil = await lireProfil(session.db, session.user.id);
+      const origine = linkOrigin(request);
+      const lienAnnulation = origine
+        ? `${origine.replace(/\/$/, '')}/securite/annuler-code?token=${encodeURIComponent(resultat.rollbackToken)}`
+        : null;
+      const mailEnvoye = profil && lienAnnulation
+        ? await envoyerScenario(session.db, 'code-change', profil.email, {
+            nom: profil.nom,
+            lien: lienAnnulation,
+          })
+        : false;
+      return jsonNoStore({
+        ok: true,
+        mailEnvoye,
+        message: mailEnvoye
+          ? 'Code PIN changé. Un e-mail de sécurité vous permet d’annuler ce changement pendant 24 heures.'
+          : 'Code PIN changé. Vos autres appareils devront se reconnecter.',
+      });
     }
 
     if (action === 'etat') {

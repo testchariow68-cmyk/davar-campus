@@ -234,11 +234,13 @@ export default async function FormationPage({
           );
         })()}
 
-        <SupportFab
-          whatsapp={reglages['support.whatsapp']}
-          telephone={reglages['support.phone']}
-          courriel={reglages['support.email']}
-        />
+        {coursOuvert && (
+          <SupportFab
+            whatsapp={reglages['support.whatsapp']}
+            telephone={reglages['support.phone']}
+            courriel={reglages['support.email']}
+          />
+        )}
       </div>
     );
   }
@@ -310,11 +312,6 @@ export default async function FormationPage({
           )
         )}
 
-        <SupportFab
-          whatsapp={reglages['support.whatsapp']}
-          telephone={reglages['support.phone']}
-          courriel={reglages['support.email']}
-        />
       </div>
     );
   }
@@ -377,12 +374,6 @@ export default async function FormationPage({
           <Icon nom="chevR" taille={14} />
         </Link>
       ))}
-
-      <SupportFab
-        whatsapp={reglages['support.whatsapp']}
-        telephone={reglages['support.phone']}
-        courriel={reglages['support.email']}
-      />
     </div>
   );
 }
