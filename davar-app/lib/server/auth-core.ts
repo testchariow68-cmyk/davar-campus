@@ -619,6 +619,11 @@ export async function reinitialiserMotDePasseClient(
 
 /* ------------------------------------------------------------------- connexion */
 
+export const SESSION_IDLE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Même une session utilisée quotidiennement finit par devoir être renouvelée. */
+export const SESSION_ABSOLUTE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+const SESSION_REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
+
 export type SessionResult = { token: string; expiresAtMs: number; user: AuthUser };
 
 export type LoginInput = {
@@ -704,7 +709,7 @@ export async function loginUser(
     await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [upgraded, user.id] });
   }
 
-  const session = await createSession(db, user.id, now, input.sessionTtlMs ?? 30 * 24 * 60 * 60 * 1000);
+  const session = await createSession(db, user.id, now, input.sessionTtlMs ?? SESSION_IDLE_TTL_MS);
   await db.execute({ sql: 'UPDATE users SET last_login_at_ms = ? WHERE id = ?', args: [now, user.id] });
   return { ...session, user };
 }
@@ -716,7 +721,9 @@ export async function createSession(
   ttlMs = 30 * 24 * 60 * 60 * 1000
 ): Promise<{ token: string; expiresAtMs: number }> {
   const token = newToken(32);
-  const expiresAtMs = now + ttlMs;
+  const requestedTtl = Number.isFinite(ttlMs) ? Math.trunc(ttlMs) : SESSION_IDLE_TTL_MS;
+  const boundedTtl = Math.max(1, Math.min(requestedTtl, SESSION_ABSOLUTE_TTL_MS));
+  const expiresAtMs = now + boundedTtl;
   await db.execute({
     sql: 'INSERT INTO sessions(token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms) VALUES (?, ?, ?, ?, ?)',
     args: [await hashToken(token), userId, now, expiresAtMs, now],
@@ -732,26 +739,41 @@ export async function resolveSession(db: Db, token: string, now = Date.now()): P
   const tokenHash = await hashToken(token);
   const found = await db.execute({
     sql: `SELECT u.id, u.email_normalized, u.display_name, u.role, u.status, u.email_verified_at_ms,
-                 s.expires_at_ms, s.last_seen_at_ms
+                 s.created_at_ms, s.expires_at_ms, s.last_seen_at_ms
           FROM sessions s JOIN users u ON u.id = s.user_id
           WHERE s.token_hash = ?`,
     args: [tokenHash],
   });
   const row = found.rows[0];
   if (!row) return null;
+  const createdAtMs = int(row.created_at_ms);
   const expiresAtMs = int(row.expires_at_ms);
-  if (expiresAtMs === null || expiresAtMs <= now) {
+  const absoluteExpiresAtMs = createdAtMs === null ? null : createdAtMs + SESSION_ABSOLUTE_TTL_MS;
+  if (
+    createdAtMs === null ||
+    createdAtMs > now ||
+    expiresAtMs === null ||
+    expiresAtMs <= now ||
+    absoluteExpiresAtMs === null ||
+    absoluteExpiresAtMs <= now
+  ) {
     await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [tokenHash] });
     return null;
   }
   if ((text(row.status) ?? 'active') === 'suspended') return null;
+  const boundedExpiresAtMs = Math.min(expiresAtMs, absoluteExpiresAtMs);
   const lastSeen = int(row.last_seen_at_ms) ?? 0;
-  // Renouvellement glissant, écrit au maximum une fois par jour.
-  if (now - lastSeen > 24 * 60 * 60 * 1000) {
-    await db.execute({ sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?', args: [now, now + 30 * 24 * 60 * 60 * 1000, tokenHash] });
-    return { ...mapUser(row), sessionExpiresAtMs: now + 30 * 24 * 60 * 60 * 1000 };
+  // Renouvellement glissant, écrit au maximum une fois par jour, sans jamais
+  // dépasser la durée absolue : un cookie volé ne reste pas valable indéfiniment.
+  const refreshedExpiresAtMs = Math.min(now + SESSION_IDLE_TTL_MS, absoluteExpiresAtMs);
+  if (now - lastSeen > SESSION_REFRESH_AFTER_MS || expiresAtMs !== boundedExpiresAtMs) {
+    await db.execute({
+      sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?',
+      args: [now, refreshedExpiresAtMs, tokenHash],
+    });
+    return { ...mapUser(row), sessionExpiresAtMs: refreshedExpiresAtMs };
   }
-  return { ...mapUser(row), sessionExpiresAtMs: expiresAtMs };
+  return { ...mapUser(row), sessionExpiresAtMs: boundedExpiresAtMs };
 }
 
 export async function revokeSession(db: Db, token: string): Promise<void> {

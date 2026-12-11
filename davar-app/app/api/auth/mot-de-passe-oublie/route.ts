@@ -35,11 +35,16 @@ export async function POST(request: Request) {
   const security = await protectSensitiveRequest(db, request, body, 'auth.password-reset-request');
   if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
-    const bucket = await rateLimitKey('reset.demande', clientIp(request));
-    const verdict = await consumeRateLimit(db, bucket, { limit: 5, windowMs: 60 * 60 * 1000 });
-    if (!verdict.allowed) throw new AuthError('rate_limited', undefined, verdict.retryAfterSeconds);
-
     const email = normalizeEmail(body.email);
+    const buckets = [
+      await rateLimitKey('reset.demande.ip', clientIp(request)),
+      await rateLimitKey('reset.demande.email', email),
+    ];
+    for (const bucket of buckets) {
+      const verdict = await consumeRateLimit(db, bucket, { limit: 5, windowMs: 60 * 60 * 1000 });
+      if (!verdict.allowed) throw new AuthError('rate_limited', undefined, verdict.retryAfterSeconds);
+    }
+
     const trouve = await db.execute({
       sql: 'SELECT id, display_name FROM users WHERE email_normalized = ? LIMIT 1',
       args: [email],

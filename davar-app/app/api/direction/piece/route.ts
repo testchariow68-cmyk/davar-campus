@@ -1,5 +1,5 @@
 import { currentSession } from '@/lib/server/auth';
-import { jsonNoStore } from '@/lib/server/http';
+import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { lireRoles } from '@/lib/server/equipe';
 import { clePropre, stockagePret, urlLecture } from '@/lib/server/stockage';
 
@@ -16,15 +16,12 @@ export async function POST(request: Request) {
   if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
   if (session.reel.role === 'student') return jsonNoStore({ error: 'interdit' }, 403);
 
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
   let cle = '';
   let conversationId = '';
-  try {
-    const body = (await request.json()) as { cle?: unknown; conversationId?: unknown };
-    if (typeof body?.cle === 'string') cle = body.cle;
-    if (typeof body?.conversationId === 'string') conversationId = body.conversationId;
-  } catch {
-    return jsonNoStore({ error: 'invalid_input' }, 400);
-  }
+  if (typeof body.cle === 'string') cle = body.cle;
+  if (typeof body.conversationId === 'string') conversationId = body.conversationId;
   const propre = clePropre(cle.slice(0, 400));
   if (!propre || !propre.startsWith('support/')) return jsonNoStore({ error: 'cle_invalide' }, 400);
   if (session.reel.role !== 'admin' && !conversationId) return jsonNoStore({ error: 'invalid_input' }, 400);

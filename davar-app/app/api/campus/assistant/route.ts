@@ -1,4 +1,5 @@
 import { currentSession } from '@/lib/server/auth';
+import { consumeRateLimit, rateLimitKey } from '@/lib/server/auth-core';
 import { jsonNoStore, readJsonBody, isSameOrigin } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import {
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
 
-  const body = await readJsonBody(request);
+  const body = await readJsonBody(request, 64 * 1024);
   const formationId = typeof body?.formationId === 'string' ? body.formationId.trim() : '';
   const moduleId = typeof body?.moduleId === 'string' && body.moduleId.trim() !== '' ? body.moduleId.trim() : null;
   const mode: Mode = body?.mode === 'coach' ? 'coach' : 'ai';
@@ -62,6 +63,16 @@ export async function POST(request: Request) {
       args: [user.id, formationId],
     });
     if (inscription.rows.length === 0) return jsonNoStore({ error: 'not_enrolled' }, 403);
+
+    // Le plafond edge par IP ne suffit pas face à une grappe de relais : un
+    // compte inscrit garde aussi son propre budget de rafale avant tout appel
+    // IA ou toute écriture de conversation.
+    const burst = await consumeRateLimit(
+      db,
+      await rateLimitKey('assistant.user', user.id),
+      { limit: 20, windowMs: 60 * 1000, now: maintenant }
+    );
+    if (!burst.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: burst.retryAfterSeconds }, 429);
 
     /* --- coach humain : la question est transmise, personne n'est jamais bloqué --- */
     if (mode === 'coach') {

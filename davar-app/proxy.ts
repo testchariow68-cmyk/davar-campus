@@ -9,6 +9,7 @@ const edgeSecurityHeaders = {
   'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(self), microphone=(self), geolocation=(), payment=(self)',
+  'x-robots-tag': 'noindex, nofollow, noarchive',
 };
 
 /**
@@ -35,17 +36,9 @@ export default async function proxy(request: NextRequest) {
     );
   }
 
-  const staffPath = pathname === '/direction' || pathname.startsWith('/direction/') || pathname.startsWith('/api/direction/');
-  if (staffPath) {
-    const access = await verifyStaffAccess(request);
-    if (!access.ok) {
-      return NextResponse.json(
-        { error: 'staff_access_required' },
-        { status: 403, headers: edgeSecurityHeaders }
-      );
-    }
-  }
-
+  // Le seau mémoire doit couper avant toute vérification Access : celle-ci
+  // peut devoir relire les clés JWK Cloudflare et ne doit pas devenir un
+  // multiplicateur de coût pour une rafale non authentifiée.
   if (isQuotaSensitivePath(pathname)) {
     const result = edgeRateLimit(request);
     if (!result.allowed) {
@@ -60,6 +53,17 @@ export default async function proxy(request: NextRequest) {
             'x-ratelimit-remaining': '0',
           },
         }
+      );
+    }
+  }
+
+  const staffPath = pathname === '/direction' || pathname.startsWith('/direction/') || pathname.startsWith('/api/direction/');
+  if (staffPath) {
+    const access = await verifyStaffAccess(request);
+    if (!access.ok) {
+      return NextResponse.json(
+        { error: 'staff_access_required' },
+        { status: 403, headers: edgeSecurityHeaders }
       );
     }
   }

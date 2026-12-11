@@ -126,6 +126,7 @@ test('le proxy conserve le verrou cookie pour campus/direction', () => {
   assert.match(source, /destination\.pathname = '\/connexion'/);
   assert.match(source, /\/api\/campus\/assistant/);
   assert.match(source, /\/api\/campus\/transcrire/);
+  assert.ok(source.indexOf('isQuotaSensitivePath(pathname)') < source.indexOf('verifyStaffAccess(request)'), 'le rate limit précède Access');
 });
 
 test('les réponses privées et les redirections médias ne sont pas mises en cache ou référencées', () => {

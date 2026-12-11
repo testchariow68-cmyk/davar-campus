@@ -1,4 +1,5 @@
 import { currentSession } from '@/lib/server/auth';
+import { consumeRateLimit, rateLimitKey } from '@/lib/server/auth-core';
 import { lireFormationPubliee } from '@/lib/server/campus';
 import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
@@ -33,6 +34,12 @@ export async function POST(request: Request) {
 
   const security = await protectSensitiveRequest(session.db, request, body, 'payments.checkout');
   if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
+  const burst = await consumeRateLimit(
+    session.db,
+    await rateLimitKey('payment.user', session.user.id),
+    { limit: 6, windowMs: 10 * 60 * 1000 }
+  );
+  if (!burst.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: burst.retryAfterSeconds }, 429);
 
   const trainingId = typeof body.trainingId === 'string' ? body.trainingId : '';
   const telephone = typeof body.phone === 'string' ? body.phone.trim() : '';

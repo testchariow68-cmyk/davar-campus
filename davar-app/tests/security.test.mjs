@@ -11,6 +11,7 @@ import {
   appendSecurityEvent,
   honeypotField,
   protectSensitiveRequest,
+  resetSecurityLogBudgets,
   verifySecurityChain,
   verifyTurnstile,
 } from '../lib/server/security.ts';
@@ -52,6 +53,27 @@ test('le champ honeypot est détecté sans exposer sa valeur', () => {
   assert.equal(honeypotField({ website: '' }), null);
   assert.equal(honeypotField({ company: 'automate.example' }), 'company');
   assert.equal(honeypotField({ website: 'secret-value' }), 'website');
+});
+
+test('le journal anti-bot est échantillonné sans relâcher le refus', async () => {
+  resetSecurityLogBudgets();
+  setEnv({ APP_ENV: 'development', NODE_ENV: 'test', TURNSTILE_REQUIRED: 'false' });
+  const db = await database();
+  try {
+    const request = new Request('https://campus.exemple.ci/api/auth/register', {
+      method: 'POST',
+      headers: { 'cf-connecting-ip': '203.0.113.20' },
+    });
+    for (let index = 0; index < 8; index += 1) {
+      const decision = await protectSensitiveRequest(db, request, { website: 'bot' }, 'auth.register');
+      assert.deepEqual(decision, { ok: false, error: 'bot_detected', status: 403 });
+    }
+    const events = await db.execute('SELECT COUNT(*) AS count FROM security_events');
+    assert.equal(Number(events.rows[0].count), 5, 'le journal garde un échantillon borné');
+  } finally {
+    resetSecurityLogBudgets();
+    db.close();
+  }
 });
 
 test('Turnstile accepte uniquement une validation serveur réussie et le bon hôte', async () => {

@@ -1,6 +1,7 @@
 import { currentSession } from '@/lib/server/auth';
+import { consumeRateLimit, rateLimitKey } from '@/lib/server/auth-core';
 import { lireConfig as lireConfigAssistant } from '@/lib/server/assistant';
-import { isSameOrigin, jsonNoStore } from '@/lib/server/http';
+import { isSameOrigin, jsonNoStore, readBoundedBytes } from '@/lib/server/http';
 import { recordOpEvent, trackApiRequest } from '@/lib/server/quota';
 import { PLAFOND_AUDIO_OCTETS, transcrireAudio } from '@/lib/server/transcription';
 
@@ -61,13 +62,15 @@ export async function POST(request: Request) {
   }
   if (inscription.rows.length === 0) return jsonNoStore({ error: 'not_enrolled' }, 403);
 
-  let audio: Uint8Array;
-  try {
-    audio = new Uint8Array(await request.arrayBuffer());
-  } catch {
-    return jsonNoStore({ error: 'invalid_input' }, 400);
-  }
-  if (audio.byteLength > PLAFOND_AUDIO_OCTETS)
+  const burst = await consumeRateLimit(
+    db,
+    await rateLimitKey('transcription.user', user.id),
+    { limit: 10, windowMs: 60 * 1000 }
+  );
+  if (!burst.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: burst.retryAfterSeconds }, 429);
+
+  const audio = await readBoundedBytes(request, PLAFOND_AUDIO_OCTETS);
+  if (audio === null)
     return jsonNoStore(
       {
         error: 'trop_lourd',

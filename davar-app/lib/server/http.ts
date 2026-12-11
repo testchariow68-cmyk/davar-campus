@@ -91,13 +91,13 @@ export function publicOrigin(): string | null {
 /**
  * Lit un corps sans jamais dépasser la taille annoncée, y compris pour un
  * client chunked sans `Content-Length`. Renvoie null si le flux est trop gros
- * ou illisible, et une chaîne vide pour un corps absent.
+ * ou interrompu, et un tableau vide pour un corps absent.
  */
-export async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+export async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uint8Array | null> {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > maxBytes) return null;
   const reader = request.body?.getReader();
-  if (!reader) return '';
+  if (!reader) return new Uint8Array();
   const chunks: Uint8Array[] = [];
   let length = 0;
   try {
@@ -117,13 +117,19 @@ export async function readBoundedText(request: Request, maxBytes: number): Promi
   } finally {
     reader.releaseLock();
   }
-  if (!length) return '';
   const bytes = new Uint8Array(length);
   let offset = 0;
   for (const chunk of chunks) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  return bytes;
+}
+
+/** Lecture texte bornée, construite sur la même garde de flux. */
+export async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+  const bytes = await readBoundedBytes(request, maxBytes);
+  if (bytes === null) return null;
   return new TextDecoder().decode(bytes);
 }
 

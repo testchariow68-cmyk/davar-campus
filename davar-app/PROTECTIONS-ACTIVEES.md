@@ -100,6 +100,31 @@ les essais ; le honeypot et les autres garde-fous restent actifs.
   `scripts/staging-schema.mjs` ;
 - aucune migration Turso distante n'est exécutée automatiquement par les tests.
 
+## Durcissement SaaS de l'architecture actuelle
+
+Cette tranche reste compatible avec le campus mono-espace actuel et ne prétend
+pas ouvrir encore les comptes de coachs externes. Elle ajoute :
+
+- une durée absolue de session de 90 jours, même lorsque le renouvellement
+  glissant de 30 jours est utilisé ;
+- une lecture bornée des corps chunked pour les JSON, l'audio de transcription,
+  les pièces de support et les webhooks ;
+- un budget par compte en plus du budget IP : assistant 20/minute,
+  transcription 10/minute, checkout 6/10 minutes ;
+- un budget par e-mail en plus du budget d'origine pour l'inscription et la
+  demande de réinitialisation ;
+- la coupure du rate limit edge avant toute vérification externe Cloudflare
+  Access ;
+- un échantillonnage borné du journal anti-bot afin qu'une rafale ne transforme
+  pas `security_events` en vecteur d'épuisement Turso ;
+- `X-Robots-Tag: noindex, nofollow, noarchive` sur les espaces et réponses
+  privées.
+
+La prochaine évolution multi-coachs est documentée séparément dans
+[`SECURITE-SAAS-ET-MULTI-COACH.md`](SECURITE-SAAS-ET-MULTI-COACH.md). La règle
+retenue est `workspace + membership + capability`, et non un rôle global
+`coach`. Aucun compte externe ni espace multi-coach n'est encore ouvert.
+
 ## Ce qui n'est pas activé
 
 Cloudflare Access n'est pas attaché ici : surtout pas aux étudiants. Le code

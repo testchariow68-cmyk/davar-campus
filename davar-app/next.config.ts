@@ -10,6 +10,7 @@ const coreSecurityHeaders = [
 ];
 
 const privateNoStore = { key: 'Cache-Control', value: 'private, no-store, max-age=0' };
+const privateRobots = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' };
 
 const nextConfig: NextConfig = {
   // Autorise l'aperçu en direct (preview) en plus de localhost.
@@ -35,7 +36,7 @@ const nextConfig: NextConfig = {
         '/api/chariow/:path*',
         '/api/flutterwave/:path*',
         '/api/transfert/:path*',
-      ].map((source) => ({ source, headers: [privateNoStore] })),
+      ].map((source) => ({ source, headers: [privateNoStore, privateRobots] })),
       {
         source: '/api/campus/ressource/:path*',
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],

@@ -26,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   security_challenge_failed: 'Vérification anti-robot échouée. Rechargez le contrôle et réessayez.',
   security_not_configured: 'La protection anti-robot n’est pas encore configurée sur ce serveur.',
   security_required: 'Validez la vérification anti-robot avant de continuer.',
+  rate_limited: 'Trop de tentatives en peu de temps. Attendez quelques minutes avant de réessayer.',
 };
 
 function argent(valeur: number): string {

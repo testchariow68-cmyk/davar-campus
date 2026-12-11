@@ -26,6 +26,7 @@ import {
   registerUser,
   resolveSession,
   revokeSession,
+  SESSION_ABSOLUTE_TTL_MS,
   verifyPassword,
 } from '../lib/server/auth-core.ts';
 import { pathToFileURL } from 'node:url';
@@ -114,6 +115,22 @@ test('inscription : compte non vérifié, connexion refusée, puis session aprè
 
   await revokeSession(db, session.token);
   assert.equal(await resolveSession(db, session.token), null);
+});
+
+test('une session glissante expire malgré tout après sa durée absolue', async () => {
+  const db = await freshDb();
+  const inscription = await registerUser(db, {
+    email: 'session@exemple.com',
+    displayName: 'Session Absolue',
+    password: STRONG_PASSWORD,
+    now: 1_000,
+  });
+  await consumeEmailToken(db, inscription.verificationToken, 'verify_email', 1_000);
+  const session = await createSession(db, inscription.userId, 1_000, SESSION_ABSOLUTE_TTL_MS * 2);
+
+  const encoreValide = await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS - 1);
+  assert.equal(encoreValide?.id, inscription.userId);
+  assert.equal(await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS), null);
 });
 
 test('inscription : adresse déjà utilisée refusée sans révéler le mot de passe', async () => {
