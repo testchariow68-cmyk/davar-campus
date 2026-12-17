@@ -32,7 +32,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $DEPOT   = 'testchariow68-cmyk/davar-campus'
-$BRANCHE = 'arena/09f3da07-davar-campus'
+$BRANCHE = 'arena/1b4e317d-davar-campus'
 $URL_ZIP = "https://github.com/$DEPOT/archive/refs/heads/$BRANCHE.zip"
 
 # Le projet est le parent de ce script : scripts\ -> davar-app\
