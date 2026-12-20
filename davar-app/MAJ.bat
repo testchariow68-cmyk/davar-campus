@@ -4,6 +4,7 @@ REM ============================================================================
 REM  DAVAR CAMPUS - BOUTON "MAJ"
 REM
 REM  Double-cliquez ce fichier : le campus se met a jour tout seul.
+REM  Les fichiers sont ajoutes/actualises sans supprimer les fichiers locaux.
 REM  Vos valeurs (.env.local) sont preservees. Une copie de secours est faite.
 REM ============================================================================
 chcp 65001 >nul 2>&1
@@ -42,6 +43,7 @@ if errorlevel 1 (
 
 echo.
 echo   Le campus va se mettre a jour depuis GitHub.
+echo   Les fichiers existants seront actualises sans supprimer les fichiers locaux.
 echo   Vos valeurs (.env.local) seront preservees.
 echo.
 pause

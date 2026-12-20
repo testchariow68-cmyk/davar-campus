@@ -12,18 +12,24 @@ Ce document tient en deux scripts. Tout se fait dans la fenêtre PowerShell,
 
 ## 1. Le bouton « Maj » — `MAJ.ps1`
 
-Télécharge la dernière version depuis GitHub et remplace les fichiers,
-**en préservant ce qui est à vous** :
+Télécharge la dernière version depuis GitHub et ajoute ou actualise les fichiers
+du projet, **sans remettre le dossier à zéro** :
 
 | Préservé | Pourquoi |
 |---|---|
 | `.env.local` | toutes vos valeurs — le fichier le plus précieux |
 | `dev-data\` | votre base locale de travail |
 | `node_modules\` | pour ne pas tout retélécharger |
+| fichiers locaux supplémentaires | ils ne sont pas supprimés par la mise à jour |
 
 Une copie de secours de votre `.env.local` est faite à chaque fois
-(`.env.local.sauvegarde-<date>`). Les tests tournent à la fin : s'ils
+(`.env.local.sauvegarde-<date>`). Les fichiers du projet qui portent le même
+nom que ceux publiés sont actualisés ; les fichiers locaux absents de la
+nouvelle archive restent en place. Les tests tournent à la fin : s'ils
 échouent, le script s'arrête et vous dit de ne pas déployer.
+
+**Cette commande ne touche jamais Turso, Cloudflare, les paiements ni les
+secrets. Elle met uniquement à jour le dossier local.**
 
 ```powershell
 .\scripts\MAJ.ps1

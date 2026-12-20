@@ -7,10 +7,13 @@
 
       * .env.local     - toutes vos valeurs. Le fichier le plus precieux.
       * dev-data\      - votre base locale de travail.
-      * node_modules\  - pour ne pas tout retelecharger a chaque fois.
+      * node_modules\       - pour ne pas tout retelecharger a chaque fois.
       * .deploy-local.txt - votre sous-domaine, pour ne pas le retaper.
+      * les fichiers locaux supplementaires - ils ne sont jamais supprimes.
 
-    Puis reinstalle les dependances et lance les tests.
+    Les fichiers du projet sont ajoutes ou actualises, mais la mise a jour ne
+    met jamais le dossier en miroir et ne supprime pas ce qui n est pas dans
+    l archive. Puis elle reinstalle les dependances et lance les tests.
 
     Vous n avez rien a copier, rien a renommer, rien a deplacer.
 
@@ -117,12 +120,14 @@ try {
     # ----------------------------------------------------------------------- #
     # 4. Remplacement - en preservant ce qui est a vous
     # ----------------------------------------------------------------------- #
-    Etape 'Remplacement des fichiers (vos valeurs sont preservees)'
+    Etape 'Mise a jour des fichiers (aucune suppression locale)'
     $journal = Join-Path $temporaire 'robocopy.log'
-    # /MIR : met la destination au miroir de la source.
+    # /E   : ajoute et actualise les fichiers de la version publiee.
+    #        Contrairement a /MIR, /E ne supprime jamais un fichier local
+    #        absent de l archive : aucune remise a zero du dossier.
     # /XD  : dossiers JAMAIS touches. /XF : fichiers JAMAIS touches.
     $arguments = @(
-        "`"$source`"", "`"$racine`"", '/MIR',
+        "`"$source`"", "`"$racine`"", '/E',
         '/XD', 'node_modules', 'dev-data', '.git', '.next', '.vinext', '.cloudflare',
         '/XF', '.env.local', '.env.local.*', '.deploy-local.json', '.deploy-local.txt',
         '/NFL', '/NDL', '/NJH', '/NJS', '/NP', "/LOG:`"$journal`""
@@ -133,7 +138,8 @@ try {
         Write-Host (Get-Content $journal -Tail 20 -ErrorAction SilentlyContinue) -ForegroundColor Red
         Arreter "robocopy a echoue (code $code). Vos fichiers n ont pas ete modifies."
     }
-    Dire '  Fichiers a jour.' -Couleur 'Green'
+    Dire '  Fichiers ajoutes ou actualises.' -Couleur 'Green'
+    Dire '  Aucun fichier local absent de l archive n a ete supprime.' -Couleur 'DarkGray'
 
     # ----------------------------------------------------------------------- #
     # 5. Verification que vos valeurs sont toujours la
