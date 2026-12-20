@@ -10,7 +10,7 @@ import { Icon, type NomIcone } from '@/components/campus/Icon';
 import { SidebarDirection, type SidebarGroup, type SidebarItem } from '@/components/direction/SidebarDirection';
 import { DirectionHeading } from '@/components/direction/DirectionHeading';
 import { currentSession } from '@/lib/server/auth';
-import { lireRoles, sectionsPour } from '@/lib/server/equipe';
+import { libellesDesRoles, lireRoles, sectionsPour } from '@/lib/server/equipe';
 import { listerComptesTest, peutTesterUneVue } from '@/lib/server/vue-test';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
 import { vuePilotage } from '@/lib/server/direction';
@@ -143,7 +143,10 @@ export default async function DirectionLayout({ children }: { children: React.Re
 
         <div className="admin-main">
           <header className="admin-top">
-            <DirectionHeading estProprietaire={estProprietaire} />
+            <DirectionHeading
+              estProprietaire={estProprietaire}
+              roles={estMembre ? libellesDesRoles(roles) : []}
+            />
             <div className="tb-right">
               {vuesTest.length > 0 && <VueTestMenu vues={vuesTest} />}
               <ThemeButton />

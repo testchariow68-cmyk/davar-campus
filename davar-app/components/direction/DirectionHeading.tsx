@@ -29,17 +29,29 @@ const TITRES: Record<string, string> = {
 };
 
 /** Titre synchronisé avec le lien staff réellement ouvert. */
-export function DirectionHeading({ estProprietaire }: { estProprietaire: boolean }) {
+export function DirectionHeading({
+  estProprietaire,
+  roles = [],
+}: {
+  estProprietaire: boolean;
+  /** Libellés des fonctions réellement portées par ce membre, jamais ceux d'un autre. */
+  roles?: string[];
+}) {
   const chemin = usePathname() ?? '/direction';
   const titre = Object.keys(TITRES)
     .filter((route) => route === '/direction' ? chemin === route : chemin.startsWith(route))
     .sort((a, b) => b.length - a.length)[0];
+  const libelleEspace = estProprietaire ? 'Super Admin' : roles.length ? `Équipe · ${roles.join(' · ')}` : 'Équipe';
 
   return (
     <h2>
       {TITRES[titre ?? '/direction'] ?? 'Centre de contrôle'}
-      <span className={`badge ${estProprietaire ? 'b-gold' : 'b-violet'}`} style={{ marginLeft: 8 }}>
-        {estProprietaire ? 'Super Admin' : 'Équipe'}
+      <span
+        className={`badge ${estProprietaire ? 'b-gold' : 'b-violet'}`}
+        style={{ marginLeft: 8 }}
+        title={estProprietaire ? 'Accès complet du propriétaire' : 'Périmètre visible selon vos fonctions d’équipe'}
+      >
+        {libelleEspace}
       </span>
     </h2>
   );

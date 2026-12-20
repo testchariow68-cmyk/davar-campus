@@ -122,6 +122,11 @@ export default async function CampusLayout({ children }: { children: React.React
           <header className="cp-top">
             <div className="row" style={{ gap: 8, minWidth: 0 }}>
               <FilAriane formations={formations.map((formation) => ({ id: formation.id, title: formation.title }))} />
+              {reel.role === 'student' && !vueTest && (
+                <span className="badge b-violet" title="Ces données appartiennent uniquement à votre espace étudiant">
+                  Mon espace étudiant
+                </span>
+              )}
             </div>
             <div className="row" style={{ gap: 6 }}>
               <MenuCampus
