@@ -70,7 +70,11 @@ export default async function proxy(request: NextRequest) {
 
   // Le proxy ne remplace pas currentSession() dans les layouts/routes : il ne
   // fait qu'éviter une requête base pour un visiteur manifestement anonyme.
-  const protege = pathname.startsWith('/campus') || pathname.startsWith('/direction');
+  // L'ancien `/campus/checkout/<id>` ne demande plus de session : il ne fait
+  // que rediriger vers la page publique `/achat/<id>`.
+  const protege =
+    (pathname.startsWith('/campus') && !pathname.startsWith('/campus/checkout/')) ||
+    pathname.startsWith('/direction');
   if (protege) {
     const hasSessionCookie = Boolean(request.cookies.get('davar_session')?.value);
     if (!hasSessionCookie) {
@@ -95,6 +99,7 @@ export const config = {
     '/api/campus/transcrire',
     '/api/chariow/pulse',
     '/api/flutterwave/webhook',
+    '/api/fedapay/webhook',
     '/api/direction/:path*',
     '/campus/checkout/:path*',
     '/campus/:path*',

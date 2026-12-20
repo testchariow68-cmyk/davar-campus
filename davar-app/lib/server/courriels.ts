@@ -13,11 +13,11 @@
  * été un e-mail dans le prototype. Le message de sécurité du code PIN est
  * ajouté à part : il ne remplace aucun scénario pédagogique.
  *
- * Décision du propriétaire : l'achat est confirmé par Chariow, pas par nous.
- * Notre e-mail d'achat ne répétait donc que ce que Chariow avait déjà dit.
- * À la place, la plateforme envoie `acces-ouvert` : le message que le
- * prototype a écrit (`access_open`) sans jamais l'envoyer, et qui dit
- * exactement ce qu'elle fait — vérifier, ouvrir, laisser étudier.
+ * Une vente est confirmée par le prestataire choisi (FedaPay pour la voie
+ * active), pas par un retour de navigateur. La plateforme envoie ensuite
+ * `acces-ouvert` ou le lien d'activation : le message que le prototype a écrit
+ * (`access_open`) sans jamais l'envoyer, et qui dit exactement ce qu'elle fait —
+ * vérifier, ouvrir, laisser étudier.
  */
 import type { Db } from './auth-core';
 import { notifier } from './notifications.ts';

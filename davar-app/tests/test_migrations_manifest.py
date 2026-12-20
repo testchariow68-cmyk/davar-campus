@@ -16,6 +16,7 @@ DDL_PATTERNS = {
     'CREATE TABLE': r'^CREATE\s+TABLE\s+([a-z_]+)',
     'CREATE INDEX': r'^CREATE\s+INDEX\s+([a-z_]+)',
     'ALTER TABLE': r'^ALTER\s+TABLE\s+([a-z_]+)\s+ADD\s+COLUMN\s+([a-z_]+)',
+    'ALTER TABLE RENAME': r'^ALTER\s+TABLE\s+([a-z_]+)\s+RENAME\s+TO\s+([a-z_]+)',
     # La reprise additive de la migration 025 porte aussi des données
     # existantes : elles restent autorisées, sans DELETE/TRUNCATE ni DROP.
     'INSERT INTO': r'^INSERT\s+INTO\s+([a-z_]+)',
@@ -86,13 +87,20 @@ class MigrationsManifestTest(unittest.TestCase):
                 self.assertTrue(matched, f"{entry['file']} : DDL inattendu « {statement[:60]}… »")
             for table in entry['creates']:
                 self.assertIn(table, created, f"{entry['file']} ne crée pas {table}")
+            for table in entry.get('renames', []):
+                self.assertTrue(
+                    any(re.match(rf'^ALTER\s+TABLE\s+[a-z_]+\s+RENAME\s+TO\s+{table}\b', statement, re.I)
+                        for statement in ddl),
+                    f"{entry['file']} ne renomme pas vers {table}",
+                )
 
     def test_migrations_are_disjoint_and_keep_every_legacy_table(self):
         entries = manifest_entries()
         self.assertGreaterEqual(len(entries), 4)
         created = [table for entry in entries for table in entry['creates']]
+        renamed = [table for entry in entries for table in entry.get('renames', [])]
         self.assertEqual(len(created), len(set(created)), 'deux migrations créent la même table')
-        self.assertEqual(len(set(created)), manifest_json()['expectedTableCount'])
+        self.assertEqual(len(set(created)) + len(set(renamed)), manifest_json()['expectedTableCount'])
 
 
 if __name__ == '__main__':

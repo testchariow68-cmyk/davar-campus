@@ -2,11 +2,11 @@
  * de la cible choisie. Lecture seule par défaut ; toute écriture exige --apply.
  *
  * POURQUOI CE SCRIPT EXISTE
- * Tant que le webhook Chariow n'est pas activé et éprouvé sur une vraie vente,
- * l'accès automatique n'est PAS prouvé. Ce script est le pont opérationnel
- * honnête : le propriétaire attribue lui-même l'accès à un acheteur réel, avec
- * une trace (`staff_grant`), sans attendre le Pulse. Il ne remplace pas le
- * webhook : il évite simplement de faire attendre un étudiant qui a payé.
+ * Tant que la voie FedaPay n'est pas testée sur le staging, l'accès automatique
+ * ne doit pas être annoncé comme déployé. Ce script reste le pont opérationnel
+ * de secours : le propriétaire attribue lui-même l'accès à un acheteur réel,
+ * avec une trace (`staff_grant`), sans contourner la confirmation de l'e-mail.
+ * Il ne remplace pas le webhook signé.
  *
  * GARDE-FOUS
  *   - cible explicite : DAVAR_OPS_TARGET=staging (défaut) | production ;
@@ -17,8 +17,8 @@
  *     sinon le script explique quoi faire, et n'écrit rien ;
  *   - un compte suspendu est refusé ;
  *   - attribution idempotente (`ON CONFLICT DO NOTHING`) et tracée ;
- *   - le catalogue refuse de PUBLIER une formation sans lien d'achat Chariow :
- *     une formation visible mais non achetable serait un mensonge à l'étudiant ;
+ *   - le catalogue refuse de PUBLIER une formation sans leçon : la page FedaPay
+ *     serait visible mais l'étudiant paierait pour une page vide ;
  *   - `--prune` retire du catalogue ce qui n'est plus déclaré dans
  *     `lib/trainings.ts`. Une formation déjà achetée n'est JAMAIS supprimée :
  *     elle est seulement dépubliée, car une vente est une pièce comptable.
@@ -100,17 +100,17 @@ const productIdFromUrl = (link) => (link?.match(/\/prd_[a-z0-9]+\//i) ?? [])[0]?
 const db = createClient({ url, authToken });
 
 async function list() {
-  const trainings = await db.execute('SELECT id,title,price_cfa,published,chariow_product_id,buy_url FROM trainings ORDER BY price_cfa DESC');
+  const trainings = await db.execute('SELECT id,title,price_cfa,published,chariow_product_id FROM trainings ORDER BY price_cfa DESC');
   console.log('\nFormations en base :');
   for (const row of trainings.rows)
-    console.log(`  ${String(row.id).padEnd(16)} ${String(row.title).slice(0, 44).padEnd(46)} ${String(row.price_cfa).padStart(6)} FCFA  pub=${row.published}  ${row.chariow_product_id ?? '— aucun produit Chariow'}`);
+    console.log(`  ${String(row.id).padEnd(16)} ${String(row.title).slice(0, 44).padEnd(46)} ${String(row.price_cfa).padStart(6)} FCFA  pub=${row.published}  page=/achat/${row.id}${row.chariow_product_id ? ' · Chariow historique' : ''}`);
   const counts = await db.execute(`SELECT
     (SELECT COUNT(*) FROM users) AS users,
     (SELECT COUNT(*) FROM users WHERE email_verified_at_ms IS NOT NULL) AS verified,
     (SELECT COUNT(*) FROM enrollments) AS enrollments,
     (SELECT COUNT(*) FROM verified_purchases) AS purchases`);
   const c = counts.rows[0];
-  console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes Chariow vérifiées : ${c.purchases}`);
+  console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes vérifiées : ${c.purchases}`);
   console.log('\nRappel : un compte ne peut se créer que si l’envoi d’e-mails est configuré');
   console.log('(Brevo en production). Sans cela, l’inscription est refusée — volontairement.');
 }
@@ -140,13 +140,15 @@ async function catalog() {
   console.log('\nCatalogue déclaré dans lib/trainings.ts :');
   const rows = [];
   for (const training of TRAININGS) {
+    // Le lien public actif est `/achat/<id>` ; le champ buy_url et le produit
+    // Chariow sont seulement relus pour ne pas perdre l'historique déjà saisi.
     const buyUrl = training.chariowUrl ?? null;
     const productId = productIdFromUrl(buyUrl);
     const existing = await db.execute({ sql: 'SELECT id,published,buy_url,chariow_product_id FROM trainings WHERE id=?', args: [training.id] });
     rows.push({ training, buyUrl, productId, existing: existing.rows[0] });
     const state = existing.rows.length ? 'déjà en base' : 'à créer';
     console.log(`  ${training.id.padEnd(16)} ${training.title.slice(0, 42).padEnd(44)} ${String(training.price).padStart(6)} FCFA  ${state}`);
-    if (!buyUrl) console.log(`      ⚠ aucun lien d’achat Chariow → la formation restera NON publiée (invisible des étudiants)`);
+    console.log(`      ✓ page publique FedaPay : /achat/${training.id}`);
     const lecons = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.training_id=?`,
       args: [training.id],
@@ -159,15 +161,15 @@ async function catalog() {
   const declaredIds = rows.map((row) => row.training.id);
   let created = 0, updated = 0, keptDraft = 0, pruned = 0, unpublished = 0;
   for (const { training, buyUrl, productId, existing } of rows) {
-    // Deux conditions pour ouvrir une formation : un lien d'achat ET au moins une
-    // leçon. La seconde évite de vendre une page vide — la même règle est appliquée
-    // dans l'Espace Direction, pour que les deux chemins disent la même chose.
+    // Une seule condition pour ouvrir une formation : au moins une leçon.
+    // La page publique FedaPay est dérivée de l'identifiant serveur ; aucun lien
+    // Chariow externe ne doit être requis pour publier.
     const lecons = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.training_id=?`,
       args: [training.id],
     });
     const aDuContenu = Number(lecons.rows[0]?.n) > 0;
-    const publish = buyUrl && aDuContenu ? 1 : 0;
+    const publish = aDuContenu ? 1 : 0;
     if (!publish) keptDraft += 1;
     await db.execute({
       sql: `INSERT INTO trainings(id,title,price_cfa,chariow_product_id,published,description,buy_url)
@@ -200,7 +202,7 @@ async function catalog() {
       }
     }
   }
-  console.log(`\nCatalogue importé : ${created} créée(s), ${updated} mise(s) à jour, ${keptDraft} laissée(s) non publiée(s) faute de lien d’achat.`);
+  console.log(`\nCatalogue importé : ${created} créée(s), ${updated} mise(s) à jour, ${keptDraft} laissée(s) non publiée(s) faute de leçon.`);
   if (flag('prune')) console.log(`Nettoyage : ${pruned} retirée(s), ${unpublished} dépubliée(s) (car déjà achetée(s)).`);
   else console.log('Astuce : ajoutez --prune pour retirer du catalogue ce qui n’est plus déclaré dans lib/trainings.ts.');
 }

@@ -27,8 +27,9 @@ try {
     console.log(`${row.type} ${row.name} ddl_sha256_prefix=${hash}`);
   }
   const required=['schema_migrations','users','sessions','trainings','verified_purchases',
-    'pulse_deliveries','enrollments','payment_intents','payment_events'];
-  console.log('tables attendues absentes :',required.filter(n=>!result.rows.some(r=>r.type==='table' && r.name===n)).join(', ')||'(aucune)');
+    'pulse_deliveries','enrollments','payment_intents_legacy','payment_events_legacy',
+    'payment_intents','payment_events'];
+  console.log('tables attendues (FedaPay + historique conservé) absentes :',required.filter(n=>!result.rows.some(r=>r.type==='table' && r.name===n)).join(', ')||'(aucune)');
 } catch {
   console.error('REFUS : inventaire impossible (aucune migration effectuée)');process.exitCode=1;
 } finally {client.close();}

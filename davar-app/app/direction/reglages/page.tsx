@@ -5,7 +5,8 @@ import { PaiementAdmin } from '@/components/direction/PaiementAdmin';
 import { ReglagesAdmin } from '@/components/direction/ReglagesAdmin';
 import { sessionProprietaire } from '@/lib/server/direction-access';
 import { apparenceChoisie } from '@/lib/server/apparence';
-import { lireReglages } from '@/lib/server/settings';
+import { lireReglages, reglagesSansSecrets } from '@/lib/server/settings';
+import { lireClesPaiement } from '@/lib/server/paiement';
 import { lireMotivations } from '@/lib/server/motivations';
 import { abonnements, totalParPlateforme } from '@/lib/server/social';
 
@@ -16,13 +17,23 @@ export const metadata = { title: 'Configuration — Direction' };
 export default async function ReglagesPage() {
   const proprietaire = await sessionProprietaire();
   if (!proprietaire) redirect('/direction');
-  const [reglages, apparence, suivis, totaux, motivations] = await Promise.all([
+  const [reglages, apparence, suivis, totaux, motivations, paiement] = await Promise.all([
     lireReglages(proprietaire.db),
     apparenceChoisie(proprietaire.db),
     abonnements(proprietaire.db, 100),
     totalParPlateforme(proprietaire.db),
     lireMotivations(proprietaire.db),
+    lireClesPaiement(proprietaire.db),
   ]);
+  const reglagesClient = reglagesSansSecrets(reglages);
+  const paiementInitial = {
+    ...reglagesClient,
+    'paiement.fedapay.actif': reglages['paiement.fedapay.actif'] ?? '0',
+    'paiement.fedapay.environnement': paiement.environnement ?? 'sandbox',
+    'paiement.fedapay.cleConfiguree': paiement.cle ? '1' : '0',
+    'paiement.fedapay.publiqueConfiguree': paiement.clePublique ? '1' : '0',
+    'paiement.fedapay.webhookConfigure': paiement.secretWebhook ? '1' : '0',
+  };
 
   return (
     <>
@@ -34,10 +45,10 @@ export default async function ReglagesPage() {
       </div>
       <ApparenceAdmin paletteInitiale={apparence.palette} couleursInitiales={apparence.couleurs} />
       <div className="mt16" />
-      <ReglagesAdmin initiaux={reglages} />
+      <ReglagesAdmin initiaux={reglagesClient} />
 
       <div className="mt16" />
-      <PaiementAdmin initiaux={reglages} />
+      <PaiementAdmin initiaux={paiementInitial} />
 
       <div className="mt16" />
       <MotivationsAdmin initial={motivations} />

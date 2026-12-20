@@ -24,6 +24,7 @@ test('les familles sensibles sont coupées avant les routes, pas le campus étud
   assert.equal(isQuotaSensitivePath('/api/campus/transcrire'), true);
   assert.equal(isQuotaSensitivePath('/api/chariow/pulse'), true);
   assert.equal(isQuotaSensitivePath('/api/flutterwave/webhook'), true);
+  assert.equal(isQuotaSensitivePath('/api/fedapay/webhook'), true);
   assert.equal(isQuotaSensitivePath('/campus'), false);
   assert.equal(isQuotaSensitivePath('/direction'), true);
   assert.equal(isQuotaSensitivePath('/api/direction/export'), true);
@@ -113,11 +114,12 @@ test('les corps annoncés trop lourds sont rejetés avant lecture du flux', () =
   assert.equal(declaredBodyLimitForPath('/api/campus/assistant'), 64 * 1024);
   assert.equal(declaredBodyLimitForPath('/api/chariow/pulse'), 64 * 1024);
   assert.equal(declaredBodyLimitForPath('/api/flutterwave/webhook'), 64 * 1024);
+  assert.equal(declaredBodyLimitForPath('/api/fedapay/webhook'), 64 * 1024);
   assert.equal(declaredBodyLimitForPath('/api/auth/login'), 1024 * 1024);
   assert.equal(declaredBodyLimitForPath('/campus'), null);
-  const flutterwave = readFileSync(new URL('../app/api/flutterwave/webhook/route.ts', import.meta.url), 'utf8');
-  assert.match(flutterwave, /readBoundedText/);
-  assert.match(flutterwave, /64 \* 1024/);
+  const fedapay = readFileSync(new URL('../app/api/fedapay/webhook/route.ts', import.meta.url), 'utf8');
+  assert.match(fedapay, /readBoundedText/);
+  assert.match(fedapay, /64 \* 1024/);
 });
 
 test('le proxy conserve le verrou cookie pour campus/direction', () => {

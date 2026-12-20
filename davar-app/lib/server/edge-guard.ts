@@ -45,7 +45,12 @@ function classePourPath(pathname: string): ClasseLimite | null {
   if (pathname === '/api/payments/checkout' || pathname.startsWith('/campus/checkout/')) return 'payment';
   if (pathname === '/api/campus/assistant' || pathname === '/api/campus/transcrire') return 'ai';
   if (pathname === '/direction' || pathname.startsWith('/direction/') || pathname.startsWith('/api/direction/')) return 'staff';
-  if (pathname === '/api/chariow/pulse' || pathname === '/api/flutterwave/webhook') return 'webhook';
+  if (
+    pathname === '/api/chariow/pulse' ||
+    pathname === '/api/flutterwave/webhook' ||
+    pathname === '/api/fedapay/webhook'
+  )
+    return 'webhook';
   return null;
 }
 
@@ -62,7 +67,12 @@ export function isQuotaSensitivePath(pathname: string): boolean {
 export function declaredBodyLimitForPath(pathname: string): number | null {
   if (pathname === '/api/campus/transcrire') return 8 * 1024 * 1024;
   if (pathname === '/api/campus/assistant') return 64 * 1024;
-  if (pathname === '/api/chariow/pulse' || pathname === '/api/flutterwave/webhook') return 64 * 1024;
+  if (
+    pathname === '/api/chariow/pulse' ||
+    pathname === '/api/flutterwave/webhook' ||
+    pathname === '/api/fedapay/webhook'
+  )
+    return 64 * 1024;
   if (pathname.startsWith('/api/auth/') || pathname === '/api/payments/checkout') return 1 * 1024 * 1024;
   return null;
 }

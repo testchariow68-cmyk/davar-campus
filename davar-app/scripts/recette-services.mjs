@@ -16,8 +16,9 @@
  *                 ligne, et le jeton est accepté (un envoi avec une adresse
  *                 invalide est refusé APRÈS la vérification du jeton). L'envoi
  *                 réel n'a lieu que si vous le demandez : `--email vous@exemple.com`.
- *   5. CHARIOW  — l'état du drapeau et la présence des quatre valeurs. Aucun
- *                 appel au marchand : la recette Pulse se fait à la main, plus tard.
+ *   5. FEDAPAY  — présence des trois bindings privés et du mode sandbox/live.
+ *                 Aucun paiement n'est lancé : la recette réelle se fait avec
+ *                 une transaction sandbox contrôlée, puis le webhook signé.
  *
  *   6. ASSISTANTS — la clé Groq sert DEUX choses : les réponses de l'assistant et
  *                 la transcription des avis dictés. On la vérifie par la liste des
@@ -135,7 +136,7 @@ async function verifierBase() {
     // depuis un AUTRE fichier se voit immédiatement.
     const migrations = await db.execute('SELECT version, checksum FROM schema_migrations ORDER BY version DESC LIMIT 1');
     const version = Number(migrations.rows[0]?.version ?? 0);
-    controler('les migrations sont appliquées', version >= 33, `dernière version ${version || 'aucune'} — le manifeste en attend 33`);
+    controler('les migrations sont appliquées', version >= 35, `dernière version ${version || 'aucune'} — le manifeste en attend 35`);
     const dossier = new URL('../turso/migrations/', import.meta.url);
     const fichier = readdirSync(dossier).find((nom) => nom.startsWith(`${String(version).padStart(3, '0')}_`));
     const empreinte = fichier
@@ -334,21 +335,31 @@ async function verifierEmails() {
   }
 }
 
-/* ------------------------------------------------------------- 5. Chariow */
+/* ------------------------------------------------------------- 5. FedaPay */
 
-function verifierChariow() {
-  console.log('\n5. VENTE CHARIOW (PULSE)');
-  for (const nom of ['CHARIOW_PULSE_SECRET', 'CHARIOW_PULSE_ID', 'CHARIOW_API_KEY', 'CHARIOW_STORE_ID'])
+function verifierFedaPay() {
+  console.log('\n5. VENTE FEDAPAY (CHECKOUT + WEBHOOK)');
+  const environnement = (process.env.FEDAPAY_ENVIRONMENT ?? '').trim().toLowerCase();
+  for (const nom of ['FEDAPAY_API_KEY', 'FEDAPAY_PUBLIC_KEY', 'FEDAPAY_WEBHOOK_SECRET'])
     console.log(`   ${etat(nom)}`);
-  const actif = (process.env.CHARIOW_ENABLE_PULSE ?? 'false').trim() === 'true';
-  console.log(`   CHARIOW_ENABLE_PULSE : ${actif ? 'true' : 'false'}`);
-  const toutes = ['CHARIOW_PULSE_SECRET', 'CHARIOW_PULSE_ID', 'CHARIOW_API_KEY', 'CHARIOW_STORE_ID'].every(posee);
-  if (!toutes) console.log('   → en attente : le webhook reste fermé, aucune livraison ne peut être perdue.');
-  if (toutes && !actif)
-    console.log('   → prêt mais FERMÉ, et c’est voulu : la recette sur le compte marchand vient d’abord.');
-  if (actif)
-    console.log('   → OUVERT : chaque livraison reçue est vérifiée par signature puis relue chez le marchand.');
-  console.log('   Aucun appel au marchand n’a été fait par cette recette.');
+  console.log(`   FEDAPAY_ENVIRONMENT : ${environnement || 'ABSENT'}`);
+
+  const secrets = ['FEDAPAY_API_KEY', 'FEDAPAY_PUBLIC_KEY', 'FEDAPAY_WEBHOOK_SECRET'];
+  const toutes = secrets.every(posee);
+  if (!toutes) {
+    console.log('   → en attente : Checkout.js et le webhook restent fermés, aucun accès ne peut être accordé.');
+    return;
+  }
+  controler(
+    'le mode FedaPay est explicite',
+    environnement === 'sandbox' || environnement === 'live',
+    'attendu : sandbox ou live'
+  );
+  if (environnement === 'sandbox' || environnement === 'live') {
+    console.log('   → bindings présents. Aucun paiement n’a été lancé par cette recette.');
+    console.log('   → prochaine preuve : transaction sandbox, webhook signé, relecture serveur et rejeu idempotent.');
+    console.log('   → l’activation finale reste le réglage « paiement.fedapay.actif » de la Direction.');
+  }
 }
 
 /* ----------------------------------------- 6. assistants et dictée vocale */
@@ -497,7 +508,7 @@ verifierClesInternes();
 await verifierBase();
 await verifierStockage();
 await verifierEmails();
-verifierChariow();
+verifierFedaPay();
 await verifierAssistants();
 
 console.log(

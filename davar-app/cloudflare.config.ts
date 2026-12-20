@@ -99,6 +99,13 @@ export default defineConfig({
       TURNSTILE_SECRET_KEY: bindings.secret(),
       TURNSTILE_ALLOWED_HOSTNAMES: bindings.text((process.env.DAVAR_TURNSTILE_ALLOWED_HOSTNAMES ?? process.env.TURNSTILE_ALLOWED_HOSTNAMES ?? '').trim()),
       SECURITY_EVENT_PEPPER: bindings.secret(),
+      // FedaPay : l'API et le secret de signature restent dans les bindings
+      // Cloudflare. Le mode et la clé publique ne sont pas des valeurs du dépôt.
+      // La voie reste fermée tant que le réglage Direction n'est pas activé.
+      FEDAPAY_ENVIRONMENT: bindings.text((process.env.DAVAR_FEDAPAY_ENVIRONMENT ?? 'sandbox').trim() || 'sandbox'),
+      FEDAPAY_API_KEY: bindings.secret(),
+      FEDAPAY_PUBLIC_KEY: bindings.secret(),
+      FEDAPAY_WEBHOOK_SECRET: bindings.secret(),
       // Rate limits mémoire avant Turso/fournisseur : aucun Durable Object,
       // aucune écriture de compteur. Les seuils sont des réglages non secrets.
       EDGE_AUTH_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_AUTH_REQUESTS_PER_MINUTE ?? '60').trim() || '60'),

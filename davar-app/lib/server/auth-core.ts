@@ -784,8 +784,9 @@ export async function revokeSession(db: Db, token: string): Promise<void> {
 /* ------------------------------------------- rattachement des achats vérifiés */
 
 /**
- * Attribue les formations déjà payées (ventes Chariow vérifiées par webhook) à un
- * compte dont l'e-mail est CONFIRMÉ. Idempotent : jamais de doublon d'inscription.
+ * Attribue les formations déjà payées (reçus vérifiés par FedaPay, ou
+ * historique Chariow conservé) à un compte dont l'e-mail est CONFIRMÉ.
+ * Idempotent : jamais de doublon d'inscription.
  */
 export async function claimPurchasesForVerifiedUser(db: Db, userId: string, now = Date.now()): Promise<number> {
   const result = await db.execute({

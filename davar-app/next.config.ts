@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: coreSecurityHeaders },
       ...[
+        '/achat/:path*',
         '/campus/:path*',
         '/direction/:path*',
         '/api/auth/:path*',
@@ -35,6 +36,7 @@ const nextConfig: NextConfig = {
         '/api/internal/:path*',
         '/api/chariow/:path*',
         '/api/flutterwave/:path*',
+        '/api/fedapay/:path*',
         '/api/transfert/:path*',
       ].map((source) => ({ source, headers: [privateNoStore, privateRobots] })),
       {

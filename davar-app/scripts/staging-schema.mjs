@@ -265,8 +265,16 @@ const MIGRATIONS = [
     ddl: 3, // journal de défense chaîné + deux index de lecture
     creates: ['security_events'],
   },
+  {
+    version: 35,
+    file: '035_fedapay_checkout.sqlite.sql',
+    sha256: '803b127fc10442ad8fe51359fa115d43f52efc030e83670164af02a5f7301c8a',
+    ddl: 7, // renommages conservateurs, nouvelles tables, reprise historique et index invité
+    creates: [],
+    renames: ['payment_events_legacy', 'payment_intents_legacy'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 62; // 034 ajoute le journal de défense
+const EXPECTED_TABLE_COUNT = 64; // 035 conserve les deux tables historiques et recrée les deux tables opérationnelles
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];
@@ -309,12 +317,15 @@ function reviewed(migration) {
   if (ddl.length !== migration.ddl) throw Error(`REFUS : ${migration.file} — ${ddl.length} DDL au lieu de ${migration.ddl}`);
   for (const statement of ddl) {
     if (FORBIDDEN.test(statement)) throw Error('REFUS : instruction destructive détectée');
-    if (!/^(CREATE\s+(TABLE|INDEX)\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+ADD\s+COLUMN\s+[a-z_]+|INSERT\s+INTO\s+[a-z_]+\b|UPDATE\s+[a-z_]+\s+SET\b)/i.test(statement))
+    if (!/^(CREATE\s+(TABLE|INDEX)\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+ADD\s+COLUMN\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+RENAME\s+TO\s+[a-z_]+|INSERT\s+INTO\s+[a-z_]+\b|UPDATE\s+[a-z_]+\s+SET\b)/i.test(statement))
       throw Error(`REFUS : instruction inattendue dans ${migration.file}`);
   }
-  for (const table of migration.creates)
+  for (const table of migration.creates ?? [])
     if (!ddl.some(s => new RegExp(`^CREATE\\s+TABLE\\s+${table}\\b`,'i').test(s)))
       throw Error(`REFUS : ${migration.file} ne crée pas ${table}`);
+  for (const table of migration.renames ?? [])
+    if (!ddl.some(s => new RegExp(`^ALTER\\s+TABLE\\s+[a-z_]+\\s+RENAME\\s+TO\\s+${table}\\b`,'i').test(s)))
+      throw Error(`REFUS : ${migration.file} ne renomme pas vers ${table}`);
   return {sql: statements.filter(s => !pragmaLike(s)), hash, ddl: ddl.length};
 }
 function pragmaLike(statement) {return /^PRAGMA\b/i.test(statement);}
@@ -378,7 +389,10 @@ try {
     const after = await client.execute(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
     const names = after.rows.map(row => String(row.name));
-    const expected = MIGRATIONS.flatMap(migration => migration.creates);
+    const expected = [
+      ...MIGRATIONS.flatMap(migration => migration.creates ?? []),
+      ...MIGRATIONS.flatMap(migration => migration.renames ?? []),
+    ];
     if (names.length !== EXPECTED_TABLE_COUNT || expected.some(name => !names.includes(name)))
       throw Error('Contrôle post-migration à examiner');
     const receipt = await client.execute('SELECT version, checksum FROM schema_migrations ORDER BY version');
