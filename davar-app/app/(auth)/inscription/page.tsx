@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { SignupForm } from '@/components/SignupForm';
-import { currentUser } from '@/lib/server/auth';
+import { currentSession } from '@/lib/server/auth';
+import { routeApresConnexion } from '@/lib/role-route';
 import { mailerConfigured } from '@/lib/server/mailer';
 import { openDb } from '@/lib/server/turso';
 import { isDevelopment } from '@/lib/server/http';
@@ -16,7 +17,8 @@ export const dynamic = 'force-dynamic';
  * formulaire qui les porte, exactement comme vSignup dans le prototype.
  */
 export default async function InscriptionPage() {
-  if (await currentUser()) redirect('/campus');
+  const session = await currentSession();
+  if (session) redirect(routeApresConnexion(session.reel.role));
 
   let configured = true;
   try {

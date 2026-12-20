@@ -6,6 +6,7 @@ import { EmpreinteConnexion } from './EmpreinteConnexion';
 import Link from 'next/link';
 import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
 import { TurnstileWidget } from './TurnstileWidget';
+import { routeApresConnexion } from '@/lib/role-route';
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
@@ -92,7 +93,7 @@ export function LoginForm({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json().catch(() => ({}))) as { error?: string };
+      const result = (await response.json().catch(() => ({}))) as { error?: string; role?: string };
       if (!response.ok) {
         setTurnstileToken('');
         setTurnstileResetKey((value) => value + 1);
@@ -100,7 +101,7 @@ export function LoginForm({
         setUnverified(result.error === 'email_not_verified');
         return;
       }
-      router.replace('/campus');
+      router.replace(routeApresConnexion(result.role));
       router.refresh();
     } catch {
       setError(MESSAGES.unavailable);

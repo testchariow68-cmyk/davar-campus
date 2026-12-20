@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       passwordAdapter()
     );
     await setSessionCookie(session.token, session.expiresAtMs);
-    return jsonNoStore({ ok: true, displayName: session.user.displayName });
+    return jsonNoStore({ ok: true, displayName: session.user.displayName, role: session.user.role });
   } catch (error) {
     if (error instanceof AuthError)
       return jsonNoStore(

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/LoginForm';
-import { currentUser } from '@/lib/server/auth';
+import { currentSession } from '@/lib/server/auth';
+import { routeApresConnexion } from '@/lib/role-route';
 import { openDb } from '@/lib/server/turso';
 import { sensitiveSecurityConfig } from '@/lib/server/security';
 
@@ -8,7 +9,8 @@ export const metadata = { title: 'Connexion — Davar Académie Campus' };
 export const dynamic = 'force-dynamic';
 
 export default async function ConnexionPage() {
-  if (await currentUser()) redirect('/campus');
+  const session = await currentSession();
+  if (session) redirect(routeApresConnexion(session.reel.role));
 
   let configured = true;
   try {

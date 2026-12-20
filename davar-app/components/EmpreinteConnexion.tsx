@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from './campus/Icon';
+import { routeApresConnexion } from '@/lib/role-route';
 import {
   base64urlVersOctets,
   capacite,
@@ -79,7 +80,7 @@ export function EmpreinteConnexion() {
           },
         }),
       });
-      const details = (await envoi.json().catch(() => ({}))) as { error?: string };
+      const details = (await envoi.json().catch(() => ({}))) as { error?: string; role?: string };
       if (!envoi.ok) {
         if (!silencieux) {
           setMessage(
@@ -90,7 +91,7 @@ export function EmpreinteConnexion() {
         }
         return;
       }
-      router.replace('/campus');
+      router.replace(routeApresConnexion(details.role));
       router.refresh();
     } catch {
       if (!silencieux) setMessage('Vérification biométrique non reconnue ou annulée.');

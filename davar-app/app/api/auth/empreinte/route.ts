@@ -69,7 +69,8 @@ export async function POST(request: Request) {
     try {
       const session = await createSession(db, userId, Date.now(), undefined, await deviceHashForRequest());
       await setSessionCookie(session.token, session.expiresAtMs);
-      return jsonNoStore({ ok: true });
+      const compte = await db.execute({ sql: 'SELECT role FROM users WHERE id = ? LIMIT 1', args: [userId] });
+      return jsonNoStore({ ok: true, role: String(compte.rows[0]?.role ?? 'student') });
     } catch (error) {
       if (error instanceof AuthError)
         return jsonNoStore({ error: error.code }, httpStatusForAuthError(error.code));
