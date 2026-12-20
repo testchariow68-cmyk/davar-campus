@@ -54,7 +54,25 @@ npm run rehearsal:staging
 La répétition staging utilise une base temporaire locale et ne réalise aucune
 écriture distante.
 
-## 2. Parcours FedaPay
+## 2. Protection anti-robot Cloudflare
+
+En dehors du développement, DAVAR exige Turnstile pour la connexion, l'inscription et la
+réinitialisation. Le widget doit être créé dans le compte Cloudflare qui porte le Worker, avec
+l'hôte public exact (actuellement `campus-davar.davaracademie.workers.dev`) et le mode géré.
+
+Renseigner ensuite localement, sans jamais les transmettre dans le chat :
+
+```text
+TURNSTILE_SITE_KEY=...
+TURNSTILE_SECRET_KEY=...
+TURNSTILE_ALLOWED_HOSTNAMES=campus-davar.davaracademie.workers.dev
+```
+
+La clé publique est injectée dans le Worker comme binding texte ; le secret est envoyé comme
+secret chiffré. Une nouvelle publication est nécessaire après l'ajout des clés. Sans les deux,
+le serveur refuse fermé — il ne laisse pas passer une connexion sans contrôle.
+
+## 3. Parcours FedaPay
 
 1. Une page de vente externe ouvre `https://<domaine>/achat/<identifiant>`.
    L'identifiant désigne seulement la formation ; le prix n'est jamais accepté
@@ -98,7 +116,7 @@ Il faudra remplacer `<domaine-public-DAVAR>` par le domaine HTTPS réellement
 publié avant de copier le lien dans la page de vente. Tant que la formation n'est
 pas publiée avec au moins une leçon sur la base ciblée, ce lien doit rester fermé.
 
-## 3. Configuration privée FedaPay
+## 4. Configuration privée FedaPay
 
 Ne jamais mettre une valeur réelle dans Git, dans une URL ou dans un composant
 client. Poser les bindings/secrets hors dépôt :
@@ -123,7 +141,7 @@ La voie reste fermée tant que les éléments suivants ne sont pas tous réunis 
 - clé API, clé publique et secret webhook disponibles ;
 - migrations 035 (paiement) et 036 (limite appareils) appliquées sur la base ciblée.
 
-## 4. Migration et base
+## 5. Migration et base
 
 La migration `turso/migrations/035_fedapay_checkout.sqlite.sql` :
 
@@ -139,7 +157,7 @@ Ordre staging obligatoire : inventaire en lecture seule, revue du manifeste,
 confirmation opérateur explicite, migration, puis nouvelle vérification de
 l'idempotence. Ne pas appliquer `turso/schema.sql` historique.
 
-## 5. Recette sandbox obligatoire
+## 6. Recette sandbox obligatoire
 
 À faire avec les bindings sandbox réels, sans secret dans le dépôt :
 
@@ -165,7 +183,7 @@ l'idempotence. Ne pas appliquer `turso/schema.sql` historique.
 Après cette recette seulement, décider avec le propriétaire si l'environnement
 peut passer de `sandbox` à `live`.
 
-## 6. Sécurité et limites assumées
+## 7. Sécurité et limites assumées
 
 - Les routes sensibles vérifient l'origine, le corps borné, le honeypot/Turnstile
   selon la configuration et les limites de débit ; les webhooks FedaPay sont aussi
@@ -179,7 +197,7 @@ peut passer de `sandbox` à `live`.
 - Cloudflare Access, s'il est posé, concerne le périmètre staff et ne doit jamais
   bloquer les étudiants.
 
-## 7. Chariow historique et modules inactifs
+## 8. Chariow historique et modules inactifs
 
 Les anciennes livraisons Chariow, leurs reçus et leurs identifiants restent
 lisibles pour l'historique et le rapprochement. Ils ne sont pas nécessaires à une
@@ -191,7 +209,7 @@ Les modules Flutterwave, MoneyFusion et CinetPay sont également archivés/inert
 La présence de leur code ou de colonnes historiques n'est pas une preuve de
 branchement marchand.
 
-## 8. Déploiement : conditions de sortie
+## 9. Déploiement : conditions de sortie
 
 Ne pas annoncer le lancement avant de disposer de toutes les preuves suivantes :
 
