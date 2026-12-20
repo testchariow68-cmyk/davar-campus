@@ -24,7 +24,7 @@ Script réelle et aucun déploiement Cloudflare n'ont été exécutés dans cett
 | Authentification Turso, session, e-mail | ✅ code et tests locaux | valider le relais Apps Script réel |
 | Catalogue et contenu | ✅ publication conditionnée à au moins une leçon | charger/revoir le catalogue de staging |
 | Page publique `/achat/<id>` | ✅ code et build | vérifier avec une formation réelle publiée |
-| Checkout FedaPay | ✅ code local, voie fermée par défaut | bindings sandbox et transaction contrôlée |
+| Checkout FedaPay | ✅ code local, aucun moyen de paiement filtré par DAVAR | bindings sandbox et transaction contrôlée |
 | Webhook FedaPay signé | ✅ signature, relecture et idempotence locales | événement réel et rejeu sur staging |
 | Attribution guest/connecté | ✅ tests locaux | e-mail d'activation et base hébergée |
 | Journal Direction des ventes | ✅ fournisseur, preuve serveur, compte, attribution | vérifier les lignes après un achat sandbox |

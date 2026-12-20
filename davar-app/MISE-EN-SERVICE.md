@@ -63,8 +63,9 @@ La répétition staging utilise une base temporaire locale et ne réalise aucune
    devise `XOF`, puis crée une intention `pending`.
 3. DAVAR crée la transaction FedaPay. Le navigateur ne reçoit que l'identifiant
    de transaction, la clé publique et l'environnement `sandbox` ou `live`.
-4. Checkout.js FedaPay recueille les cartes et moyens de paiement disponibles.
-   DAVAR ne recueille ni numéro de carte ni numéro mobile.
+4. Checkout.js FedaPay recueille les moyens activés sur le compte marchand
+   (Mobile Money, cartes et autres moyens disponibles). DAVAR ne filtre pas le
+   moyen et ne recueille ni numéro de carte ni numéro mobile.
 5. Le callback navigateur renvoie vers `/achat/<identifiant>`, mais il n'est pas
    une preuve suffisante. Le serveur relit la transaction FedaPay et compare le
    statut, le montant, `XOF`, la référence métier et la formation.
@@ -76,6 +77,26 @@ La répétition staging utilise une base temporaire locale et ne réalise aucune
 
 Une réponse navigateur, une URL de retour ou une notification non signée ne peut
 jamais ouvrir seule un accès.
+
+### Lien à placer sur la page de vente ou le site
+
+Le lien public à placer sur le bouton « Acheter » est toujours :
+
+```text
+https://<domaine-public-DAVAR>/achat/<training-id>
+```
+
+`<training-id>` est l'identifiant de la formation publiée dans la table
+`trainings` (par exemple `t-orateur` dans le catalogue de référence), pas un
+identifiant produit Chariow comme `prd_…`. La page externe ne contient aucune
+clé FedaPay : elle ne fait que diriger vers cette page DAVAR. Le serveur crée
+ensuite la transaction et utilise la même page `/achat/<training-id>` comme URL
+de retour. Le webhook FedaPay reste une URL séparée :
+`https://<domaine-public-DAVAR>/api/fedapay/webhook`.
+
+Il faudra remplacer `<domaine-public-DAVAR>` par le domaine HTTPS réellement
+publié avant de copier le lien dans la page de vente. Tant que la formation n'est
+pas publiée avec au moins une leçon sur la base ciblée, ce lien doit rester fermé.
 
 ## 3. Configuration privée FedaPay
 

@@ -51,9 +51,9 @@ export function PaiementAdmin({ initiaux }: { initiaux: Record<string, string> }
         </span>
       </div>
       <p className="small muted mb16">
-        Le périmètre initial est le <b>Mobile Money</b>. FedaPay présente les moyens activés dans son checkout sécurisé ;
-        DAVAR ne collecte ni numéro de carte ni numéro mobile. Les montants, la devise et la formation sont toujours
-        relus dans le catalogue serveur.
+        FedaPay présente les moyens activés sur votre compte dans son checkout sécurisé : Mobile Money, cartes et
+        autres moyens disponibles. DAVAR ne filtre pas le moyen de paiement et ne collecte ni numéro de carte ni
+        numéro mobile. Les montants, la devise et la formation sont toujours relus dans le catalogue serveur.
       </p>
 
       <div className="eyebrow mb8">État des bindings serveur</div>
@@ -75,7 +75,7 @@ export function PaiementAdmin({ initiaux }: { initiaux: Record<string, string> }
           checked={actif === '1'}
           onChange={(evenement) => setActif(evenement.target.checked ? '1' : '0')}
         />
-        <span>Activer FedaPay après la recette sandbox Mobile Money et du webhook signé.</span>
+        <span>Activer FedaPay après la recette sandbox du moyen choisi et du webhook signé.</span>
       </label>
 
       <div className="banner info">
