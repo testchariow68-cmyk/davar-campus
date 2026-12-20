@@ -41,11 +41,11 @@ npm run rehearsal:staging
 
 | Contrôle | Résultat |
 |---|---:|
-| Suite Node | **312 tests réussis, 0 échec** |
+| Suite Node | **316 tests réussis, 0 échec** |
 | Schéma SQLite / manifeste | **25 tests réussis** |
 | TypeScript | réussi |
 | Build Next.js | réussi |
-| Répétition staging locale | **35 migrations, 64 tables, idempotence validée** |
+| Répétition staging locale | **36 migrations, 64 tables, idempotence validée** |
 | Base Turso distante | non exécutée |
 | Transaction FedaPay sandbox | non exécutée |
 | Webhook FedaPay marchand | non exécuté |
@@ -89,18 +89,18 @@ FEDAPAY_PUBLIC_KEY=...
 FEDAPAY_WEBHOOK_SECRET=...
 ```
 
-En Cloudflare, ces valeurs sont déclarées dans `cloudflare.config.ts`. La clé
-publique est envoyée uniquement à Checkout.js après que la voie a été activée ;
-la clé API et le secret webhook restent côté serveur. La configuration Direction
-n'affiche jamais les valeurs déjà posées : un champ vide signifie « conserver la
-valeur serveur ».
+En Cloudflare, ces quatre valeurs sont déclarées dans les bindings/secrets
+serveur (ou dans l'environnement d'exécution local de recette). La clé publique
+est envoyée uniquement à Checkout.js après que la voie a été activée ; la clé API
+et le secret webhook restent côté serveur. L'Espace Direction n'accepte aucun de
+ces secrets : il affiche seulement leur présence et permet d'activer la voie.
 
 La voie reste fermée tant que les éléments suivants ne sont pas tous réunis :
 
 - réglage Direction `paiement.fedapay.actif = 1` ;
 - environnement valide (`sandbox` ou `live`) ;
 - clé API, clé publique et secret webhook disponibles ;
-- migration 035 appliquée sur la base ciblée.
+- migrations 035 (paiement) et 036 (limite appareils) appliquées sur la base ciblée.
 
 ## 4. Migration et base
 
@@ -175,7 +175,7 @@ branchement marchand.
 Ne pas annoncer le lancement avant de disposer de toutes les preuves suivantes :
 
 - staging distinct de la production et hôte Turso attendu vérifié ;
-- migration 035 reçue et idempotente ;
+- migrations 035 et 036 reçues et idempotentes ;
 - e-mail Apps Script opérationnel ;
 - transaction FedaPay sandbox complète, webhook signé et rejeu validés ;
 - secrets posés uniquement dans les bindings privés ;

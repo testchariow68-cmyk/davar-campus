@@ -79,8 +79,15 @@ export function EmpreinteConnexion() {
           },
         }),
       });
+      const details = (await envoi.json().catch(() => ({}))) as { error?: string };
       if (!envoi.ok) {
-        if (!silencieux) setMessage('Vérification biométrique non reconnue ou annulée.');
+        if (!silencieux) {
+          setMessage(
+            details.error === 'device_limit_reached'
+              ? 'Deux appareils sont déjà connectés à ce compte. Déconnectez un ancien appareil, puis réessayez.'
+              : 'Vérification biométrique non reconnue ou annulée.'
+          );
+        }
         return;
       }
       router.replace('/campus');

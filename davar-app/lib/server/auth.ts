@@ -5,7 +5,7 @@
  */
 import { cookies } from 'next/headers';
 import { openDb } from './turso';
-import { resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
+import { hashToken, newToken, resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
 import { resoudreVueTest } from './vue-test-cookie';
@@ -13,6 +13,30 @@ import { resoudreVueTest } from './vue-test-cookie';
 export { isDevelopment };
 
 export const SESSION_COOKIE = 'davar_session';
+export const DEVICE_COOKIE = 'davar_device';
+const DEVICE_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+/**
+ * Identité opaque d'un navigateur/appareil. Le cookie brut reste dans le
+ * navigateur ; seule son empreinte SHA-256 est associée à une session.
+ * Cette identité sert à compter les appareils, pas à remplacer le jeton de
+ * session ni à collecter une empreinte biométrique.
+ */
+export async function deviceHashForRequest(): Promise<string> {
+  const jar = await cookies();
+  let token = jar.get(DEVICE_COOKIE)?.value ?? '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    token = newToken(32);
+    jar.set(DEVICE_COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: !isDevelopment(),
+      path: '/',
+      maxAge: DEVICE_COOKIE_MAX_AGE_SECONDS,
+    });
+  }
+  return hashToken(token);
+}
 
 /**
  * Secret servant de sel factice déterministe : il rend une adresse inconnue

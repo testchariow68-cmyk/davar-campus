@@ -1,6 +1,6 @@
 import { AuthError, httpStatusForAuthError, loginUser } from '@/lib/server/auth-core';
 import { clientIp, isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
-import { setSessionCookie } from '@/lib/server/auth';
+import { deviceHashForRequest, setSessionCookie } from '@/lib/server/auth';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
 import { passwordAdapter } from '@/lib/server/password-service';
@@ -24,6 +24,7 @@ export async function POST(request: Request) {
         password: typeof body.password === 'string' ? body.password : undefined,
         verifier: typeof body.verifier === 'string' ? body.verifier : undefined,
         ipHash: clientIp(request),
+        deviceHash: await deviceHashForRequest(),
       },
       passwordAdapter()
     );

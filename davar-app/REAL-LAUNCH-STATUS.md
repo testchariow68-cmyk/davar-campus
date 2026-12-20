@@ -29,7 +29,8 @@ Script réelle et aucun déploiement Cloudflare n'ont été exécutés dans cett
 | Attribution guest/connecté | ✅ tests locaux | e-mail d'activation et base hébergée |
 | Journal Direction des ventes | ✅ fournisseur, preuve serveur, compte, attribution | vérifier les lignes après un achat sandbox |
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
-| Turso staging/production | ⛔ non touché | inventaire, migration 035, contrôle distant |
+| Limitation appareils | ✅ deux appareils actifs par compte, mot de passe et empreinte confondus ; révocation explicite d’un ancien appareil | migration 036 à appliquer sur la base hébergée |
+| Turso staging/production | ⛔ non touché | inventaire, migrations 035–036, contrôle distant |
 | Cloudflare Workers | ⛔ non déployé | bindings, build cible et protection d'origine |
 
 ## Flux probant attendu
@@ -57,8 +58,9 @@ rejoué sans créer un deuxième accès.
 - La migration 035 conserve `payment_intents_legacy` et
   `payment_events_legacy`, puis crée les tables opérationnelles compatibles avec
   FedaPay et les acheteurs invités.
-- Le manifeste staging décrit **35 migrations** et **64 tables** et accepte les
-  renommages conservateurs de cette migration.
+- Le manifeste staging décrit **36 migrations** et **64 tables** ; la migration
+  036 ajoute l'empreinte d'appareil aux sessions sans créer de table ni supprimer
+  les sessions historiques.
 - Les secrets FedaPay ne ressortent jamais dans les réglages envoyés au client.
   La voie exige le drapeau Direction, le mode, la clé API, la clé publique et le
   secret de webhook.
@@ -73,11 +75,11 @@ rejoué sans créer un deuxième accès.
 
 Depuis `davar-app` :
 
-- `npm test` : **312/312** ;
+- `npm test` : **316/316** ;
 - `npm run test:sql` : **25/25** ;
 - `npm run typecheck` : réussi ;
 - `npm run build` : réussi ;
-- `npm run rehearsal:staging` : **35 migrations, 64 tables, idempotence** ;
+- `npm run rehearsal:staging` : **36 migrations, 64 tables, idempotence** ;
 - `git diff --check` : doit rester propre avant chaque commit.
 
 Ces validations sont locales. Elles ne prouvent pas la disponibilité d'un compte
@@ -88,8 +90,8 @@ migration d'une base Turso hébergée ou le comportement à chaud d'un Worker.
 
 1. Préparer une base staging distincte et réaliser l'inventaire strictement en
    lecture seule.
-2. Appliquer/rejouer la migration 035 avec confirmation opérateur et conserver
-   le reçu de schéma.
+2. Appliquer/rejouer les migrations 035 et 036 avec confirmation opérateur et
+   conserver les reçus de schéma.
 3. Poser hors dépôt `FEDAPAY_ENVIRONMENT=sandbox`,
    `FEDAPAY_API_KEY`, `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET`.
 4. Déclarer `/api/fedapay/webhook`, faire les scénarios guest et connecté, puis

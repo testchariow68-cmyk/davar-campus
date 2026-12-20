@@ -21,6 +21,7 @@ const MESSAGES: Record<string, string> = {
   security_challenge_failed: 'Vérification anti-robot échouée. Rechargez le contrôle et réessayez.',
   security_not_configured: 'La protection anti-robot n’est pas encore configurée sur ce serveur.',
   security_required: 'Validez la vérification anti-robot avant de continuer.',
+  device_limit_reached: 'Deux appareils sont déjà connectés à ce compte. Déconnectez un ancien appareil, puis réessayez.',
 };
 
 type Step = 'idle' | 'deriving' | 'verifying';

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
 import { Icon } from './Icon';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
+import { GestionAppareils } from './GestionAppareils';
 
 /**
  * PROFIL & PARAMÈTRES — la page du prototype, branchée sur la vraie base.
@@ -419,6 +420,8 @@ export function ProfilReglages({
           </div>
 
           <div className="divider" />
+
+          <GestionAppareils />
 
           <div className="profile-danger-zone">
             <div className="eyebrow mb8">Compte</div>

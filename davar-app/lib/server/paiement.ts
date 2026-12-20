@@ -68,9 +68,8 @@ function environnementFedaPay(valeur: unknown): FedaPayEnvironment | null {
 }
 
 /**
- * Les clés peuvent venir des bindings Cloudflare (recommandé) ou des réglages
- * locaux saisis par le propriétaire. Les valeurs réelles ne vivent jamais dans
- * le dépôt et ne sont jamais renvoyées à une page publique.
+ * Le mode et les clés viennent exclusivement des bindings/env du serveur. Les
+ * valeurs réelles ne vivent jamais dans le dépôt, Turso ou une page publique.
  */
 export type ClesPaiement = {
   actif: boolean;
@@ -84,13 +83,13 @@ export async function lireClesPaiement(db: Db): Promise<ClesPaiement> {
   const reglages = await lireReglages(db);
   return {
     actif: reglages['paiement.fedapay.actif'] === '1',
-    environnement:
-      environnementFedaPay(valeurEnvironnement('FEDAPAY_ENVIRONMENT')) ??
-      environnementFedaPay(reglages['paiement.fedapay.environnement']),
-    // Les bindings ont priorité sur les valeurs de secours locales.
-    cle: valeurEnvironnement('FEDAPAY_API_KEY') ?? texte(reglages['paiement.fedapay.cle']),
-    clePublique: valeurEnvironnement('FEDAPAY_PUBLIC_KEY') ?? texte(reglages['paiement.fedapay.publique']),
-    secretWebhook: valeurEnvironnement('FEDAPAY_WEBHOOK_SECRET') ?? texte(reglages['paiement.fedapay.webhook']),
+    // Le mode et les trois valeurs FedaPay ne viennent que des bindings
+    // serveur. Les anciennes clés de réglages restent masquées pour ne jamais
+    // réactiver par accident un secret stocké dans Turso.
+    environnement: environnementFedaPay(valeurEnvironnement('FEDAPAY_ENVIRONMENT')),
+    cle: valeurEnvironnement('FEDAPAY_API_KEY'),
+    clePublique: valeurEnvironnement('FEDAPAY_PUBLIC_KEY'),
+    secretWebhook: valeurEnvironnement('FEDAPAY_WEBHOOK_SECRET'),
   };
 }
 

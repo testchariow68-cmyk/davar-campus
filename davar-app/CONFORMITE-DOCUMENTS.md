@@ -26,6 +26,7 @@ Un seul domaine : l'application privée. La vente se fait sur la page officielle
 5. **Pièges de quota identifiés par vos soins** : ne jamais mettre Cloudflare Access devant les étudiants (limite 50 utilisateurs) ; jamais d'IA ni de Durable Object par requête ; vidéos = risque de stockage n°1.
 6. **Priorité décidée** : rendre réels les cours et l'authentification/permissions avec e-mail vérifié, puis l'accès automatique après achat Chariow **externe** ; les paiements intégrés (Flutterwave/MoneyFusion) viennent **après**.
 7. **V4 côté étudiant : en attente** de votre exemple de navigation/dashboard avant de coder (consigne explicite dans `SPEC-V4-NOTES.md`).
+8. **Limitation globale des appareils : deux appareils actifs par compte.** Le serveur identifie un navigateur par un cookie opaque dont seule l’empreinte SHA-256 est stockée ; une troisième connexion est refusée jusqu’à la déconnexion explicite d’un appareil existant. Les sessions historiques sans empreinte comptent comme un appareil de transition. Le profil/les paramètres permettent de lister les appareils actifs et de révoquer toutes les sessions d’un ancien appareil. Cette décision est portée par la migration additive 036.
 
 ## 3. Règles produit à ne pas enfreindre (vos documents)
 

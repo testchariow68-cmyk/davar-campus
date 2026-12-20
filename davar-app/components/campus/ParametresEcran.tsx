@@ -5,6 +5,7 @@ import { Icon } from './Icon';
 import type { Contacts } from './PanneauAide';
 import { abonner, desabonner } from '@/lib/client/push';
 import { SecuriteEmpreinte } from './SecuriteEmpreinte';
+import { GestionAppareils } from './GestionAppareils';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
 import { AProposCampus } from './AProposCampus';
 import {
@@ -260,6 +261,7 @@ export function ParametresEcran({
         <div className="xs faint mt8">Recevez Les réponses de votre coach, De vos certificats En temps réel</div>
 
         <SecuriteEmpreinte activeInitiale={empreinteActive} utilisateurId={utilisateurId} />
+        <GestionAppareils />
 
         <div className="divider" />
 

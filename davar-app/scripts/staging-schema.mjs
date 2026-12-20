@@ -273,8 +273,15 @@ const MIGRATIONS = [
     creates: [],
     renames: ['payment_events_legacy', 'payment_intents_legacy'],
   },
+  {
+    version: 36,
+    file: '036_limite_appareils.sqlite.sql',
+    sha256: 'dc6eda214cc933190ea75e928b874b03aa8d9991d5a78592fa6cad85c0feed68',
+    ddl: 2, // colonne additive et index : empreinte opaque du navigateur pour la limite globale
+    creates: [],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 64; // 035 conserve les deux tables historiques et recrée les deux tables opérationnelles
+const EXPECTED_TABLE_COUNT = 64; // 036 ajoute seulement la colonne d'appareil aux sessions
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

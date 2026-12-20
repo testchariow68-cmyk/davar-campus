@@ -17,6 +17,7 @@ activation dans le campus Next.js.
 | En-têtes et cache | En-têtes HTTP déterministes ; pages privées et API personnelles en `private, no-store` | Les réponses publiques gardent leurs TTL explicites |
 | Anti-leech médias | Contrôle d'accès Turso puis URL R2 signée courte, `no-store` et `no-referrer` | Une URL signée peut être partagée jusqu'à son expiration ; aucun proxy de fichier coûteux |
 | Preuve d'appareil | WebAuthn dans `lib/server/passkeys.ts` | Ce n'est pas une empreinte physique de silicium |
+| Limite globale d'accès | Cookie d'appareil opaque + `sessions.device_hash` | **2 appareils actifs par compte** ; une troisième connexion est refusée |
 | CSRF/origine | `isSameOrigin` sur les routes modifiantes | L'en-tête Origin est obligatoire |
 | Staff | Rôles applicatifs `admin`/`staff`, sections et écritures séparées côté serveur | Cloudflare Access n'est pas activé ; aucune barrière Access n'est posée aux étudiants |
 
@@ -65,6 +66,25 @@ WebAuthn conserve son propre protocole défi/origine/RP ID/compteur et reste
 protégé par le seau auth edge ; il ne reçoit pas un second challenge Turnstile
 à chaque assertion, afin de ne pas ajouter un appel Cloudflare à chaque connexion
 par passkey.
+
+### Décision globale : deux appareils actifs
+
+Les connexions par mot de passe et par empreinte utilisent le même compteur. À
+la connexion, le serveur crée ou relit un cookie `davar_device`, puis ne garde
+que son empreinte SHA-256 dans `sessions.device_hash`. Les valeurs biométriques
+et le cookie brut ne sont jamais enregistrés en base. Deux sessions dans le même
+navigateur comptent pour un seul appareil ; une troisième identité d'appareil est
+refusée avec `device_limit_reached` jusqu'à ce qu'une session d'un appareil soit
+fermée ou expire. Une réinitialisation du code secret ferme toutes les sessions,
+ce qui permet de récupérer proprement un compte bloqué.
+
+La page Profil/Paramètres liste les identités actives via `GET
+/api/auth/appareils`. Une personne connectée peut demander explicitement la
+révocation de toutes les sessions d'un ancien appareil avec `POST
+/api/auth/appareils`; l'API refuse de révoquer silencieusement l'appareil courant.
+
+La colonne et son index sont ajoutés par `036_limite_appareils.sqlite.sql` ; la
+migration ne supprime ni ne modifie les sessions historiques.
 
 ## Protection des médias et du cache
 

@@ -17,10 +17,12 @@ export const REGLAGES_DEFAUT = {
   'social.tiktok': 'https://tiktok.com/@davaracademie',
   'social.facebook': 'https://facebook.com/davaracademie',
   'paiement.coaching': 'https://d-ueo.mychariow.co/prd_ma8xximn/booking',
-  // FedaPay : les valeurs peuvent être posées par le propriétaire en local
-  // depuis l'espace Direction, ou par les bindings Cloudflare en staging et en
-  // production. Rien n'est encaissé tant que la voie n'est pas explicitement
-  // activée et que les trois clés ne sont pas disponibles côté serveur.
+  // FedaPay : seul le drapeau d'activation est un réglage applicatif. Le mode
+  // et les trois clés vivent exclusivement dans les bindings serveur
+  // FEDAPAY_ENVIRONMENT, FEDAPAY_API_KEY, FEDAPAY_PUBLIC_KEY et
+  // FEDAPAY_WEBHOOK_SECRET. Ces anciennes clés de réglages restent nommées
+  // pour masquer proprement d'éventuelles données historiques, mais ne sont
+  // jamais lues ni écrites par le chemin actif.
   'paiement.fedapay.actif': '0',
   'paiement.fedapay.environnement': 'sandbox',
   'paiement.fedapay.cle': '',
@@ -88,7 +90,10 @@ export async function ecrireReglages(db: Db, entrees: Record<string, string>, ma
     if (typeof cle !== 'string' || cle.length === 0 || cle.length > 60) continue;
     const plafond = cle === 'announce.items' ? 12_000 : 600;
     if (typeof valeur !== 'string' || valeur.length > plafond) continue;
-    if (CLES_REGLAGES_CONFIDENTIELLES.includes(cle as (typeof CLES_REGLAGES_CONFIDENTIELLES)[number]) && !valeur.trim()) continue;
+    // Les secrets de paiement ne sont jamais écrits dans Turso : ils vivent
+    // exclusivement dans FEDAPAY_API_KEY, FEDAPAY_PUBLIC_KEY et
+    // FEDAPAY_WEBHOOK_SECRET côté serveur.
+    if (CLES_REGLAGES_CONFIDENTIELLES.includes(cle as (typeof CLES_REGLAGES_CONFIDENTIELLES)[number])) continue;
     await db.execute({
       sql: `INSERT INTO app_settings(key, value, updated_at_ms) VALUES (?, ?, ?)
             ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at_ms = excluded.updated_at_ms`,
