@@ -13,6 +13,9 @@
  *  - échec en mode fermé : toute ambiguïté lève une erreur, jamais un accès ;
  *  - aucune attribution de formation sans e-mail vérifié.
  */
+import { SESSION_ABSOLUTE_TTL_MS, SESSION_IDLE_TTL_MS } from '../session-policy.ts';
+
+export { SESSION_ABSOLUTE_TTL_MS, SESSION_IDLE_TTL_MS } from '../session-policy.ts';
 
 export type DbStatement = { sql: string; args?: unknown[] };
 export type DbRow = Record<string, unknown>;
@@ -627,9 +630,7 @@ export async function reinitialiserMotDePasseClient(
 
 /* ------------------------------------------------------------------- connexion */
 
-export const SESSION_IDLE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-/** Même une session utilisée quotidiennement finit par devoir être renouvelée. */
-export const SESSION_ABSOLUTE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+/** Une session est persistante : son délai de secours est volontairement très long. */
 const SESSION_REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 /** Décision de sécurité globale : un compte ne garde que deux appareils actifs. */
 export const MAX_ACTIVE_DEVICES = 2;

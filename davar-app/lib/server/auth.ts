@@ -9,6 +9,7 @@ import { hashToken, newToken, resolveSession, revokeSession, type Db, type Sessi
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
 import { resoudreVueTest } from './vue-test-cookie';
+import { SESSION_COOKIE_MAX_AGE_SECONDS } from '../session-policy.ts';
 
 export { isDevelopment };
 
@@ -49,21 +50,22 @@ export function paramsSecret(): string | null {
   if (isDevelopment()) return 'secret-de-developpement-pour-le-sel-factice-non-secret';
   return null;
 }
-const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-
 /**
- * Cookie de session : HttpOnly, SameSite=Lax, Secure hors développement.
+ * Cookie de session persistant : HttpOnly, SameSite=Lax, Secure hors développement.
  * Le jeton stocké en base est son SHA-256 : le cookie est la seule copie brute.
+ * `expiresAtMs` reste reçu pour garder l'API des routes de connexion stable ;
+ * l'expiration navigateur est volontairement indépendante du premier délai de
+ * session, car la base renouvelle la session lorsqu'elle est utilisée.
  */
-export async function setSessionCookie(token: string, expiresAtMs: number): Promise<void> {
+export async function setSessionCookie(token: string, _expiresAtMs: number): Promise<void> {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: !isDevelopment(),
     path: '/',
-    expires: new Date(expiresAtMs),
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge: SESSION_COOKIE_MAX_AGE_SECONDS,
+    expires: new Date(Date.now() + SESSION_COOKIE_MAX_AGE_SECONDS * 1000),
   });
 }
 

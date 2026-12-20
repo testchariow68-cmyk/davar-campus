@@ -136,6 +136,23 @@ test('une session glissante expire malgré tout après sa durée absolue', async
   assert.equal(await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS), null);
 });
 
+test('une session persistante reste ouverte après un mois sans reconnexion', async () => {
+  const db = await freshDb();
+  const inscription = await registerUser(db, {
+    email: 'persistante@exemple.com',
+    displayName: 'Session Persistante',
+    password: STRONG_PASSWORD,
+    now: 1_000,
+  });
+  await consumeEmailToken(db, inscription.verificationToken, 'verify_email', 1_000);
+  const session = await createSession(db, inscription.userId, 1_000, undefined, 'device-persistant');
+
+  const apresUnMois = 1_000 + 31 * 24 * 60 * 60 * 1000;
+  const encoreValide = await resolveSession(db, session.token, apresUnMois);
+  assert.equal(encoreValide?.id, inscription.userId);
+  assert.ok((encoreValide?.sessionExpiresAtMs ?? 0) > apresUnMois);
+});
+
 test('la limite globale conserve au plus deux appareils actifs, sans compter deux connexions du même appareil', async () => {
   const db = await freshDb();
   const inscription = await registerUser(db, {
