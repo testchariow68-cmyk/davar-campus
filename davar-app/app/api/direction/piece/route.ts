@@ -1,6 +1,6 @@
 import { currentSession } from '@/lib/server/auth';
 import { jsonNoStore, readJsonBody } from '@/lib/server/http';
-import { lireRoles } from '@/lib/server/equipe';
+import { etudiantAutorisePourStaff, lireRoles } from '@/lib/server/equipe';
 import { clePropre, stockagePret, urlLecture } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   if (conversationId) {
     const fil = await session.db.execute({
-      sql: `SELECT c.mode, c.support_staff_id
+      sql: `SELECT c.mode, c.user_id, c.support_staff_id
             FROM conversations c
             JOIN conversation_messages cm ON cm.conversation_id = c.id
             WHERE c.id = ? AND cm.file_key = ?
@@ -37,10 +37,22 @@ export async function POST(request: Request) {
     });
     const ligne = fil.rows[0];
     if (!ligne) return jsonNoStore({ error: 'introuvable' }, 404);
-    if (ligne.mode === 'support' && session.reel.role === 'staff') {
+    if (session.reel.role === 'staff') {
       const roles = await lireRoles(session.db, session.reel.id);
-      if (!roles.includes('manager') && (!roles.includes('support') || ligne.support_staff_id !== session.reel.id)) {
-        return jsonNoStore({ error: 'interdit' }, 403);
+      if (roles.includes('manager')) {
+        // Le manager supervise le périmètre étudiant global.
+      } else if (ligne.mode === 'support') {
+        if (!roles.includes('support') || ligne.support_staff_id !== session.reel.id) {
+          return jsonNoStore({ error: 'interdit' }, 403);
+        }
+      } else {
+        const autorise = await etudiantAutorisePourStaff(
+          session.db,
+          session.reel.id,
+          typeof ligne.user_id === 'string' ? ligne.user_id : '',
+          roles
+        );
+        if (!autorise) return jsonNoStore({ error: 'interdit' }, 403);
       }
     }
   }

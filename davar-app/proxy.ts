@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { declaredBodyLimitForPath, edgeRateLimit, isQuotaSensitivePath } from '@/lib/server/edge-guard';
 import { verifyStaffAccess } from '@/lib/server/staff-access';
-import { SESSION_COOKIE_MAX_AGE_SECONDS } from '@/lib/session-policy';
 
 const edgeSecurityHeaders = {
   'cache-control': 'no-store',
@@ -89,22 +88,7 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
-  const sessionToken = request.cookies.get('davar_session')?.value;
-  if (sessionToken) {
-    // Prolonge le cookie à chaque requête authentifiée. Sans cela, la base
-    // pourrait renouveler la session alors que le navigateur supprimerait
-    // encore le cookie à la date de la toute première connexion.
-    response.cookies.set('davar_session', sessionToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: request.nextUrl.protocol === 'https:',
-      path: '/',
-      maxAge: SESSION_COOKIE_MAX_AGE_SECONDS,
-      expires: new Date(Date.now() + SESSION_COOKIE_MAX_AGE_SECONDS * 1000),
-    });
-  }
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

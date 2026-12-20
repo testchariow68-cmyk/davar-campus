@@ -9,7 +9,7 @@ import { hashToken, newToken, resolveSession, revokeSession, type Db, type Sessi
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
 import { resoudreVueTest } from './vue-test-cookie';
-import { SESSION_COOKIE_MAX_AGE_SECONDS } from '../session-policy.ts';
+import { sessionCookieTiming } from '../session-policy.ts';
 
 export { isDevelopment };
 
@@ -51,21 +51,20 @@ export function paramsSecret(): string | null {
   return null;
 }
 /**
- * Cookie de session persistant : HttpOnly, SameSite=Lax, Secure hors développement.
- * Le jeton stocké en base est son SHA-256 : le cookie est la seule copie brute.
- * `expiresAtMs` reste reçu pour garder l'API des routes de connexion stable ;
- * l'expiration navigateur est volontairement indépendante du premier délai de
- * session, car la base renouvelle la session lorsqu'elle est utilisée.
+ * Cookie de session : son `Expires` et son `Max-Age` sont alignés sur
+ * l'échéance renvoyée par la base. La fonction est appelée par les routes de
+ * connexion et par `currentSession()` après chaque renouvellement éventuel.
  */
-export async function setSessionCookie(token: string, _expiresAtMs: number): Promise<void> {
+export async function setSessionCookie(token: string, expiresAtMs: number): Promise<void> {
+  const timing = sessionCookieTiming(expiresAtMs);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: !isDevelopment(),
     path: '/',
-    maxAge: SESSION_COOKIE_MAX_AGE_SECONDS,
-    expires: new Date(Date.now() + SESSION_COOKIE_MAX_AGE_SECONDS * 1000),
+    maxAge: timing.maxAgeSeconds,
+    expires: new Date(timing.expiresAtMs),
   });
 }
 
@@ -102,6 +101,16 @@ export async function currentSession(): Promise<ActiveSession | null> {
     await flushCounters(db);
     const reel = await resolveSession(db, token);
     if (!reel) return null;
+    // En Route Handler, cookies().set est autorisé : on aligne alors le cookie
+    // sur l'échéance éventuellement renouvelée en base. En rendu serveur,
+    // Next.js interdit l'écriture de cookie ; l'échec est volontairement ignoré
+    // car la session validée reste utilisable et le heartbeat appelle ensuite
+    // cette même fonction depuis `/api/auth/session`.
+    try {
+      await setSessionCookie(token, reel.sessionExpiresAtMs);
+    } catch {
+      // Aucun accès à la réponse HTTP dans un Server Component.
+    }
     // La vue test n'est résolue que pour le propriétaire : pour tout autre compte, le
     // cookie est ignoré — les comptes de test restent invisibles au reste du monde.
     const vueTest = await resoudreVueTest(db, reel);

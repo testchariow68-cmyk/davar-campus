@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Emoji } from '@/components/campus/Emoji';
 import { Icon } from '@/components/campus/Icon';
 import { sessionSection } from '@/lib/server/direction-access';
-import { vuePilotage, type Tache } from '@/lib/server/direction';
+import { vuePilotage, vuePilotageStaff, type Tache } from '@/lib/server/direction';
 import { listerFormations } from '@/lib/server/direction';
 import { libellesDesRoles, lireRoles } from '@/lib/server/equipe';
 import { emojiSalutation, salutation } from '@/lib/server/campus-recents';
@@ -65,10 +65,13 @@ export default async function DirectionPage() {
   // Le compte AFFICHÉ commande la vue ; les droits, eux, restent ceux de la
   // personne réelle (une visite test ne retire jamais ses droits au propriétaire).
   const affiche = session.user;
-  const estProprietaire = affiche.role === 'admin';
+  const estProprietaire = session.reel.role === 'admin';
 
-  const vue = await vuePilotage(db);
-  const roles = estProprietaire ? [] : await lireRoles(db, affiche.id);
+  const roles = estProprietaire ? [] : await lireRoles(db, session.reel.id);
+  const vue = estProprietaire
+    ? await vuePilotage(db)
+    : await vuePilotageStaff(db, session.reel.id, roles);
+
   // Le propriétaire doit être présenté sous son nom choisi, avec son titre :
   // « M. Yapo », pas seulement le premier mot « M. ».
   const prenom = estProprietaire ? affiche.displayName : affiche.displayName.split(' ')[0] || affiche.displayName;

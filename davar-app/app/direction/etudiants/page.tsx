@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { EtudiantsOutils } from '@/components/direction/EtudiantsOutils';
 import { sessionSection } from '@/lib/server/direction-access';
-import { lireRoles } from '@/lib/server/equipe';
+import { etudiantsAutorisesPourStaff, lireRoles } from '@/lib/server/equipe';
 import { listerEtudiants, listerFormations } from '@/lib/server/direction';
 
 export const dynamic = 'force-dynamic';
@@ -14,8 +14,11 @@ export default async function EtudiantsPage() {
   const roles = session.reel.role === 'staff' ? await lireRoles(session.db, session.reel.id) : [];
   const estSuperAdministrateur = session.reel.role === 'admin';
   const estManager = roles.includes('manager');
+  const idsAutorises = estSuperAdministrateur
+    ? undefined
+    : await etudiantsAutorisesPourStaff(session.db, session.reel.id, roles);
   const [etudiants, formations] = await Promise.all([
-    listerEtudiants(session.db),
+    listerEtudiants(session.db, '', 100, false, { idsAutorises }),
     listerFormations(session.db),
   ]);
 

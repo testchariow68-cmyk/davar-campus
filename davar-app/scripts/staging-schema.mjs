@@ -280,8 +280,15 @@ const MIGRATIONS = [
     ddl: 2, // colonne additive et index : empreinte opaque du navigateur pour la limite globale
     creates: [],
   },
+  {
+    version: 37,
+    file: '037_affectations_staff.sqlite.sql',
+    sha256: '0a62e8b0cea92be7f863de723a2082aa8cf1aab2a6fff42e1a660f62adaaa99f',
+    ddl: 2, // table d'affectation nominative et index de lecture par étudiant
+    creates: ['staff_student_assignments'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 64; // 036 ajoute seulement la colonne d'appareil aux sessions
+const EXPECTED_TABLE_COUNT = 65; // 037 ajoute le périmètre nominatif des étudiants du staff
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

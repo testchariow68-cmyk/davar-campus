@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PaletteLoader } from "@/components/PaletteLoader";
 import { Splash } from "@/components/Splash";
+import { SessionHeartbeat } from "@/components/SessionHeartbeat";
 import "./globals.css";
 // Base de style du PROTOTYPE, chargée après : c'est elle qui porte la
 // ressemblance à 100 % demandée par le propriétaire (voir prototype.css).
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Splash />
+        <SessionHeartbeat />
         {/* La palette du propriétaire s'applique ici, sans requête base au rendu
             (la page d'accueil reste statique pour un simple visiteur). */}
         <PaletteLoader />

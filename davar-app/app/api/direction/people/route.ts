@@ -15,6 +15,7 @@ import {
 } from '@/lib/server/direction';
 import { creerInvitation, listerInvitations, revoquerInvitation } from '@/lib/server/invitations';
 import { annulerTransfert, initierTransfert, transfertEnAttente } from '@/lib/server/transfert';
+import { affecterEtudiantAStaff, retirerEtudiantDeStaff } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,6 +87,33 @@ export async function POST(request: Request) {
       case 'purge-content':
         resultat = await purgerContenu(db, String(body?.confirmation ?? ''));
         break;
+      case 'affecter-etudiant': {
+        const affectation = await affecterEtudiantAStaff(
+          db,
+          typeof body?.staffId === 'string' ? body.staffId : '',
+          typeof body?.studentId === 'string' ? body.studentId : '',
+          reel.id,
+        );
+        if (!affectation.ok) return jsonNoStore({ ok: false, erreur: affectation.erreur }, 400);
+        await enregistrerEvenement(db, {
+          actorId: reel.id,
+          action: 'affectation-etudiant',
+          detail: `${String(body?.staffId ?? '')} · ${String(body?.studentId ?? '')}`,
+        });
+        return jsonNoStore({ ok: true, message: 'Étudiant affecté à ce membre du staff.' });
+      }
+      case 'retirer-affectation': {
+        const staffId = typeof body?.staffId === 'string' ? body.staffId : '';
+        const studentId = typeof body?.studentId === 'string' ? body.studentId : '';
+        if (!staffId || !studentId) return jsonNoStore({ ok: false, erreur: 'affectation_invalide' }, 400);
+        await retirerEtudiantDeStaff(db, staffId, studentId);
+        await enregistrerEvenement(db, {
+          actorId: reel.id,
+          action: 'affectation-etudiant',
+          detail: `${staffId} · ${studentId} · retrait`,
+        });
+        return jsonNoStore({ ok: true, message: 'Affectation retirée.' });
+      }
 
       case 'inviter': {
         const kind = body?.kind === 'student_grace' ? 'student_grace' : 'staff';

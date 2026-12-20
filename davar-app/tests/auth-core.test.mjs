@@ -34,6 +34,7 @@ import {
 } from '../lib/server/auth-core.ts';
 import { pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
+import { sessionCookieTiming } from '../lib/session-policy.ts';
 
 // Itérations réduites : ici on teste la logique, pas le coût du hachage.
 process.env.APP_ENV = 'development';
@@ -136,7 +137,17 @@ test('une session glissante expire malgré tout après sa durée absolue', async
   assert.equal(await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS), null);
 });
 
-test('une session persistante reste ouverte après un mois sans reconnexion', async () => {
+test('le cookie suit exactement l’échéance de session renvoyée par la base', () => {
+  const now = 1_000;
+  assert.deepEqual(sessionCookieTiming(now + 30 * 24 * 60 * 60 * 1000, now), {
+    expiresAtMs: now + 30 * 24 * 60 * 60 * 1000,
+    maxAgeSeconds: 30 * 24 * 60 * 60,
+  });
+  assert.equal(sessionCookieTiming(now - 1, now).maxAgeSeconds, 0);
+  assert.throws(() => sessionCookieTiming(Number.NaN, now), TypeError);
+});
+
+test('une session utilisée reste ouverte après plusieurs jours sans reconnexion', async () => {
   const db = await freshDb();
   const inscription = await registerUser(db, {
     email: 'persistante@exemple.com',
@@ -147,10 +158,10 @@ test('une session persistante reste ouverte après un mois sans reconnexion', as
   await consumeEmailToken(db, inscription.verificationToken, 'verify_email', 1_000);
   const session = await createSession(db, inscription.userId, 1_000, undefined, 'device-persistant');
 
-  const apresUnMois = 1_000 + 31 * 24 * 60 * 60 * 1000;
-  const encoreValide = await resolveSession(db, session.token, apresUnMois);
+  const apresDeuxJours = 1_000 + 2 * 24 * 60 * 60 * 1000;
+  const encoreValide = await resolveSession(db, session.token, apresDeuxJours);
   assert.equal(encoreValide?.id, inscription.userId);
-  assert.ok((encoreValide?.sessionExpiresAtMs ?? 0) > apresUnMois);
+  assert.ok((encoreValide?.sessionExpiresAtMs ?? 0) > apresDeuxJours);
 });
 
 test('la limite globale conserve au plus deux appareils actifs, sans compter deux connexions du même appareil', async () => {

@@ -45,7 +45,7 @@ npm run rehearsal:staging
 | Schéma SQLite / manifeste | **25 tests réussis** |
 | TypeScript | réussi |
 | Build Next.js | réussi |
-| Répétition staging locale | **36 migrations, 64 tables, idempotence validée** |
+| Répétition staging locale | **37 migrations, 65 tables, idempotence validée** |
 | Base Turso distante | non exécutée |
 | Transaction FedaPay sandbox | non exécutée |
 | Webhook FedaPay marchand | non exécuté |
@@ -139,7 +139,7 @@ La voie reste fermée tant que les éléments suivants ne sont pas tous réunis 
 - réglage Direction `paiement.fedapay.actif = 1` ;
 - environnement valide (`sandbox` ou `live`) ;
 - clé API, clé publique et secret webhook disponibles ;
-- migrations 035 (paiement) et 036 (limite appareils) appliquées sur la base ciblée.
+- migrations 035 (paiement), 036 (limite appareils) et 037 (affectations staff) appliquées sur la base ciblée.
 
 ## 5. Migration et base
 
@@ -214,7 +214,7 @@ branchement marchand.
 Ne pas annoncer le lancement avant de disposer de toutes les preuves suivantes :
 
 - staging distinct de la production et hôte Turso attendu vérifié ;
-- migrations 035 et 036 reçues et idempotentes ;
+- migrations 035, 036 et 037 reçues et idempotentes ;
 - e-mail Apps Script opérationnel ;
 - transaction FedaPay sandbox complète, webhook signé et rejeu validés ;
 - secrets posés uniquement dans les bindings privés ;
