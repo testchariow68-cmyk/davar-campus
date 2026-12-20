@@ -4,6 +4,8 @@
 
 ## Décision actuelle
 
+Pour le lancement du campus global, le Worker de production porte le nom public neutre **`campus-davar`**. Tant qu'aucun domaine personnalisé n'est acheté, son adresse prendra la forme `https://campus-davar.<sous-domaine>.workers.dev` ; le suffixe du compte Cloudflare actuel ne doit jamais devenir la marque de la plateforme. Une future adresse `campus.<domaine>` remplacera cette URL sans migration de données, avec mise à jour de `DAVAR_PUBLIC_ORIGIN` et du webhook FedaPay. Un nouveau compte Cloudflare ne doit pas être créé uniquement pour obtenir un suffixe différent.
+
 La voie de vente retenue est **FedaPay via `/achat/<identifiant>`**. Une formation
 publiée est vendue par DAVAR : son identifiant, son contenu, son prix et sa devise
 sont relus côté serveur. Checkout.js ouvre le paiement FedaPay, puis DAVAR

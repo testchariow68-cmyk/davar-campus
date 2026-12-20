@@ -27,6 +27,10 @@ if (mailerKind !== 'brevo' && mailerKind !== 'apps_script')
 const STAGING_HOST = 'davar-campus-staging-davar-academie.aws-eu-west-1.turso.io';
 const productionHost = (process.env.DAVAR_PRODUCTION_DB_HOST ?? '').trim();
 const STAGING_ORIGIN = 'https://davar-campus-next-staging-2026.davaracademie.workers.dev';
+// Nom public neutre du campus : le suffixe `davaracademie.workers.dev` reste
+// une adresse technique temporaire du compte Cloudflare, jamais la marque de
+// la plateforme globale. Il sera remplace par un domaine personnalise plus tard.
+const PRODUCTION_WORKER = 'campus-davar';
 
 /**
  * Origine publique, OBLIGATOIRE en production : c'est elle qui construit les
@@ -38,7 +42,7 @@ const STAGING_ORIGIN = 'https://davar-campus-next-staging-2026.davaracademie.wor
 const publicOrigin = (process.env.DAVAR_PUBLIC_ORIGIN ?? '').trim();
 if (production && !/^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(publicOrigin))
   throw new Error(
-    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev).'
+    `DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://${PRODUCTION_WORKER}.<votre-sous-domaine>.workers.dev).`
   );
 
 if (target === 'production') {
@@ -55,7 +59,7 @@ if (target === 'production') {
 export default defineConfig({
   worker: defineWorker({
     // Un Worker DISTINCT par environnement : la production ne peut pas écraser la recette.
-    name: production ? 'davar-campus-production-2026' : 'davar-campus-next-staging-2026',
+    name: production ? PRODUCTION_WORKER : 'davar-campus-next-staging-2026',
     // Notre entrée : elle reprend le gestionnaire du cadre et y ajoute
     // `scheduled`, la fonction que Cloudflare appelle seule à l'heure dite.
     entrypoint: 'worker/entree.ts',
