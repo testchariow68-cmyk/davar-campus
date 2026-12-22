@@ -19,7 +19,7 @@ MoneyFusion et CinetPay sont hors chemin actif et doivent rester archivés/inert
 été repris depuis une archive Windows fraîche extraite dans un chemin court.
 `npm ci --no-audit --no-fund` a réussi, l'import de `ws` est fonctionnel,
 `npm run typecheck` a terminé avec le code 0 et `npm test` a terminé avec le code
-0 (**322 tests, 319 réussis, 3 ignorés, 0 échec**).
+0 (**325 tests réussis, 0 échec**).
 
 Le script contrôlé de schéma de production a confirmé les versions 1 à 36 déjà
 présentes, puis appliqué `037_affectations_staff.sqlite.sql` (**v37, 2 DDL**).
@@ -28,30 +28,42 @@ Le reçu précise qu'aucune donnée de compte, étudiant, formation, paiement ou
 n'a été écrite. Cette preuve établit v37 du schéma uniquement ; elle ne prouve ni
 un déploiement Cloudflare ni une recette authentifiée.
 
-L'authentification Cloudflare opérateur est valide (`cf auth whoami`) et le
-`dry-run` de production est maintenant réussi : build vinext complet, 116 fichiers
-analysés, puis sortie `Dry run complete`. Aucun upload ni Worker publié n'est
-encore prouvé, car il s'agissait bien d'un dry-run. Le reçu montre toutefois que
-`TURNSTILE_SITE_KEY` et `TURNSTILE_ALLOWED_HOSTNAMES` sont encore vides ; les
-routes d'authentification resteront donc volontairement fermées tant que Turnstile
-n'est pas configuré. Ne pas annoncer la production à jour avant la pose des
-bindings nécessaires, `npx cf deploy` réussi et la recette réelle.
+L'authentification Cloudflare opérateur est valide (`cf auth whoami`). Le 6 octobre
+2026, le wrapper contrôlé a lu le `.env.local` de `davar-app`, reconnu 17 secrets,
+validé Turnstile et terminé son dry-run sans upload. Il a ensuite publié réellement
+le Worker `campus-davar` : 116 fichiers, 33 nouveaux assets envoyés, démarrage en
+47 ms, URL `https://campus-davar.davaracademie.workers.dev`, version
+`a77d4c6a-5f6a-46d3-b068-257cec1d27ef`. Le fichier temporaire de secrets a été
+supprimé après l'envoi.
+
+Le Worker porte bien `TURNSTILE_REQUIRED=true`, la clé publique Turnstile et
+l'hôte autorisé `campus-davar.davaracademie.workers.dev`. La publication réelle
+est donc prouvée. La recette de services n'est toutefois pas encore entièrement
+verte : le dépôt R2 répond HTTP 400 et le contrôle GET du relais Apps Script ne
+renvoie pas le marqueur attendu, même si son jeton est accepté. La signature R2
+utilisait une valeur base64url alors que SigV4 exige un digest hexadécimal ; la
+correction est maintenant dans cette branche et doit être republiée. Le paiement
+FedaPay reste volontairement fermé, car ses trois bindings sont absents.
+Ne pas annoncer la production prête avant la republication corrigée, le relais
+Apps Script validé, FedaPay sandbox si l'ouverture commerciale est voulue, et la
+recette authentifiée des rôles, sessions, périmètres et appareils.
 
 ## État par domaine
 
 | Domaine | État local | Limite avant lancement |
 |---|---|---|
-| Authentification Turso, session, e-mail | ✅ code et tests locaux | valider le relais Apps Script réel |
-| Catalogue et contenu | ✅ publication conditionnée à au moins une leçon | charger/revoir le catalogue de staging |
-| Page publique `/achat/<id>` | ✅ code et build | vérifier avec une formation réelle publiée |
-| Checkout FedaPay | ✅ code local, aucun moyen de paiement filtré par DAVAR | bindings sandbox et transaction contrôlée |
-| Webhook FedaPay signé | ✅ signature, relecture et idempotence locales | événement réel et rejeu sur staging |
+| Authentification Turso, session, e-mail | ⚠️ Turso et jeton Apps Script acceptés ; son contrôle GET reste à corriger | republier le relais Apps Script courant et valider un e-mail d'essai contrôlé |
+| Catalogue et contenu | ✅ publication conditionnée à au moins une leçon | vérifier avec une formation réelle publiée |
+| Page publique `/achat/<id>` | ✅ Worker publié et build réel réussi | vérifier avec une formation réelle publiée |
+| Stockage R2 | ⚠️ bindings présents, dépôt signé HTTP 400 | republier la correction SigV4 hexadécimale puis refaire l'aller-retour |
+| Checkout FedaPay | ⏸️ fermé : les trois bindings sont absents | bindings sandbox et transaction contrôlée avant toute vente |
+| Webhook FedaPay signé | ✅ code local, aucune transaction réelle | événement réel et rejeu sur sandbox |
 | Attribution guest/connecté | ✅ tests locaux | e-mail d'activation et base hébergée |
 | Journal Direction des ventes | ✅ fournisseur, preuve serveur, compte, attribution | vérifier les lignes après un achat sandbox |
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
 | Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recette authentifiée sur le Worker |
-| Turso production | ✅ reçu opérateur réel : v1–v37 vérifiées, 65 tables dont `staff_student_assignments`, aucune donnée métier écrite | aucune écriture métier avant recette et sauvegarde/reprise vérifiées |
-| Cloudflare Worker `campus-davar` | ⚠️ authentification opérateur valide ; dry-run réussi, aucun upload | poser Turnstile et les secrets privés, exécuter `npx cf deploy`, puis conserver la sortie réelle et recetter |
+| Turso production | ✅ reçu opérateur réel : v1–v37 vérifiées, 65 tables dont `staff_student_assignments`, aucune donnée métier écrite | aucune écriture métier avant sauvegarde/reprise vérifiées |
+| Cloudflare Worker `campus-davar` | ✅ publication réelle version `a77d4c6a-5f6a-46d3-b068-257cec1d27ef`, Turnstile présent | republier la correction R2, puis recette authentifiée complète |
 
 ## Flux probant attendu
 
@@ -107,56 +119,49 @@ Depuis `davar-app` :
 - `npm run rehearsal:staging` : **37 migrations, 65 tables, idempotence** ;
 - `git diff --check` : doit rester propre avant chaque commit.
 
-Ces validations restent locales. Le reçu opérateur fourni ensuite prouve
-l'alignement de la base de production jusqu'à v37, avec 65 tables et
-`staff_student_assignments`, sans donnée métier. Aucune sortie réelle réussie de
-`npx cf deploy` n'est enregistrée.
+Ces validations restent locales. Le reçu opérateur prouve aussi l'alignement de
+la base de production jusqu'à v37, avec 65 tables et `staff_student_assignments`,
+sans donnée métier. La publication Cloudflare réelle est maintenant prouvée par
+la version `a77d4c6a-5f6a-46d3-b068-257cec1d27ef`.
 
-Lors de la première tentative Windows, `npm run typecheck` a réussi. `npm run
-test:sql` n'a pas démarré car Python n'était pas disponible, et
-`run-production-schema.ps1 -Apply` s'est arrêté à l'invite URL vide ; aucune
-écriture Turso n'a donc été demandée par cette tentative. La reprise depuis
-l'archive fraîche a ensuite installé les dépendances, validé `ws`, terminé le
-typecheck et les tests, puis appliqué v37 avec confirmation manuelle exacte.
-La preuve de schéma est désormais acquise. L'authentification Cloudflare est
-validée et le `dry-run` de production est réussi ; aucun upload n'a toutefois eu
-lieu. Le prévol signale encore les variables Turnstile publiques vides. Il reste
-à poser les bindings privés nécessaires, déployer puis réaliser la recette réelle.
+La recette opérateur du même jour a confirmé la base (65 tables, v37 et empreinte
+identique), les trois secrets internes, les assistants et le jeton Apps Script.
+Elle a trouvé deux défauts distants : l'aller-retour R2 échoue en HTTP 400 et le
+GET de santé Apps Script ne renvoie pas le texte attendu. Le diagnostic du code a
+identifié la cause R2 : la signature AWS SigV4 était encodée en base64url au lieu
+d'hexadécimal ; le correctif est couvert par les tests et reste à déployer. Pour
+Apps Script, le jeton est accepté mais le déploiement `/exec` doit être republié
+avec `apps-script/Relais-E-mail.gs` courant puis contrôlé avec un e-mail d'essai.
+FedaPay reste absent et donc fermé par conception.
 
-## Prochaine séquence autorisée — production uniquement
+## Prochaine séquence autorisée — après la publication
 
-1. Depuis le checkout Windows de cette branche, exécuter `git pull --ff-only
-   origin arena/1b4e317d-davar-campus` puis vérifier la révision attendue avant
-   toute opération distante.
-2. **Étape Turso terminée selon le reçu opérateur :** v37 est appliquée,
-   `staff_student_assignments` est présente et 65 tables sont vérifiées. Ne pas
-   relancer une écriture de schéma ni utiliser un jeton de recette ; toute
-   nouvelle opération distante doit être explicitement contrôlée et non
-   destructive.
-3. Depuis le dossier `davar-app` déjà courant, définir uniquement les variables
-   non secrètes :
-   `DAVAR_DEPLOY_TARGET=production`,
-   `DAVAR_PRODUCTION_DB_HOST=davarcampus-davar-academie.aws-eu-west-1.turso.io`
-   et `DAVAR_PUBLIC_ORIGIN=https://campus-davar.davaracademie.workers.dev`.
-   Pour `DAVAR_PRODUCTION_DB_HOST`, utiliser l'hôte seul, **sans** `libsql://`,
-   sans chevrons et sans texte de remplacement. Puis exécuter
-   `npx cf auth whoami` et `npx cf deploy --dry-run`.
-4. Avant toute publication, configurer Turnstile pour l'origine exacte
-   `campus-davar.davaracademie.workers.dev` : clé publique et liste d'hôtes non
-   secrètes dans la configuration de déploiement, clé secrète dans le binding
-   privé Cloudflare. Vérifier aussi que les secrets Turso, auth, e-mail et
-   sécurité requis sont bien posés ; ne rien copier dans le dépôt ou la
-   conversation. Le dry-run a montré que Turnstile est actuellement vide.
-5. Après cette vérification, depuis `davar-app`, exécuter
-   `.\scripts\DEPLOYER.ps1 -Etape Deploiement`. Le script refait le dry-run,
-   transmet les secrets via un fichier temporaire supprimé ensuite, publie le
-   Worker et conserve l'origine. Ne pas utiliser un `npx cf deploy` nu : il ne
-   fournit pas les secrets déclarés au moment de la création du Worker.
-6. Recetter publiquement : `admin` et `staff` vers `/direction`, `student` vers
-   `/campus`, session persistante et révocable, périmètre staff vérifié, puis
-   deux appareils acceptés, une troisième connexion refusée avec
-   `device_limit_reached`, révocation d'un ancien appareil et nouvelle connexion
-   acceptée.
+1. **Ne pas relancer le schéma Turso.** v37 est appliquée, `staff_student_assignments`
+   est présente et 65 tables sont vérifiées. Toute nouvelle opération distante doit
+   rester explicitement contrôlée et non destructive.
+2. Récupérer cette correction sur le checkout Windows :
+   `git pull --ff-only origin arena/1b4e317d-davar-campus`, puis relancer
+   `.\scripts\DEPLOYER.ps1 -Etape Deploiement`. Le wrapper refera le dry-run et
+   publiera la signature R2 corrigée ; il supprimera encore le fichier temporaire
+   de secrets.
+3. Dans le projet Google Apps Script, remplacer le code par
+   `apps-script/Relais-E-mail.gs`, republier le déploiement comme **Application
+   Web**, exécuter en tant que propriétaire et autoriser **Tout le monde**. Garder
+   la même propriété `DAVAR_MAIL_SECRET` et la même URL `/exec` dans `.env.local`,
+   puis relancer `npm run recette:services` sans `--email`. Quand le GET est vert,
+   lancer un seul e-mail d'essai contrôlé avec une adresse choisie :
+   `npm run recette:services -- --email votre-adresse@example.com`.
+4. Refaire la recette R2. Elle doit accepter le dépôt signé, relire le contenu
+   identique et laisser seulement la petite preuve `recette/preuve-…txt`, que le
+   propriétaire peut supprimer après contrôle.
+5. Effectuer la recette authentifiée du Worker : `admin` et `staff` vers
+   `/direction`, `student` vers `/campus`, session persistante puis révocable,
+   périmètre staff strict, séparation organisation/formation, puis deux appareils
+   acceptés, troisième connexion refusée avec `device_limit_reached`, révocation
+   d'un ancien appareil et nouvelle connexion acceptée.
+6. FedaPay reste fermé tant que les trois bindings sandbox ne sont pas posés et
+   qu'une transaction sandbox, un webhook signé et son rejeu idempotent ne sont
+   pas prouvés. Aucun passage en `live` avant ces preuves.
 
 Aucune étape ne doit demander un secret dans la conversation ou dans Git.
 
