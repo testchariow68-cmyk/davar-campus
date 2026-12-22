@@ -21,8 +21,11 @@ production : les migrations 001 à 036 sont déclarées appliquées, la base est
 vérifiée et aucune donnée métier n'a été écrite. La sortie fournie s'arrête à v36,
 alors que la révision de ce dépôt contient aussi la migration 037 des affectations
 staff ; la base n'est donc pas considérée comme entièrement alignée tant que ce
-point n'est pas recroisé depuis un checkout synchronisé. Aucun déploiement Cloudflare
-réussi n'est encore prouvé : ne pas annoncer la production à jour.
+point n'est pas recroisé depuis un checkout synchronisé. Le dossier Windows utilisé
+pour la tentative a ensuite été identifié comme une archive sans dossier `.git`,
+sans Git disponible et sans migration 037 ; il ne peut donc pas servir à publier
+cette révision. Aucun déploiement Cloudflare réussi n'est encore prouvé : ne pas
+annoncer la production à jour.
 
 ## État par domaine
 
@@ -93,6 +96,11 @@ Depuis `davar-app` :
 Ces validations restent locales. Le reçu Turso fourni par l'opérateur prouve
 une vérification production jusqu'à v36, mais pas encore l'alignement v37 avec
 cette révision ; aucune sortie réelle réussie de `npx cf deploy` n'est enregistrée.
+
+Lors de la tentative Windows suivante, `npm run typecheck` a réussi. `npm run
+test:sql` n'a pas démarré car Python n'était pas disponible, et
+`run-production-schema.ps1 -Apply` s'est arrêté à l'invite URL vide ; aucune
+écriture Turso n'a donc été demandée par cette tentative.
 
 ## Prochaine séquence autorisée — production uniquement
 
