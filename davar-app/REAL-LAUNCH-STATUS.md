@@ -147,9 +147,11 @@ lieu. Le prévol signale encore les variables Turnstile publiques vides. Il rest
    privé Cloudflare. Vérifier aussi que les secrets Turso, auth, e-mail et
    sécurité requis sont bien posés ; ne rien copier dans le dépôt ou la
    conversation. Le dry-run a montré que Turnstile est actuellement vide.
-5. Après cette vérification et un dry-run réussi, exécuter `npx cf deploy` et
-   conserver sa sortie réelle. `No authentication token found` bloque uniquement
-   cette publication ; cela ne justifie aucune nouvelle écriture Turso.
+5. Après cette vérification, depuis `davar-app`, exécuter
+   `.\scripts\DEPLOYER.ps1 -Etape Deploiement`. Le script refait le dry-run,
+   transmet les secrets via un fichier temporaire supprimé ensuite, publie le
+   Worker et conserve l'origine. Ne pas utiliser un `npx cf deploy` nu : il ne
+   fournit pas les secrets déclarés au moment de la création du Worker.
 6. Recetter publiquement : `admin` et `staff` vers `/direction`, `student` vers
    `/campus`, session persistante et révocable, périmètre staff vérifié, puis
    deux appareils acceptés, une troisième connexion refusée avec

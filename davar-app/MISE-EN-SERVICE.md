@@ -235,6 +235,18 @@ branchement marchand.
 
 ## 9. Déploiement : conditions de sortie
 
+Depuis `davar-app`, la publication commandée passe par le script qui prépare le
+fichier temporaire de secrets et le supprime après l'envoi :
+
+```powershell
+.\scripts\DEPLOYER.ps1 -Etape Deploiement
+```
+
+Ce script refait le dry-run puis publie uniquement si les contrôles Turnstile,
+Turso et les secrets locaux requis sont présents. Ne pas utiliser un `npx cf
+deploy` nu pour créer le Worker : les secrets déclarés doivent accompagner la
+première publication.
+
 Ne pas annoncer le lancement avant de disposer de toutes les preuves suivantes :
 
 - staging distinct de la production et hôte Turso attendu vérifié ;
