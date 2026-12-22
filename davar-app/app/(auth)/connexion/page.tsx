@@ -21,12 +21,10 @@ export default async function ConnexionPage() {
   const security = sensitiveSecurityConfig();
   return (
     <div className="login-glass">
-      {/* L'anneau de l'animation, sans les écritures, est tout en haut.
-          Le slogan reste dessous avec un peu d'air avant la carte. */}
+      {/* L'anneau de l'animation, sans les écritures, est tout en haut. */}
       <div className="lg-bloc">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="lg-anneau" src="/campus-anneau.svg" alt="DAVAR ACADÉMIE CAMPUS" />
-        <p className="lg-slogan">L’école de l’excellence oratoire</p>
       </div>
       <div className="gcard">
         <h1>DAVAR ACADÉMIE CAMPUS</h1>
