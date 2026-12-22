@@ -37,6 +37,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Nom public neutre du campus. Le suffixe workers.dev appartient au compte
+# Cloudflare actuel et sera remplace par un domaine personnalise plus tard.
 $TRAVAILLEUR = 'campus-davar'
 $racine      = Split-Path -Parent $PSScriptRoot
 $envLocal    = Join-Path $racine '.env.local'
@@ -412,13 +414,34 @@ function Etape-Deploiement {
     if ($hote -eq '') { Arreter 'Hote Turso introuvable dans .env.local' }
     $origine = "https://$TRAVAILLEUR.$sousDomaine.workers.dev"
 
+    # En production, la protection anti-robot doit etre complete AVANT la
+    # publication : une cle secrete sans cle publique donnerait une page sans
+    # widget, tandis qu une cle publique sans secret laisserait les routes
+    # sensibles fermees. La cle publique reste un binding texte ; le secret
+    # passe par preparer-secrets.mjs et n est jamais affiche.
+    $turnstileSiteKey = Lire-Valeur 'DAVAR_TURNSTILE_SITE_KEY'
+    if ($turnstileSiteKey -eq '') { $turnstileSiteKey = Lire-Valeur 'TURNSTILE_SITE_KEY' }
+    $turnstileSecret = Lire-Valeur 'TURNSTILE_SECRET_KEY'
+    $turnstileHostnames = Lire-Valeur 'DAVAR_TURNSTILE_ALLOWED_HOSTNAMES'
+    if ($turnstileHostnames -eq '') { $turnstileHostnames = Lire-Valeur 'TURNSTILE_ALLOWED_HOSTNAMES' }
+    if ($turnstileHostnames -eq '') { $turnstileHostnames = "$TRAVAILLEUR.$sousDomaine.workers.dev" }
+    if ($turnstileSiteKey -eq '') {
+        Arreter 'TURNSTILE_SITE_KEY manque : creez d abord un widget Cloudflare Turnstile pour l adresse publique.'
+    }
+    if ($turnstileSecret -eq '') {
+        Arreter 'TURNSTILE_SECRET_KEY manque : ajoutez le secret du meme widget dans .env.local.'
+    }
+
     Dire "  Travailleur : $TRAVAILLEUR" 'DarkGray'
     Dire "  Base        : $hote" 'DarkGray'
     Dire "  Adresse     : $origine" 'DarkGray'
+    Dire '  Anti-robot  : widget Turnstile configure' 'DarkGray'
 
     $env:DAVAR_DEPLOY_TARGET = 'production'
     $env:DAVAR_PRODUCTION_DB_HOST = $hote
     $env:DAVAR_PUBLIC_ORIGIN = $origine
+    $env:DAVAR_TURNSTILE_SITE_KEY = $turnstileSiteKey
+    $env:DAVAR_TURNSTILE_ALLOWED_HOSTNAMES = $turnstileHostnames
 
     # Un Worker qui DECLARE des secrets ne peut pas etre cree sans les recevoir
     # en meme temps : Cloudflare refuse de creer le Worker sans eux, et refuse
@@ -452,6 +475,8 @@ function Etape-Deploiement {
     Remove-Item Env:DAVAR_DEPLOY_TARGET -ErrorAction SilentlyContinue
     Remove-Item Env:DAVAR_PRODUCTION_DB_HOST -ErrorAction SilentlyContinue
     Remove-Item Env:DAVAR_PUBLIC_ORIGIN -ErrorAction SilentlyContinue
+    Remove-Item Env:DAVAR_TURNSTILE_SITE_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:DAVAR_TURNSTILE_ALLOWED_HOSTNAMES -ErrorAction SilentlyContinue
 
     if ($code -ne 0) { Arreter 'La publication a echoue.' }
     Ok "campus publie : $origine"

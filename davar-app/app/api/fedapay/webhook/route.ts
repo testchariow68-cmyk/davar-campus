@@ -1,4 +1,4 @@
-import { jsonNoStore } from '@/lib/server/http';
+import { jsonNoStore, readBoundedText } from '@/lib/server/http';
 import {
   attribuerApresPaiement,
   lireClesPaiement,
@@ -15,11 +15,13 @@ export const dynamic = 'force-dynamic';
  * La fermeture de l'onglet de retour n'empêche donc jamais le rattachement.
  */
 export async function POST(request: Request) {
+  const payload = await readBoundedText(request, 64 * 1024);
+  if (payload === null) return jsonNoStore({ error: 'payload_too_large' }, 413);
+
   const db = await openDb();
   const cles = await lireClesPaiement(db);
   if (!cles.actif || !cles.secretWebhook) return jsonNoStore({ error: 'webhook_non_configure' }, 503);
 
-  const payload = await request.text();
   const signature = request.headers.get('x-fedapay-signature') ?? request.headers.get('x-feda-signature');
   if (!(await verifierSignatureFedaPay(payload, signature, cles.secretWebhook)))
     return jsonNoStore({ error: 'signature_refusee' }, 401);

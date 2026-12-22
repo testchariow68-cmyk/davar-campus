@@ -19,6 +19,10 @@ import { clientIp } from './http.ts';
 const te = new TextEncoder();
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const GENESIS_HASH = '0'.repeat(64);
+const SECURITY_LOG_WINDOW_MS = 60_000;
+const SECURITY_LOG_LIMIT_PER_SUBJECT = 5;
+const SECURITY_LOG_MAX_BUCKETS = 4096;
+const securityLogBuckets = new Map<string, { windowStartedAt: number; attempts: number }>();
 
 export type SecurityEventType =
   | 'honeypot'
@@ -258,16 +262,39 @@ export async function verifySecurityChain(db: Db): Promise<SecurityChainCheck> {
   return { valid: true, count: result.rows.length };
 }
 
+function allowSecurityLog(key: string, now = Date.now()): boolean {
+  const current = securityLogBuckets.get(key);
+  const entry = !current || now - current.windowStartedAt >= SECURITY_LOG_WINDOW_MS
+    ? { windowStartedAt: now, attempts: 0 }
+    : current;
+  entry.attempts += 1;
+  securityLogBuckets.set(key, entry);
+  if (securityLogBuckets.size > SECURITY_LOG_MAX_BUCKETS) {
+    for (const oldKey of securityLogBuckets.keys()) {
+      securityLogBuckets.delete(oldKey);
+      if (securityLogBuckets.size <= SECURITY_LOG_MAX_BUCKETS - 512) break;
+    }
+  }
+  return entry.attempts <= SECURITY_LOG_LIMIT_PER_SUBJECT;
+}
+
+/** Réinitialisation locale pour les tests et une recette sans effet distant. */
+export function resetSecurityLogBudgets(): void {
+  securityLogBuckets.clear();
+}
+
 async function logSecurityFailure(
   db: Db,
   request: Request,
   event: SecurityEventInput
 ): Promise<void> {
   try {
-    await appendSecurityEvent(db, {
-      ...event,
-      subjectHash: event.subjectHash ?? (await securitySubjectHash(clientIp(request))),
-    });
+    const subjectHash = event.subjectHash ?? (await securitySubjectHash(clientIp(request)));
+    // Le refus reste appliqué même si un bot distribué tente de remplir Turso
+    // avec des millions de lignes de journal. On garde un échantillon borné
+    // par source, type et sujet dans chaque instance Worker.
+    if (!allowSecurityLog(`${event.source}:${event.type}:${subjectHash}`)) return;
+    await appendSecurityEvent(db, { ...event, subjectHash });
   } catch {
     // Le contrôle ne doit pas devenir une porte d'entrée si la journalisation
     // est momentanément indisponible. La requête sensible reste refusée.

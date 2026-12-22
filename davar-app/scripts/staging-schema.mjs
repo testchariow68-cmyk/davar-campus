@@ -273,8 +273,22 @@ const MIGRATIONS = [
     creates: [],
     renames: ['payment_events_legacy', 'payment_intents_legacy'],
   },
+  {
+    version: 36,
+    file: '036_limite_appareils.sqlite.sql',
+    sha256: 'dc6eda214cc933190ea75e928b874b03aa8d9991d5a78592fa6cad85c0feed68',
+    ddl: 2, // colonne additive et index : empreinte opaque du navigateur pour la limite globale
+    creates: [],
+  },
+  {
+    version: 37,
+    file: '037_affectations_staff.sqlite.sql',
+    sha256: '0a62e8b0cea92be7f863de723a2082aa8cf1aab2a6fff42e1a660f62adaaa99f',
+    ddl: 2, // table d'affectation nominative et index de lecture par étudiant
+    creates: ['staff_student_assignments'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 64; // 035 conserve les deux tables historiques et recrée les deux tables opérationnelles
+const EXPECTED_TABLE_COUNT = 65; // 037 ajoute le périmètre nominatif des étudiants du staff
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

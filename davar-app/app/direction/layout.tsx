@@ -13,7 +13,7 @@ import { currentSession } from '@/lib/server/auth';
 import { libellesDesRoles, lireRoles, sectionsPour } from '@/lib/server/equipe';
 import { listerComptesTest, peutTesterUneVue } from '@/lib/server/vue-test';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
-import { vuePilotage } from '@/lib/server/direction';
+import { vuePilotage, vuePilotageStaff } from '@/lib/server/direction';
 import { annoncesDepuisReglages, annonceViseLUtilisateur, plateformesNonSuivies } from '@/lib/server/social';
 import { lireReglages } from '@/lib/server/settings';
 
@@ -94,8 +94,8 @@ export default async function DirectionLayout({ children }: { children: React.Re
   if (!session) redirect('/connexion');
 
   const affiche = session.user;
-  const estProprietaire = affiche.role === 'admin';
-  const estMembre = affiche.role === 'staff';
+  const estProprietaire = session.reel.role === 'admin';
+  const estMembre = session.reel.role === 'staff';
   if (!estProprietaire && !estMembre && !session.vueTest) {
     return (
       <div className="container" style={{ paddingTop: 40, paddingBottom: 56, maxWidth: 720 }}>
@@ -114,11 +114,13 @@ export default async function DirectionLayout({ children }: { children: React.Re
     );
   }
 
-  const roles = estProprietaire ? [] : await lireRoles(session.db, affiche.id);
+  const roles = estProprietaire ? [] : await lireRoles(session.db, session.reel.id);
   const sections = estProprietaire
     ? GROUPES.flatMap(([, items]) => items.map(([section]) => section))
     : sectionsPour(roles);
-  const vue = await vuePilotage(session.db);
+  const vue = estProprietaire
+    ? await vuePilotage(session.db)
+    : await vuePilotageStaff(session.db, session.reel.id, roles);
   const groupes = groupesPour(sections, vue.copiesEnAttente, vue.questionsCoach);
 
   const vuesTest =

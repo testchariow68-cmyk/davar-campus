@@ -120,7 +120,7 @@ const LEGENDES = {
   connexion: {
     titre: 'Connexion — identité publique unique',
     appareil: 'ordinateur',
-    texte: 'La page publique conserve une seule apparence : aucun mode clair ou sombre ne s’y applique.',
+    texte: 'La page publique conserve une seule apparence : aucun sélecteur de mode clair ou sombre n’est proposé sur la connexion.',
   },
   inscription: {
     titre: 'Inscription — identité publique unique',
@@ -130,22 +130,22 @@ const LEGENDES = {
   'campus-assistant-ouvert': {
     titre: 'Assistant virtuel — conversation lisible',
     appareil: 'ordinateur',
-    texte: 'Le panneau de l’assistant est opaque et les bulles de conversation restent visibles et lisibles.',
+    texte: 'Le panneau de l’assistant est opaque et la conversation reste visible : les bulles de l’étudiant et de l’assistant sont immédiatement lisibles.',
   },
   'campus-coach-ouvert': {
     titre: 'Coach humain — conversation lisible',
     appareil: 'ordinateur',
-    texte: 'Le panneau du coach reste opaque, utilisable et lisible dans les deux thèmes.',
+    texte: 'Le panneau du coach reste opaque, utilisable et lisible dans les deux thèmes, avec les bulles de conversation visibles.',
   },
   'campus-support-ouvert': {
     titre: 'Support — quatre canaux alignés',
     appareil: 'ordinateur',
-    texte: 'Discussion en direct, WhatsApp, Appeler et Signaler un problème partagent la même grille et la même hauteur.',
+    texte: 'Discussion en direct, WhatsApp, Appeler et Signaler un problème partagent la même grille, la même hauteur et le même alignement.',
   },
   'campus-support-signalement': {
     titre: 'Support — signaler un problème',
     appareil: 'ordinateur',
-    texte: 'Le formulaire de signalement s’ouvre dans le même panneau Support et reste lisible sans quitter le lecteur.',
+    texte: 'Le formulaire de signalement s’ouvre dans le même panneau Support et conserve ses actions lisibles sans quitter le lecteur.',
   },
 };
 

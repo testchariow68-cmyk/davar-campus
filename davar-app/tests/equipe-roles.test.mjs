@@ -85,6 +85,8 @@ test('l’écriture suit le rôle : on ne décide pas ce qu’on n’a pas à d�
   assert.equal(peutEcrire(['support'], 'repondre-conversation'), true, 'le support répond aux discussions directes');
   assert.equal(peutEcrire(['support'], 'decider-devoir'), false);
   assert.equal(peutEcrire(['manager'], 'valider-conversation'), true);
+  assert.equal(peutEcrire(['manager'], 'gerer-etudiants'), true, 'le Manager peut retirer un accès offert et suspendre/réactiver un étudiant');
+  assert.equal(peutEcrire(['coach'], 'gerer-etudiants'), false);
   assert.equal(peutEcrire(['coach'], 'valider-conversation'), false, 'valider la réponse de l’assistant est une supervision');
 });
 

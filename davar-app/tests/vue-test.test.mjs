@@ -155,7 +155,7 @@ test('un compte de test ne peut PAS se connecter, et ne compte dans aucun chiffr
   const fausseCle = 'Z'.repeat(43);
   for (const courriel of ['etudiant.test@davarcampus.co', 'coach.test@davarcampus.co', 'manager.test@davarcampus.co']) {
     await assert.rejects(
-      () => loginUser(db, { email: courriel, verifier: fausseCle }),
+      () => loginUser(db, { deviceHash: 'test-device', email: courriel, verifier: fausseCle }),
       (erreur) => erreur instanceof AuthError && erreur.code === 'invalid_credentials',
       `${courriel} ne doit pas pouvoir se connecter`
     );

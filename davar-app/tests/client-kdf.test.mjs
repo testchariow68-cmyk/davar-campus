@@ -135,7 +135,7 @@ test('inscription et connexion client-v1 de bout en bout', async () => {
   assert.ok(typeof row.rows[0].client_salt === 'string' && row.rows[0].client_salt.length >= 16);
   assert.equal(Number(row.rows[0].client_iterations), CLIENT_KDF_ITERATIONS);
 
-  const session = await loginUser(db, { email: 'marie@exemple.com', verifier, ipHash: 'ip-de-test' });
+  const session = await loginUser(db, { deviceHash: 'test-device', email: 'marie@exemple.com', verifier, ipHash: 'ip-de-test' });
   assert.equal(session.user.email, 'marie@exemple.com');
 
   // Mauvaise clé : refus.
@@ -144,7 +144,7 @@ test('inscription et connexion client-v1 de bout en bout', async () => {
     iterations: CLIENT_KDF_ITERATIONS,
   });
   await assert.rejects(
-    () => loginUser(db, { email: 'marie@exemple.com', verifier: wrong, ipHash: 'ip-de-test-2' }),
+    () => loginUser(db, { deviceHash: 'test-device', email: 'marie@exemple.com', verifier: wrong, ipHash: 'ip-de-test-2' }),
     (error) => error.code === 'invalid_credentials'
   );
 });
@@ -153,7 +153,7 @@ test('un compte client-v1 refuse un mot de passe en clair, et inversement', asyn
   const db = await freshDb();
   const { verifier } = await registerAndLogin(db, 'schema@exemple.com');
   await assert.rejects(
-    () => loginUser(db, { email: 'schema@exemple.com', password: PASSWORD, ipHash: 'ip-a' }),
+    () => loginUser(db, { deviceHash: 'test-device', email: 'schema@exemple.com', password: PASSWORD, ipHash: 'ip-a' }),
     (error) => error.code === 'kdf_scheme_mismatch'
   );
 
@@ -163,10 +163,10 @@ test('un compte client-v1 refuse un mot de passe en clair, et inversement', asyn
   const params = await derivationParams(db, 'herite@exemple.com', SECRET);
   assert.equal(params.scheme, 'server-v1', 'un compte hérité ne doit pas annoncer une dérivation client');
   await assert.rejects(
-    () => loginUser(db, { email: 'herite@exemple.com', verifier, ipHash: 'ip-b' }),
+    () => loginUser(db, { deviceHash: 'test-device', email: 'herite@exemple.com', verifier, ipHash: 'ip-b' }),
     (error) => error.code === 'kdf_scheme_mismatch'
   );
-  const session = await loginUser(db, { email: 'herite@exemple.com', password: PASSWORD, ipHash: 'ip-c' });
+  const session = await loginUser(db, { deviceHash: 'test-device', email: 'herite@exemple.com', password: PASSWORD, ipHash: 'ip-c' });
   assert.equal(session.user.email, 'herite@exemple.com');
 });
 
@@ -215,7 +215,7 @@ test('le compte client reste inutilisable avant confirmation d’e-mail', async 
     iterations: params.iterations,
   });
   await assert.rejects(
-    () => loginUser(db, { email: 'non-confirme@exemple.com', verifier, ipHash: 'ip-d' }),
+    () => loginUser(db, { deviceHash: 'test-device', email: 'non-confirme@exemple.com', verifier, ipHash: 'ip-d' }),
     (error) => error.code === 'email_not_verified'
   );
 });

@@ -13,6 +13,9 @@
  *  - échec en mode fermé : toute ambiguïté lève une erreur, jamais un accès ;
  *  - aucune attribution de formation sans e-mail vérifié.
  */
+import { SESSION_ABSOLUTE_TTL_MS, SESSION_IDLE_TTL_MS } from '../session-policy.ts';
+
+export { SESSION_ABSOLUTE_TTL_MS, SESSION_IDLE_TTL_MS } from '../session-policy.ts';
 
 export type DbStatement = { sql: string; args?: unknown[] };
 export type DbRow = Record<string, unknown>;
@@ -37,7 +40,10 @@ export type AuthErrorCode =
   | 'invalid_token'
   | 'kdf_scheme_mismatch'
   | 'not_configured'
-  | 'no_purchase';
+  | 'no_purchase'
+  | 'device_limit_reached'
+  | 'current_device'
+  | 'device_not_found';
 
 export class AuthError extends Error {
   code: AuthErrorCode;
@@ -72,6 +78,11 @@ export function httpStatusForAuthError(code: AuthErrorCode): number {
     case 'not_configured':
       return 503;
     case 'no_purchase':
+      return 404;
+    case 'device_limit_reached':
+    case 'current_device':
+      return 409;
+    case 'device_not_found':
       return 404;
   }
 }
@@ -619,6 +630,11 @@ export async function reinitialiserMotDePasseClient(
 
 /* ------------------------------------------------------------------- connexion */
 
+/** Une session est persistante : son délai de secours est volontairement très long. */
+const SESSION_REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
+/** Décision de sécurité globale : un compte ne garde que deux appareils actifs. */
+export const MAX_ACTIVE_DEVICES = 2;
+
 export type SessionResult = { token: string; expiresAtMs: number; user: AuthUser };
 
 export type LoginInput = {
@@ -630,6 +646,8 @@ export type LoginInput = {
   now?: number;
   sessionTtlMs?: number;
   ipHash?: string;
+  /** Empreinte du cookie d'appareil, calculée côté serveur : obligatoire pour ouvrir une session. */
+  deviceHash: string;
 };
 
 /**
@@ -704,23 +722,75 @@ export async function loginUser(
     await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [upgraded, user.id] });
   }
 
-  const session = await createSession(db, user.id, now, input.sessionTtlMs ?? 30 * 24 * 60 * 60 * 1000);
+  const session = await createSession(
+    db,
+    user.id,
+    now,
+    input.sessionTtlMs ?? SESSION_IDLE_TTL_MS,
+    input.deviceHash
+  );
   await db.execute({ sql: 'UPDATE users SET last_login_at_ms = ? WHERE id = ?', args: [now, user.id] });
   return { ...session, user };
 }
 
+export function createSession(
+  db: Db,
+  userId: string,
+  now: number | undefined,
+  ttlMs: number | undefined,
+  deviceHash: string
+): Promise<{ token: string; expiresAtMs: number }>;
 export async function createSession(
   db: Db,
   userId: string,
   now = Date.now(),
-  ttlMs = 30 * 24 * 60 * 60 * 1000
+  ttlMs = SESSION_IDLE_TTL_MS,
+  deviceHash = ''
 ): Promise<{ token: string; expiresAtMs: number }> {
+  // Le défaut ne fournit aucune compatibilité : il transforme tout appel
+  // oublié en refus explicite plutôt qu'en session hors plafond.
+  if (typeof deviceHash !== 'string' || !deviceHash.trim() || deviceHash.length > 128)
+    throw new AuthError('invalid_input', 'deviceHash');
+
   const token = newToken(32);
-  const expiresAtMs = now + ttlMs;
-  await db.execute({
-    sql: 'INSERT INTO sessions(token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms) VALUES (?, ?, ?, ?, ?)',
-    args: [await hashToken(token), userId, now, expiresAtMs, now],
+  const requestedTtl = Number.isFinite(ttlMs) ? Math.trunc(ttlMs) : SESSION_IDLE_TTL_MS;
+  const boundedTtl = Math.max(1, Math.min(requestedTtl, SESSION_ABSOLUTE_TTL_MS));
+  const expiresAtMs = now + boundedTtl;
+  const propreDevice = deviceHash.trim();
+  const hash = await hashToken(token);
+
+  // Une même machine peut ouvrir plusieurs sessions (deux onglets ou une
+  // nouvelle connexion), mais elle ne compte qu'une seule fois. Le SELECT
+  // conditionnel est une seule écriture SQLite : deux connexions concurrentes
+  // ne peuvent donc pas franchir ensemble la limite de deux appareils.
+  const inserted = await db.execute({
+    sql: `INSERT INTO sessions(token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms, device_hash)
+          SELECT ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (
+            SELECT 1 FROM sessions
+            WHERE user_id = ? AND device_hash = ? AND expires_at_ms > ?
+          )
+          OR (
+            SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+            FROM sessions
+            WHERE user_id = ? AND expires_at_ms > ?
+          ) < ?`,
+    args: [
+      hash,
+      userId,
+      now,
+      expiresAtMs,
+      now,
+      propreDevice,
+      userId,
+      propreDevice,
+      now,
+      userId,
+      now,
+      MAX_ACTIVE_DEVICES,
+    ],
   });
+  if ((inserted.rowsAffected ?? 0) !== 1) throw new AuthError('device_limit_reached');
   return { token, expiresAtMs };
 }
 
@@ -732,31 +802,121 @@ export async function resolveSession(db: Db, token: string, now = Date.now()): P
   const tokenHash = await hashToken(token);
   const found = await db.execute({
     sql: `SELECT u.id, u.email_normalized, u.display_name, u.role, u.status, u.email_verified_at_ms,
-                 s.expires_at_ms, s.last_seen_at_ms
+                 s.created_at_ms, s.expires_at_ms, s.last_seen_at_ms
           FROM sessions s JOIN users u ON u.id = s.user_id
           WHERE s.token_hash = ?`,
     args: [tokenHash],
   });
   const row = found.rows[0];
   if (!row) return null;
+  const createdAtMs = int(row.created_at_ms);
   const expiresAtMs = int(row.expires_at_ms);
-  if (expiresAtMs === null || expiresAtMs <= now) {
+  const absoluteExpiresAtMs = createdAtMs === null ? null : createdAtMs + SESSION_ABSOLUTE_TTL_MS;
+  if (
+    createdAtMs === null ||
+    createdAtMs > now ||
+    expiresAtMs === null ||
+    expiresAtMs <= now ||
+    absoluteExpiresAtMs === null ||
+    absoluteExpiresAtMs <= now
+  ) {
     await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [tokenHash] });
     return null;
   }
   if ((text(row.status) ?? 'active') === 'suspended') return null;
+  const boundedExpiresAtMs = Math.min(expiresAtMs, absoluteExpiresAtMs);
   const lastSeen = int(row.last_seen_at_ms) ?? 0;
-  // Renouvellement glissant, écrit au maximum une fois par jour.
-  if (now - lastSeen > 24 * 60 * 60 * 1000) {
-    await db.execute({ sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?', args: [now, now + 30 * 24 * 60 * 60 * 1000, tokenHash] });
-    return { ...mapUser(row), sessionExpiresAtMs: now + 30 * 24 * 60 * 60 * 1000 };
+  // Renouvellement glissant, écrit au maximum une fois par jour, sans jamais
+  // dépasser la durée absolue : un cookie volé ne reste pas valable indéfiniment.
+  const refreshedExpiresAtMs = Math.min(now + SESSION_IDLE_TTL_MS, absoluteExpiresAtMs);
+  if (now - lastSeen > SESSION_REFRESH_AFTER_MS || expiresAtMs !== boundedExpiresAtMs) {
+    await db.execute({
+      sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?',
+      args: [now, refreshedExpiresAtMs, tokenHash],
+    });
+    return { ...mapUser(row), sessionExpiresAtMs: refreshedExpiresAtMs };
   }
-  return { ...mapUser(row), sessionExpiresAtMs: expiresAtMs };
+  return { ...mapUser(row), sessionExpiresAtMs: boundedExpiresAtMs };
 }
 
 export async function revokeSession(db: Db, token: string): Promise<void> {
   if (typeof token !== 'string' || token.length < 20) return;
   await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [await hashToken(token)] });
+}
+
+const LEGACY_DEVICE_ID = 'legacy-device';
+
+export type ActiveDevice = {
+  id: string;
+  current: boolean;
+  sessionCount: number;
+  firstSeenAtMs: number;
+  lastSeenAtMs: number;
+  expiresAtMs: number;
+};
+
+/**
+ * Liste les identités d'appareil qui gardent au moins une session active.
+ * L'identifiant est l'empreinte déjà présente en base, jamais le cookie brut.
+ * Les sessions antérieures à la migration 036 restent regroupées dans une
+ * seule identité de transition afin de ne pas compter plusieurs fois l'inconnu.
+ */
+export async function listActiveDevices(
+  db: Db,
+  userId: string,
+  currentToken: string,
+  now = Date.now()
+): Promise<ActiveDevice[]> {
+  const currentTokenHash = await hashToken(currentToken);
+  const result = await db.execute({
+    sql: `SELECT device_hash,
+                 COUNT(*) AS session_count,
+                 MIN(created_at_ms) AS first_seen_at_ms,
+                 MAX(last_seen_at_ms) AS last_seen_at_ms,
+                 MAX(expires_at_ms) AS expires_at_ms,
+                 MAX(CASE WHEN token_hash = ? THEN 1 ELSE 0 END) AS is_current
+          FROM sessions
+          WHERE user_id = ? AND expires_at_ms > ?
+          GROUP BY device_hash
+          ORDER BY is_current DESC, last_seen_at_ms DESC, first_seen_at_ms DESC`,
+    args: [currentTokenHash, userId, now],
+  });
+  return result.rows.map((row) => ({
+    id: typeof row.device_hash === 'string' && row.device_hash ? row.device_hash : LEGACY_DEVICE_ID,
+    current: Number(row.is_current ?? 0) === 1,
+    sessionCount: Number(row.session_count ?? 0),
+    firstSeenAtMs: Number(row.first_seen_at_ms ?? 0),
+    lastSeenAtMs: Number(row.last_seen_at_ms ?? 0),
+    expiresAtMs: Number(row.expires_at_ms ?? 0),
+  }));
+}
+
+/** Déconnecte explicitement toutes les sessions d'une identité d'appareil ancienne. */
+export async function revokeDevice(
+  db: Db,
+  userId: string,
+  deviceId: string,
+  currentToken: string
+): Promise<number> {
+  if (typeof deviceId !== 'string' || !deviceId.trim() || deviceId.length > 128)
+    throw new AuthError('invalid_input', 'deviceId');
+  const requested = deviceId.trim();
+  const devices = await listActiveDevices(db, userId, currentToken);
+  const current = devices.find((device) => device.current);
+  if (current?.id === requested) throw new AuthError('current_device');
+  if (!devices.some((device) => device.id === requested)) throw new AuthError('device_not_found');
+
+  const result =
+    requested === LEGACY_DEVICE_ID
+      ? await db.execute({
+          sql: 'DELETE FROM sessions WHERE user_id = ? AND device_hash IS NULL',
+          args: [userId],
+        })
+      : await db.execute({
+          sql: 'DELETE FROM sessions WHERE user_id = ? AND device_hash = ?',
+          args: [userId, requested],
+        });
+  return Number(result.rowsAffected ?? 0);
 }
 
 /* ------------------------------------------- rattachement des achats vérifiés */

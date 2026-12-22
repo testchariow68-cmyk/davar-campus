@@ -112,8 +112,8 @@ npm test                         # 178 tests — doivent tous passer
 
 # 2. Déployer le Worker public (Worker DISTINCT de la recette)
 $env:DAVAR_DEPLOY_TARGET = 'production'
-$env:DAVAR_PRODUCTION_DB_HOST = 'davarcampus-davar-academie.aws-eu-west-1.turso.io'
-$env:DAVAR_PUBLIC_ORIGIN = 'https://campus-davar.davaracademie.workers.dev'
+$env:DAVAR_PRODUCTION_DB_HOST = '<hôte exact de votre base de production>'
+$env:DAVAR_PUBLIC_ORIGIN = 'https://campus-davar.<votre-sous-domaine>.workers.dev'
 npx cf deploy --dry-run          # construit sans rien envoyer
 npx cf deploy                    # publication réelle
 ```

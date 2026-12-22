@@ -23,8 +23,6 @@ const MESSAGES: Record<string, string> = {
   security_not_configured: 'La protection anti-robot n’est pas encore configurée sur ce serveur.',
   security_required: 'Validez la vérification anti-robot avant de continuer.',
   device_limit_reached: 'Deux appareils sont déjà connectés à ce compte. Déconnectez un ancien appareil, puis réessayez.',
-  email_delivery_not_configured: 'L’envoi d’e-mails n’est pas encore configuré sur ce serveur.',
-  origin_not_configured: 'Le lien public du campus n’est pas encore configuré sur ce serveur.',
 };
 
 type Step = 'idle' | 'deriving' | 'verifying';
@@ -156,7 +154,7 @@ export function LoginForm({
     setOubliEnvoi(true);
     setOubliErreur(null);
     try {
-      const response = await fetch('/api/auth/mot-de-passe-oublie', {
+      await fetch('/api/auth/mot-de-passe-oublie', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -165,18 +163,11 @@ export function LoginForm({
           turnstileToken: resetTurnstileToken || undefined,
         }),
       });
-      const payload = (await response.json().catch(() => ({}))) as { error?: string };
       setResetTurnstileToken('');
       setResetTurnstileResetKey((value) => value + 1);
-      if (!response.ok) {
-        setOubliErreur(MESSAGES[payload.error ?? 'unavailable'] ?? MESSAGES.unavailable);
-        return;
-      }
       // La réponse est la même, que l'adresse existe ou non : jamais on ne le dit.
       setOubliOuvert(false);
       setOubliFait(true);
-    } catch {
-      setOubliErreur(MESSAGES.unavailable);
     } finally {
       setOubliEnvoi(false);
     }

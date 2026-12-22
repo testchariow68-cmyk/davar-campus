@@ -41,12 +41,13 @@ export async function GET(request: Request, contexte: { params: Promise<{ id: st
         { error: 'stockage_non_relie', message: "Le stockage des fichiers n'est pas encore relié à la plateforme." },
         503
       );
-    // Une fixture locale renvoie une adresse relative : il faut la conserver
-    // relative pour que l’aperçu proxifié ne reparte pas vers 0.0.0.0.
-    if (adresse.startsWith('/')) {
-      return new Response(null, { status: 302, headers: { Location: adresse, 'Cache-Control': 'no-store' } });
-    }
-    return Response.redirect(adresse, 302);
+    // Une fixture locale peut renvoyer une adresse relative : il faut la
+    // conserver relative pour que l’aperçu proxifié ne reparte pas vers
+    // 0.0.0.0. Une URL R2 absolue reste elle aussi un simple 302 signé.
+    return new Response(null, {
+      status: 302,
+      headers: { Location: adresse, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+    });
   } catch {
     return jsonNoStore({ error: 'unavailable' }, 503);
   }

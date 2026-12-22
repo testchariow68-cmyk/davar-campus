@@ -70,9 +70,15 @@ export async function POST(request: Request) {
   if (!mailerConfigured() && !development)
     return jsonNoStore({ error: 'email_delivery_not_configured' }, 503);
   try {
-    const ipBucket = await rateLimitKey('register.ip', clientIp(request));
-    const verdict = await consumeRateLimit(db, ipBucket, { limit: 10, windowMs: 60 * 60 * 1000 });
-    if (!verdict.allowed) throw new AuthError('rate_limited', undefined, verdict.retryAfterSeconds);
+    const email = normalizeEmail(body.email);
+    const buckets = [
+      { key: await rateLimitKey('register.ip', clientIp(request)), limit: 10 },
+      { key: await rateLimitKey('register.email', email), limit: 5 },
+    ];
+    for (const bucket of buckets) {
+      const verdict = await consumeRateLimit(db, bucket.key, { limit: bucket.limit, windowMs: 60 * 60 * 1000 });
+      if (!verdict.allowed) throw new AuthError('rate_limited', undefined, verdict.retryAfterSeconds);
+    }
 
     // Deux chemins acceptés :
     //  - client-v1 (défaut) : le navigateur a dérivé la clé, le serveur ne fait
@@ -81,7 +87,7 @@ export async function POST(request: Request) {
     const usesClientDerivation = typeof body.verifier === 'string';
     const registration = usesClientDerivation
       ? await registerClientUser(db, {
-          email: body.email as string,
+          email,
           displayName: body.displayName as string,
           verifier: body.verifier as string,
           salt: body.salt as string,
@@ -90,7 +96,7 @@ export async function POST(request: Request) {
       : await registerUser(
           db,
           {
-            email: body.email as string,
+            email,
             displayName: body.displayName as string,
             password: body.password as string,
           },

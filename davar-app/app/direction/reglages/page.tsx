@@ -30,6 +30,7 @@ export default async function ReglagesPage() {
     ...reglagesClient,
     'paiement.fedapay.actif': reglages['paiement.fedapay.actif'] ?? '0',
     'paiement.fedapay.environnement': paiement.environnement ?? 'sandbox',
+    'paiement.fedapay.environnementConfigure': paiement.environnement ? '1' : '0',
     'paiement.fedapay.cleConfiguree': paiement.cle ? '1' : '0',
     'paiement.fedapay.publiqueConfiguree': paiement.clePublique ? '1' : '0',
     'paiement.fedapay.webhookConfigure': paiement.secretWebhook ? '1' : '0',

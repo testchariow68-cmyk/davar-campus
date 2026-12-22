@@ -223,7 +223,7 @@ Puis il construit « à blanc » (rien n'est envoyé), vous montre le résultat,
 publie réellement.
 
 > **Le seul critère de réussite :** la ligne
-> `campus publie : https://campus-davar.davaracademie.workers.dev`
+> `campus publie : https://campus-davar.<votre-sous-domaine>.workers.dev`
 >
 > → **notez cette adresse dans votre fiche.** C'est l'adresse de votre campus.
 >

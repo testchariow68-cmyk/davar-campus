@@ -86,5 +86,5 @@ test('la production ne peut pas viser la base de recette', () => {
   const config = readFileSync(join(ROOT, 'cloudflare.config.ts'), 'utf8');
   assert.match(config, /ressemble à du staging/, 'le refus d’un hôte staging en production doit rester présent');
   assert.match(config, /DAVAR_PUBLIC_ORIGIN requise pour la production/, 'l’origine publique doit rester obligatoire en production');
-  assert.match(config, /campus-davar/, 'le Worker de production doit être distinct de la recette');
+  assert.match(config, /campus-davar/, 'le Worker de production doit avoir le nom public neutre du campus et rester distinct de la recette');
 });

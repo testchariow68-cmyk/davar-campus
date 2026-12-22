@@ -5,6 +5,7 @@ import { sessionSection } from '@/lib/server/direction-access';
 import { listerEquipe, listerEtudiants, listerFormations } from '@/lib/server/direction';
 import { listerInvitations } from '@/lib/server/invitations';
 import { transfertEnAttente } from '@/lib/server/transfert';
+import { listerAffectationsEquipe } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,12 +14,13 @@ export default async function EquipePage() {
   const session = await sessionSection('equipe');
   if (!session) redirect('/connexion');
 
-  const [equipe, etudiants, formations, invitations, transfert] = await Promise.all([
+  const [equipe, etudiants, formations, invitations, transfert, affectations] = await Promise.all([
     listerEquipe(session.db),
     listerEtudiants(session.db, '', 200),
     listerFormations(session.db),
     listerInvitations(session.db),
     transfertEnAttente(session.db),
+    listerAffectationsEquipe(session.db),
   ]);
 
   return (
@@ -31,6 +33,9 @@ export default async function EquipePage() {
       <EquipeOutils
         equipe={equipe}
         suggestions={etudiants.slice(0, 50).map((etudiant) => ({ email: etudiant.email, nom: etudiant.nom }))}
+        etudiants={etudiants.map((etudiant) => ({ id: etudiant.id, nom: etudiant.nom, email: etudiant.email }))}
+        affectations={affectations}
+        estProprietaire={session.reel.role === 'admin'}
       />
       <div className="mt16" />
       <EquipeAvancee

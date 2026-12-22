@@ -88,13 +88,59 @@ export function publicOrigin(): string | null {
   }
 }
 
-/** Corps JSON borné (1 Mio max) ; renvoie null si absent, trop gros ou invalide. */
-export async function readJsonBody(request: Request): Promise<Record<string, unknown> | null> {
+/**
+ * Lit un corps sans jamais dépasser la taille annoncée, y compris pour un
+ * client chunked sans `Content-Length`. Renvoie null si le flux est trop gros
+ * ou interrompu, et un tableau vide pour un corps absent.
+ */
+export async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uint8Array | null> {
   const declared = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > 1_048_576) return null;
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const chunks: Uint8Array[] = [];
+  let length = 0;
   try {
-    const raw = await request.text();
-    if (!raw || raw.length > 1_048_576) return null;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      length += value.byteLength;
+      if (length > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+/** Lecture texte bornée, construite sur la même garde de flux. */
+export async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+  const bytes = await readBoundedBytes(request, maxBytes);
+  if (bytes === null) return null;
+  return new TextDecoder().decode(bytes);
+}
+
+/** Corps JSON borné (1 Mio max) ; renvoie null si absent, trop gros ou invalide. */
+export async function readJsonBody(
+  request: Request,
+  maxBytes = 1_048_576
+): Promise<Record<string, unknown> | null> {
+  try {
+    const raw = await readBoundedText(request, maxBytes);
+    if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)

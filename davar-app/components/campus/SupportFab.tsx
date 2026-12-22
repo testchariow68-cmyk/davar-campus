@@ -9,14 +9,14 @@ import { PanneauAide, type Contacts } from './PanneauAide';
  *
  * Il n’est jamais imposé au-dessus du contenu : la personne peut le faire
  * glisser sur un emplacement libre et cette position est retenue sur l’appareil.
- * Un clic ouvre ensuite les canaux réels (Discussion directe, WhatsApp,
+ * Un clic ouvre ensuite les canaux réels (Discussion en direct, WhatsApp,
  * Appeler et Signaler un problème).
  */
 export function SupportFab({
   whatsapp,
   telephone,
   courriel,
-  discussionLibelle = 'Discussion directe',
+  discussionLibelle = 'Discussion en direct',
 }: Contacts & { discussionLibelle?: string }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);

@@ -5,14 +5,39 @@
  */
 import { cookies } from 'next/headers';
 import { openDb } from './turso';
-import { resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
+import { hashToken, newToken, resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
 import { resoudreVueTest } from './vue-test-cookie';
+import { sessionCookieTiming } from '../session-policy.ts';
 
 export { isDevelopment };
 
 export const SESSION_COOKIE = 'davar_session';
+export const DEVICE_COOKIE = 'davar_device';
+const DEVICE_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+/**
+ * Identité opaque d'un navigateur/appareil. Le cookie brut reste dans le
+ * navigateur ; seule son empreinte SHA-256 est associée à une session.
+ * Cette identité sert à compter les appareils, pas à remplacer le jeton de
+ * session ni à collecter une empreinte biométrique.
+ */
+export async function deviceHashForRequest(): Promise<string> {
+  const jar = await cookies();
+  let token = jar.get(DEVICE_COOKIE)?.value ?? '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    token = newToken(32);
+    jar.set(DEVICE_COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: !isDevelopment(),
+      path: '/',
+      maxAge: DEVICE_COOKIE_MAX_AGE_SECONDS,
+    });
+  }
+  return hashToken(token);
+}
 
 /**
  * Secret servant de sel factice déterministe : il rend une adresse inconnue
@@ -25,21 +50,21 @@ export function paramsSecret(): string | null {
   if (isDevelopment()) return 'secret-de-developpement-pour-le-sel-factice-non-secret';
   return null;
 }
-const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-
 /**
- * Cookie de session : HttpOnly, SameSite=Lax, Secure hors développement.
- * Le jeton stocké en base est son SHA-256 : le cookie est la seule copie brute.
+ * Cookie de session : son `Expires` et son `Max-Age` sont alignés sur
+ * l'échéance renvoyée par la base. La fonction est appelée par les routes de
+ * connexion et par `currentSession()` après chaque renouvellement éventuel.
  */
 export async function setSessionCookie(token: string, expiresAtMs: number): Promise<void> {
+  const timing = sessionCookieTiming(expiresAtMs);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: !isDevelopment(),
     path: '/',
-    expires: new Date(expiresAtMs),
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge: timing.maxAgeSeconds,
+    expires: new Date(timing.expiresAtMs),
   });
 }
 
@@ -76,6 +101,16 @@ export async function currentSession(): Promise<ActiveSession | null> {
     await flushCounters(db);
     const reel = await resolveSession(db, token);
     if (!reel) return null;
+    // En Route Handler, cookies().set est autorisé : on aligne alors le cookie
+    // sur l'échéance éventuellement renouvelée en base. En rendu serveur,
+    // Next.js interdit l'écriture de cookie ; l'échec est volontairement ignoré
+    // car la session validée reste utilisable et le heartbeat appelle ensuite
+    // cette même fonction depuis `/api/auth/session`.
+    try {
+      await setSessionCookie(token, reel.sessionExpiresAtMs);
+    } catch {
+      // Aucun accès à la réponse HTTP dans un Server Component.
+    }
     // La vue test n'est résolue que pour le propriétaire : pour tout autre compte, le
     // cookie est ignoré — les comptes de test restent invisibles au reste du monde.
     const vueTest = await resoudreVueTest(db, reel);

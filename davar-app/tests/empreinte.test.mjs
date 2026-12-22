@@ -21,6 +21,7 @@ import {
   preparerEnregistrement,
   verifierConnexion,
 } from '../lib/server/passkeys.ts';
+import { createSession, AuthError } from '../lib/server/auth-core.ts';
 import { base64urlVersOctets, extraireClePublique, octetsVersBase64url } from '../lib/server/webauthn.ts';
 
 process.env.APP_ENV = 'development';
@@ -249,6 +250,18 @@ test('la connexion par empreinte ouvre la session du bon compte', async () => {
     ORIGINE
   );
   assert.equal(userId, 'u-test');
+});
+
+test('une session ouverte par empreinte respecte aussi la limite de deux appareils', async () => {
+  const db = await baseFraiche();
+  const { resultat } = await appareilEnregistre(db);
+  assert.equal(resultat.ok, true);
+  await createSession(db, 'u-test', Date.now(), undefined, 'passkey-device-a');
+  await createSession(db, 'u-test', Date.now(), undefined, 'passkey-device-b');
+  await assert.rejects(
+    () => createSession(db, 'u-test', Date.now(), undefined, 'passkey-device-c'),
+    (error) => error instanceof AuthError && error.code === 'device_limit_reached'
+  );
 });
 
 test('une signature faite avec une autre clé est refusée', async () => {

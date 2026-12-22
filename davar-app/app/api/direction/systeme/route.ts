@@ -4,7 +4,6 @@ import { trackApiRequest } from '@/lib/server/quota';
 import { enregistrerEvenement } from '@/lib/server/journal';
 import { modeleParId } from '@/lib/server/modeles-courriel';
 import {
-  CLES_REGLAGES_CONFIDENTIELLES,
   ecrireReglages,
   lireReglages,
   lienSocialValide,
@@ -35,10 +34,6 @@ const CLES_REGLAGES = new Set([
   CLE_PALETTE,
   CLE_COULEURS,
   'paiement.fedapay.actif',
-  'paiement.fedapay.environnement',
-  'paiement.fedapay.cle',
-  'paiement.fedapay.publique',
-  'paiement.fedapay.webhook',
 ]);
 
 /**
@@ -64,10 +59,6 @@ export async function POST(request: Request) {
         if (!CLES_REGLAGES.has(cle)) continue;
         if (typeof valeur !== 'string') continue;
         const propre = valeur.trim().slice(0, cle === 'announce.items' ? 12_000 : 600);
-        // Un champ secret vide signifie « ne pas le remplacer ». La page de
-        // Direction ne relit jamais les secrets existants dans le navigateur;
-        // cela évite qu'un simple enregistrement de réglages les efface.
-        if (CLES_REGLAGES_CONFIDENTIELLES.includes(cle as (typeof CLES_REGLAGES_CONFIDENTIELLES)[number]) && !propre) continue;
         if (cle.startsWith('social.') && propre.length > 0 && !lienSocialValide(propre)) {
           return jsonNoStore({ error: 'lien_social_invalide', message: `Le lien ${cle.replace('social.', '')} doit être une adresse https:// valide.` }, 400);
         }
