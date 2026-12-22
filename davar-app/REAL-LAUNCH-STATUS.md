@@ -28,10 +28,13 @@ Le reçu précise qu'aucune donnée de compte, étudiant, formation, paiement ou
 n'a été écrite. Cette preuve établit v37 du schéma uniquement ; elle ne prouve ni
 un déploiement Cloudflare ni une recette authentifiée.
 
-L'ancienne archive Windows était sans dossier `.git`, sans Git disponible et sans
-migration 037 ; elle ne pouvait pas servir à publier cette révision. Aucun
-déploiement Cloudflare réussi n'est encore prouvé : ne pas annoncer la production
-à jour.
+L'authentification Cloudflare opérateur est désormais valide (`cf auth whoami`).
+Le `dry-run` puis la commande de déploiement ont toutefois été arrêtés avant tout
+upload par la garde de configuration : `DAVAR_PRODUCTION_DB_HOST` contenait encore
+le texte de remplacement `<hôte de production non-staging>`. Aucun Worker n'a
+été publié ou modifié par cette tentative. L'ancienne archive Windows était sans
+dossier `.git`, sans Git disponible et sans migration 037 ; elle ne pouvait pas
+servir à publier cette révision. Ne pas annoncer la production à jour.
 
 ## État par domaine
 
@@ -47,7 +50,7 @@ déploiement Cloudflare réussi n'est encore prouvé : ne pas annoncer la produc
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
 | Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recette authentifiée sur le Worker |
 | Turso production | ✅ reçu opérateur réel : v1–v37 vérifiées, 65 tables dont `staff_student_assignments`, aucune donnée métier écrite | aucune écriture métier avant recette et sauvegarde/reprise vérifiées |
-| Cloudflare Worker `campus-davar` | ⛔ aucun déploiement réussi enregistré | authentifier Cloudflare, dry-run puis `npx cf deploy` réel et conserver sa sortie |
+| Cloudflare Worker `campus-davar` | ⚠️ authentification opérateur valide ; aucun déploiement, le dry-run a été bloqué par une valeur de remplacement | corriger `DAVAR_PRODUCTION_DB_HOST`, refaire le dry-run puis publier et conserver la sortie réelle |
 
 ## Flux probant attendu
 
@@ -114,8 +117,11 @@ test:sql` n'a pas démarré car Python n'était pas disponible, et
 écriture Turso n'a donc été demandée par cette tentative. La reprise depuis
 l'archive fraîche a ensuite installé les dépendances, validé `ws`, terminé le
 typecheck et les tests, puis appliqué v37 avec confirmation manuelle exacte.
-La preuve de schéma est désormais acquise ; il reste le déploiement Cloudflare et
-la recette réelle.
+La preuve de schéma est désormais acquise. L'authentification Cloudflare est
+validée, mais le premier `dry-run` s'est arrêté localement car l'hôte de
+production n'avait pas été remplacé par sa valeur réelle ; aucun upload n'a eu
+lieu. Il reste à corriger cet unique paramètre, refaire le prévol, déployer puis
+réaliser la recette réelle.
 
 ## Prochaine séquence autorisée — production uniquement
 
@@ -127,11 +133,14 @@ la recette réelle.
    relancer une écriture de schéma ni utiliser un jeton de recette ; toute
    nouvelle opération distante doit être explicitement contrôlée et non
    destructive.
-3. Définir uniquement les variables non secrètes
+3. Depuis le dossier `davar-app` déjà courant, définir uniquement les variables
+   non secrètes :
    `DAVAR_DEPLOY_TARGET=production`,
    `DAVAR_PRODUCTION_DB_HOST=davarcampus-davar-academie.aws-eu-west-1.turso.io`
-   et `DAVAR_PUBLIC_ORIGIN=https://campus-davar.davaracademie.workers.dev`,
-   puis exécuter `npx cf auth whoami` et `npx cf deploy --dry-run`.
+   et `DAVAR_PUBLIC_ORIGIN=https://campus-davar.davaracademie.workers.dev`.
+   Pour `DAVAR_PRODUCTION_DB_HOST`, utiliser l'hôte seul, **sans** `libsql://`,
+   sans chevrons et sans texte de remplacement. Puis exécuter
+   `npx cf auth whoami` et `npx cf deploy --dry-run`.
 4. Après un compte Cloudflare authentifié et un dry-run réussi, exécuter
    `npx cf deploy` et conserver sa sortie réelle. `No authentication token found`
    bloque uniquement cette publication ; cela ne justifie aucune nouvelle écriture

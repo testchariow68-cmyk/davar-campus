@@ -40,8 +40,12 @@ Depuis une archive Windows fraîche extraite dans un chemin court :
   confirmation manuelle exacte et a vérifié 65 tables.
 
 La suite du checkout synchronisé valide `npm test` **325/325**, `npm run test:sql`
-**25/25** et le test dédié `admin`/`staff`/`student`/rôle inconnu. La production
-reste fermée jusqu'au déploiement Cloudflare et à la recette réelle.
+**25/25** et le test dédié `admin`/`staff`/`student`/rôle inconnu. La
+connexion Cloudflare opérateur est maintenant validée, mais le premier dry-run
+et la commande de déploiement ont été arrêtés avant upload :
+`DAVAR_PRODUCTION_DB_HOST` contenait encore une valeur de remplacement. La
+production reste fermée jusqu'au dry-run corrigé, au déploiement et à la recette
+réelle.
 
 ## 1. Preuves locales
 
