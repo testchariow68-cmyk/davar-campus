@@ -28,13 +28,14 @@ Le reçu précise qu'aucune donnée de compte, étudiant, formation, paiement ou
 n'a été écrite. Cette preuve établit v37 du schéma uniquement ; elle ne prouve ni
 un déploiement Cloudflare ni une recette authentifiée.
 
-L'authentification Cloudflare opérateur est désormais valide (`cf auth whoami`).
-Le `dry-run` puis la commande de déploiement ont toutefois été arrêtés avant tout
-upload par la garde de configuration : `DAVAR_PRODUCTION_DB_HOST` contenait encore
-le texte de remplacement `<hôte de production non-staging>`. Aucun Worker n'a
-été publié ou modifié par cette tentative. L'ancienne archive Windows était sans
-dossier `.git`, sans Git disponible et sans migration 037 ; elle ne pouvait pas
-servir à publier cette révision. Ne pas annoncer la production à jour.
+L'authentification Cloudflare opérateur est valide (`cf auth whoami`) et le
+`dry-run` de production est maintenant réussi : build vinext complet, 116 fichiers
+analysés, puis sortie `Dry run complete`. Aucun upload ni Worker publié n'est
+encore prouvé, car il s'agissait bien d'un dry-run. Le reçu montre toutefois que
+`TURNSTILE_SITE_KEY` et `TURNSTILE_ALLOWED_HOSTNAMES` sont encore vides ; les
+routes d'authentification resteront donc volontairement fermées tant que Turnstile
+n'est pas configuré. Ne pas annoncer la production à jour avant la pose des
+bindings nécessaires, `npx cf deploy` réussi et la recette réelle.
 
 ## État par domaine
 
@@ -50,7 +51,7 @@ servir à publier cette révision. Ne pas annoncer la production à jour.
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
 | Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recette authentifiée sur le Worker |
 | Turso production | ✅ reçu opérateur réel : v1–v37 vérifiées, 65 tables dont `staff_student_assignments`, aucune donnée métier écrite | aucune écriture métier avant recette et sauvegarde/reprise vérifiées |
-| Cloudflare Worker `campus-davar` | ⚠️ authentification opérateur valide ; aucun déploiement, le dry-run a été bloqué par une valeur de remplacement | corriger `DAVAR_PRODUCTION_DB_HOST`, refaire le dry-run puis publier et conserver la sortie réelle |
+| Cloudflare Worker `campus-davar` | ⚠️ authentification opérateur valide ; dry-run réussi, aucun upload | poser Turnstile et les secrets privés, exécuter `npx cf deploy`, puis conserver la sortie réelle et recetter |
 
 ## Flux probant attendu
 
@@ -118,10 +119,9 @@ test:sql` n'a pas démarré car Python n'était pas disponible, et
 l'archive fraîche a ensuite installé les dépendances, validé `ws`, terminé le
 typecheck et les tests, puis appliqué v37 avec confirmation manuelle exacte.
 La preuve de schéma est désormais acquise. L'authentification Cloudflare est
-validée, mais le premier `dry-run` s'est arrêté localement car l'hôte de
-production n'avait pas été remplacé par sa valeur réelle ; aucun upload n'a eu
-lieu. Il reste à corriger cet unique paramètre, refaire le prévol, déployer puis
-réaliser la recette réelle.
+validée et le `dry-run` de production est réussi ; aucun upload n'a toutefois eu
+lieu. Le prévol signale encore les variables Turnstile publiques vides. Il reste
+à poser les bindings privés nécessaires, déployer puis réaliser la recette réelle.
 
 ## Prochaine séquence autorisée — production uniquement
 
@@ -141,11 +141,16 @@ réaliser la recette réelle.
    Pour `DAVAR_PRODUCTION_DB_HOST`, utiliser l'hôte seul, **sans** `libsql://`,
    sans chevrons et sans texte de remplacement. Puis exécuter
    `npx cf auth whoami` et `npx cf deploy --dry-run`.
-4. Après un compte Cloudflare authentifié et un dry-run réussi, exécuter
-   `npx cf deploy` et conserver sa sortie réelle. `No authentication token found`
-   bloque uniquement cette publication ; cela ne justifie aucune nouvelle écriture
-   Turso.
-5. Recetter publiquement : `admin` et `staff` vers `/direction`, `student` vers
+4. Avant toute publication, configurer Turnstile pour l'origine exacte
+   `campus-davar.davaracademie.workers.dev` : clé publique et liste d'hôtes non
+   secrètes dans la configuration de déploiement, clé secrète dans le binding
+   privé Cloudflare. Vérifier aussi que les secrets Turso, auth, e-mail et
+   sécurité requis sont bien posés ; ne rien copier dans le dépôt ou la
+   conversation. Le dry-run a montré que Turnstile est actuellement vide.
+5. Après cette vérification et un dry-run réussi, exécuter `npx cf deploy` et
+   conserver sa sortie réelle. `No authentication token found` bloque uniquement
+   cette publication ; cela ne justifie aucune nouvelle écriture Turso.
+6. Recetter publiquement : `admin` et `staff` vers `/direction`, `student` vers
    `/campus`, session persistante et révocable, périmètre staff vérifié, puis
    deux appareils acceptés, une troisième connexion refusée avec
    `device_limit_reached`, révocation d'un ancien appareil et nouvelle connexion

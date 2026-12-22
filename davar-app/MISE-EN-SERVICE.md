@@ -41,11 +41,12 @@ Depuis une archive Windows fraîche extraite dans un chemin court :
 
 La suite du checkout synchronisé valide `npm test` **325/325**, `npm run test:sql`
 **25/25** et le test dédié `admin`/`staff`/`student`/rôle inconnu. La
-connexion Cloudflare opérateur est maintenant validée, mais le premier dry-run
-et la commande de déploiement ont été arrêtés avant upload :
-`DAVAR_PRODUCTION_DB_HOST` contenait encore une valeur de remplacement. La
-production reste fermée jusqu'au dry-run corrigé, au déploiement et à la recette
-réelle.
+connexion Cloudflare opérateur est valide et le `dry-run` de production s'est
+terminé par `Dry run complete` après un build vinext complet. Le reçu affiche
+cependant `TURNSTILE_SITE_KEY` et `TURNSTILE_ALLOWED_HOSTNAMES` vides ; les
+routes d'authentification restent donc fermées jusqu'à la configuration
+Turnstile et des bindings privés nécessaires. Aucun upload ni déploiement réel
+n'est encore prouvé.
 
 ## 1. Preuves locales
 

@@ -57,7 +57,7 @@ La migration additive 037 porte le périmètre nominatif des étudiants affecté
   La vérification finale compte **65 tables**, dont `staff_student_assignments`.
   Le reçu confirme qu'aucune donnée étudiante, formation, paiement ou droit n'a
   été écrite.
-- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, mais **il n'héberge pas DAVAR**. L'authentification Cloudflare opérateur est maintenant valide ; le premier dry-run de production a été bloqué localement par une valeur de remplacement et n'a effectué aucun upload. Aucun déploiement Cloudflare de l'application n'est encore prouvé et aucun domaine personnalisé n'est ouvert.
+- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, mais **il n'héberge pas DAVAR**. L'authentification Cloudflare opérateur est valide et le dry-run de production est réussi, sans upload. Le reçu indique toutefois que Turnstile n'est pas encore configuré (`TURNSTILE_SITE_KEY` et hôtes autorisés vides) ; aucun déploiement Cloudflare réel de l'application n'est encore prouvé et aucun domaine personnalisé n'est ouvert.
 
 **Côté application (`davar-app/`, ce dépôt)**
 - Authentification applicative Turso réelle : comptes, e-mail vérifié obligatoire, sessions, rôles, suspension.
