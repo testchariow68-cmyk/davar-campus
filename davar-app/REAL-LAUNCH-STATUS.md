@@ -15,19 +15,23 @@ Chariow reste une compatibilité historique pour les anciennes ventes et donnée
 Il n'est pas une dépendance de publication ou de nouvelle vente. Flutterwave,
 MoneyFusion et CinetPay sont hors chemin actif et doivent rester archivés/inertes.
 
-**Important : ce dépôt ne contient aucun secret réel.** Le propriétaire a fourni un
-reçu d'exécution Windows confirmant une vérification réelle de la base Turso de
-production : les migrations 001 à 036 sont déclarées appliquées, la base est
-vérifiée et aucune donnée métier n'a été écrite. La sortie fournie s'arrête à v36,
-alors que la révision de ce dépôt contient aussi la migration 037 des affectations
-staff ; la base n'est donc pas considérée comme entièrement alignée tant que ce
-point n'est pas recroisé depuis un checkout synchronisé. L'ancienne archive Windows
-était sans dossier `.git`, sans Git disponible et sans migration 037 ; elle ne
-pouvait pas servir à publier cette révision. Une nouvelle archive de la branche
-vient maintenant de confirmer la présence de v37 et du manifeste à 65 tables,
-mais le contrôle Turso doit encore être relancé depuis cette nouvelle copie.
-Aucun déploiement Cloudflare réussi n'est encore prouvé : ne pas annoncer la
-production à jour.
+**Important : ce dépôt ne contient aucun secret réel.** Le contrôle a maintenant
+été repris depuis une archive Windows fraîche extraite dans un chemin court.
+`npm ci --no-audit --no-fund` a réussi, l'import de `ws` est fonctionnel,
+`npm run typecheck` a terminé avec le code 0 et `npm test` a terminé avec le code
+0 (**322 tests, 319 réussis, 3 ignorés, 0 échec**).
+
+Le script contrôlé de schéma de production a confirmé les versions 1 à 36 déjà
+présentes, puis appliqué `037_affectations_staff.sqlite.sql` (**v37, 2 DDL**).
+La vérification finale comprend `staff_student_assignments` et **65 tables**.
+Le reçu précise qu'aucune donnée de compte, étudiant, formation, paiement ou droit
+n'a été écrite. Cette preuve établit v37 du schéma uniquement ; elle ne prouve ni
+un déploiement Cloudflare ni une recette authentifiée.
+
+L'ancienne archive Windows était sans dossier `.git`, sans Git disponible et sans
+migration 037 ; elle ne pouvait pas servir à publier cette révision. Aucun
+déploiement Cloudflare réussi n'est encore prouvé : ne pas annoncer la production
+à jour.
 
 ## État par domaine
 
@@ -41,8 +45,8 @@ production à jour.
 | Attribution guest/connecté | ✅ tests locaux | e-mail d'activation et base hébergée |
 | Journal Direction des ventes | ✅ fournisseur, preuve serveur, compte, attribution | vérifier les lignes après un achat sandbox |
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
-| Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recroiser v37 avant de publier le code actuel |
-| Turso production | ⚠️ reçu opérateur réel : v1–v36 vérifiées, aucune donnée métier écrite | synchroniser le checkout puis confirmer v37 / `staff_student_assignments` / 65 tables |
+| Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recette authentifiée sur le Worker |
+| Turso production | ✅ reçu opérateur réel : v1–v37 vérifiées, 65 tables dont `staff_student_assignments`, aucune donnée métier écrite | aucune écriture métier avant recette et sauvegarde/reprise vérifiées |
 | Cloudflare Worker `campus-davar` | ⛔ aucun déploiement réussi enregistré | authentifier Cloudflare, dry-run puis `npx cf deploy` réel et conserver sa sortie |
 
 ## Flux probant attendu
@@ -99,27 +103,30 @@ Depuis `davar-app` :
 - `npm run rehearsal:staging` : **37 migrations, 65 tables, idempotence** ;
 - `git diff --check` : doit rester propre avant chaque commit.
 
-Ces validations restent locales. Le reçu Turso fourni par l'opérateur prouve
-une vérification production jusqu'à v36, mais pas encore l'alignement v37 avec
-cette révision ; aucune sortie réelle réussie de `npx cf deploy` n'est enregistrée.
+Ces validations restent locales. Le reçu opérateur fourni ensuite prouve
+l'alignement de la base de production jusqu'à v37, avec 65 tables et
+`staff_student_assignments`, sans donnée métier. Aucune sortie réelle réussie de
+`npx cf deploy` n'est enregistrée.
 
 Lors de la première tentative Windows, `npm run typecheck` a réussi. `npm run
 test:sql` n'a pas démarré car Python n'était pas disponible, et
 `run-production-schema.ps1 -Apply` s'est arrêté à l'invite URL vide ; aucune
-écriture Turso n'a donc été demandée par cette tentative. Une nouvelle archive
-vient ensuite de confirmer localement la présence de
-`037_affectations_staff.sqlite.sql` et `EXPECTED_TABLE_COUNT = 65` ; il reste à
-exécuter le script de production depuis cette nouvelle copie.
+écriture Turso n'a donc été demandée par cette tentative. La reprise depuis
+l'archive fraîche a ensuite installé les dépendances, validé `ws`, terminé le
+typecheck et les tests, puis appliqué v37 avec confirmation manuelle exacte.
+La preuve de schéma est désormais acquise ; il reste le déploiement Cloudflare et
+la recette réelle.
 
 ## Prochaine séquence autorisée — production uniquement
 
 1. Depuis le checkout Windows de cette branche, exécuter `git pull --ff-only
    origin arena/1b4e317d-davar-campus` puis vérifier la révision attendue avant
    toute opération distante.
-2. Relancer `.\scripts\run-production-schema.ps1 -Apply` depuis `davar-app`.
-   Le script demande l'URL libSQL et le jeton masqué ; ne mettre aucun secret
-   dans la commande. Le reçu doit inclure v37, `staff_student_assignments`, 37
-   migrations et 65 tables. Sinon, arrêter.
+2. **Étape Turso terminée selon le reçu opérateur :** v37 est appliquée,
+   `staff_student_assignments` est présente et 65 tables sont vérifiées. Ne pas
+   relancer une écriture de schéma ni utiliser un jeton de recette ; toute
+   nouvelle opération distante doit être explicitement contrôlée et non
+   destructive.
 3. Définir uniquement les variables non secrètes
    `DAVAR_DEPLOY_TARGET=production`,
    `DAVAR_PRODUCTION_DB_HOST=davarcampus-davar-academie.aws-eu-west-1.turso.io`

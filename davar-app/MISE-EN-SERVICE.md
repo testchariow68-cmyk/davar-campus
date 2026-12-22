@@ -20,9 +20,28 @@ remplace pas les secrets du propriétaire et ne prétend pas qu'un paiement rée
   données. Il n'est pas requis pour publier ou vendre une nouvelle formation.
 - Flutterwave, MoneyFusion et CinetPay ne sont pas des voies opérationnelles.
   Leurs modules historiques ne doivent pas être réactivés implicitement.
-- Les tests et la compilation sont locaux. **Aucun binding FedaPay réel, aucune
-  transaction sandbox, aucune écriture Turso hébergée, aucun contrôle Apps Script
-  réel et aucun déploiement Cloudflare n'ont été réalisés dans cette session.**
+- Les tests et la compilation restent locaux, mais la migration de schéma
+  **v37 de production est maintenant prouvée** par un reçu opérateur séparé :
+  versions 1–36 déjà présentes, `037_affectations_staff.sqlite.sql` appliquée
+  (2 DDL), `staff_student_assignments` et 65 tables vérifiées, sans écriture de
+  compte, étudiant, formation, paiement ou droit.
+- **Aucun binding FedaPay réel, aucune transaction sandbox, aucun contrôle Apps
+  Script réel et aucun déploiement Cloudflare n'ont été réalisés dans cette
+  session.** La preuve v37 ne vaut pas recette applicative.
+
+## Preuve opérateur récente
+
+Depuis une archive Windows fraîche extraite dans un chemin court :
+
+- `npm ci --no-audit --no-fund` a réussi et l'import `ws` est fonctionnel ;
+- `npm run typecheck` a terminé avec le code 0 ;
+- `npm test` a terminé avec le code 0 : **322 tests, 319 réussis, 3 ignorés** ;
+- `scripts/run-production-schema.ps1 -Apply` a appliqué v37 après la
+  confirmation manuelle exacte et a vérifié 65 tables.
+
+La suite du checkout synchronisé valide `npm test` **325/325**, `npm run test:sql`
+**25/25** et le test dédié `admin`/`staff`/`student`/rôle inconnu. La production
+reste fermée jusqu'au déploiement Cloudflare et à la recette réelle.
 
 ## 1. Preuves locales
 
@@ -46,7 +65,7 @@ npm run rehearsal:staging
 | TypeScript | réussi |
 | Build Next.js | réussi |
 | Répétition staging locale | **37 migrations, 65 tables, idempotence validée** |
-| Base Turso distante | non exécutée |
+| Schéma Turso production | **v37 appliquée, 65 tables vérifiées, aucune donnée métier écrite** |
 | Transaction FedaPay sandbox | non exécutée |
 | Webhook FedaPay marchand | non exécuté |
 | Déploiement `workers.dev` | non exécuté |

@@ -50,10 +50,14 @@ La migration additive 037 porte le périmètre nominatif des étudiants affecté
 
 ## 4. État réel vérifié le 6 octobre 2026
 
-**Côté hébergement (vos documents, non modifié par moi)**
-- Base Turso staging `davar-campus-staging` : **migration 001 appliquée** — 9 tables, 3 index, reçu version 1, **zéro ligne**.
-- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, secrets `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` ajoutés — mais **il n'héberge pas DAVAR** : `npx cf deploy` de l'application n'a jamais été exécuté.
-- Aucun domaine personnalisé, aucune base de production touchée.
+**Côté hébergement (état vérifié par les reçus disponibles)**
+- Base Turso staging `davar-campus-staging` : l'état documenté reste **migration 001** — 9 tables, 3 index, zéro ligne ; cette information est distincte de la preuve de production ci-dessous.
+- Base Turso de production : les versions **1 à 36** étaient présentes, puis le
+  script contrôlé a appliqué `037_affectations_staff.sqlite.sql` (**v37, 2 DDL**).
+  La vérification finale compte **65 tables**, dont `staff_student_assignments`.
+  Le reçu confirme qu'aucune donnée étudiante, formation, paiement ou droit n'a
+  été écrite.
+- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, mais **il n'héberge pas DAVAR**. Aucun déploiement Cloudflare de l'application n'est encore prouvé et aucun domaine personnalisé n'est ouvert.
 
 **Côté application (`davar-app/`, ce dépôt)**
 - Authentification applicative Turso réelle : comptes, e-mail vérifié obligatoire, sessions, rôles, suspension.
@@ -61,7 +65,7 @@ La migration additive 037 porte le périmètre nominatif des étudiants affecté
 - Campus étudiant : catalogue réel depuis Turso, formations, modules, leçons, progression enregistrée.
 - Achat Chariow externe → accès automatique au compte dont l'e-mail est **confirmé** (journal des ventes, livraisons uniques, achats pré-inscription réclamables). Webhook **fermé par défaut**.
 - Compteurs de quotas, envoi d'e-mails (Brevo/Apps Script), journal d'exploitation.
-- Qualité : **50 tests Node**, **25 tests SQLite**, typage et builds (Next + Workers) verts.
+- Qualité : le checkout synchronisé valide **325/325 tests Node**, **25 tests SQLite** et le typecheck ; l'archive Windows fournie précédemment avait validé 322 tests (319 réussis, 3 ignorés) avant synchronisation.
 
 ## 5. Points de réconciliation (là où il faut votre arbitrage)
 
@@ -78,7 +82,7 @@ Ce que j'ai mis en place **lève ce blocage sans payer et sans affaiblir la séc
 Les deux tiennent dans le gratuit. Dites-moi si vous voulez B.
 
 ### 5.2 Migrations 002 / 003 / 004 non appliquées à staging
-La base staging n'a que la migration 001. Le code actuel a besoin des quatre. Votre protocole exige une présentation avant toute écriture : elle est faite dans **`REVUE-MIGRATIONS-STAGING-002-004.md`** — empreintes, effet exact, mécanisme, retour arrière. **Aucune écriture n'a été faite ; j'attends votre accord explicite.**
+La base staging n'a que la migration 001. Le code actuel a besoin des quatre. Votre protocole exige une présentation avant toute écriture : elle est faite dans **`REVUE-MIGRATIONS-STAGING-002-004.md`** — empreintes, effet exact, mécanisme, retour arrière. **Aucune écriture staging n'a été faite ; j'attends votre accord explicite.** La production est distincte : le reçu opérateur prouve maintenant v37, sans donnée métier.
 
 ### 5.3 V4 étudiant toujours bloquée par votre exemple
 `SPEC-V4-NOTES.md` : *« NE RIEN CODER avant réception de l'exemple de navigation/dashboard étudiant »*. L'interface étudiante actuelle reste donc volontairement une coquille sobre, pas la V4.
