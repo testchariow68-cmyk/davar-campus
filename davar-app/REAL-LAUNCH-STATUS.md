@@ -79,6 +79,10 @@ rejoué sans créer un deuxième accès.
   `t=…,s=…`, relit la transaction et refuse tout écart de montant/devise/référence.
 - Les routes sensibles bénéficient des contrôles d'origine, Turnstile/honeypot,
   limites de débit et en-têtes de confidentialité déjà présents sur la branche.
+- Après authentification, `admin` et `staff` sont envoyés vers `/direction`,
+  `student` vers `/campus` ; un rôle absent ou inconnu ne tombe plus par défaut
+  sur le Campus, et les accès directs aux deux coquilles sont aussi gardés côté
+  serveur.
 - La limite de bord est locale à une instance Worker ; elle complète mais ne
   remplace pas le WAF et les limites du fournisseur.
 
@@ -86,7 +90,7 @@ rejoué sans créer un deuxième accès.
 
 Depuis `davar-app` :
 
-- `npm test` : **322/322** ;
+- `npm test` : **325/325** ;
 - `npm run test:sql` : **25/25** ;
 - `npm run typecheck` : réussi ;
 - `npm run build` : réussi ;

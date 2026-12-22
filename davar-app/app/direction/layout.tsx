@@ -92,6 +92,10 @@ function groupesPour(sections: string[], copies: number, questions: number): Sid
 export default async function DirectionLayout({ children }: { children: React.ReactNode }) {
   const session = await currentSession();
   if (!session) redirect('/connexion');
+  // Une personne étudiante ne doit pas pouvoir rester dans la coquille
+  // Direction par simple accès direct à l'URL. La vue test du propriétaire est
+  // la seule exception explicite : elle permet de regarder un campus étudiant.
+  if (session.reel.role === 'student' && !session.vueTest) redirect('/campus');
 
   const affiche = session.user;
   const estProprietaire = session.reel.role === 'admin';
