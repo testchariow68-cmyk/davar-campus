@@ -15,9 +15,14 @@ Chariow reste une compatibilité historique pour les anciennes ventes et donnée
 Il n'est pas une dépendance de publication ou de nouvelle vente. Flutterwave,
 MoneyFusion et CinetPay sont hors chemin actif et doivent rester archivés/inertes.
 
-**Important : ce dépôt ne contient aucun secret réel. Aucun binding FedaPay sandbox,
-aucune transaction réelle, aucune écriture Turso distante, aucune vérification Apps
-Script réelle et aucun déploiement Cloudflare n'ont été exécutés dans cette session.**
+**Important : ce dépôt ne contient aucun secret réel.** Le propriétaire a fourni un
+reçu d'exécution Windows confirmant une vérification réelle de la base Turso de
+production : les migrations 001 à 036 sont déclarées appliquées, la base est
+vérifiée et aucune donnée métier n'a été écrite. La sortie fournie s'arrête à v36,
+alors que la révision de ce dépôt contient aussi la migration 037 des affectations
+staff ; la base n'est donc pas considérée comme entièrement alignée tant que ce
+point n'est pas recroisé depuis un checkout synchronisé. Aucun déploiement Cloudflare
+réussi n'est encore prouvé : ne pas annoncer la production à jour.
 
 ## État par domaine
 
@@ -31,9 +36,9 @@ Script réelle et aucun déploiement Cloudflare n'ont été exécutés dans cett
 | Attribution guest/connecté | ✅ tests locaux | e-mail d'activation et base hébergée |
 | Journal Direction des ventes | ✅ fournisseur, preuve serveur, compte, attribution | vérifier les lignes après un achat sandbox |
 | Chariow historique | ✅ lecture/compatibilité conservée | ne pas réactiver sans revue dédiée |
-| Limitation appareils | ✅ deux appareils actifs par compte, mot de passe et empreinte confondus ; révocation explicite d’un ancien appareil | migrations 036–037 à appliquer sur la base hébergée |
-| Turso staging/production | ⛔ non touché | inventaire, migrations 035–037, contrôle distant |
-| Cloudflare Workers | ⛔ non déployé | bindings, build cible et protection d'origine |
+| Limitation appareils | ✅ code local et migration 036 confirmée par le reçu Turso production ; deux appareils actifs par compte, sessions d’un même appareil regroupées, révocation explicite | recroiser v37 avant de publier le code actuel |
+| Turso production | ⚠️ reçu opérateur réel : v1–v36 vérifiées, aucune donnée métier écrite | synchroniser le checkout puis confirmer v37 / `staff_student_assignments` / 65 tables |
+| Cloudflare Worker `campus-davar` | ⛔ aucun déploiement réussi enregistré | authentifier Cloudflare, dry-run puis `npx cf deploy` réel et conserver sa sortie |
 
 ## Flux probant attendu
 
@@ -78,30 +83,40 @@ rejoué sans créer un deuxième accès.
 
 Depuis `davar-app` :
 
-- `npm test` : **316/316** ;
+- `npm test` : **322/322** ;
 - `npm run test:sql` : **25/25** ;
 - `npm run typecheck` : réussi ;
 - `npm run build` : réussi ;
 - `npm run rehearsal:staging` : **37 migrations, 65 tables, idempotence** ;
 - `git diff --check` : doit rester propre avant chaque commit.
 
-Ces validations sont locales. Elles ne prouvent pas la disponibilité d'un compte
-marchand, la réception d'un webhook sur Internet, l'envoi Apps Script, la
-migration d'une base Turso hébergée ou le comportement à chaud d'un Worker.
+Ces validations restent locales. Le reçu Turso fourni par l'opérateur prouve
+une vérification production jusqu'à v36, mais pas encore l'alignement v37 avec
+cette révision ; aucune sortie réelle réussie de `npx cf deploy` n'est enregistrée.
 
-## Prochaine séquence autorisée
+## Prochaine séquence autorisée — production uniquement
 
-1. Préparer une base staging distincte et réaliser l'inventaire strictement en
-   lecture seule.
-2. Appliquer/rejouer les migrations 035, 036 et 037 avec confirmation opérateur et
-   conserver les reçus de schéma.
-3. Poser hors dépôt `FEDAPAY_ENVIRONMENT=sandbox`,
-   `FEDAPAY_API_KEY`, `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET`.
-4. Déclarer `/api/fedapay/webhook`, faire les scénarios guest et connecté, puis
-   rejouer le webhook et tester les écarts.
-5. Vérifier Apps Script et les e-mails d'activation.
-6. Déployer sous protection Cloudflare, contrôler les logs et seulement ensuite
-   décider du passage FedaPay `live`.
+1. Depuis le checkout Windows de cette branche, exécuter `git pull --ff-only
+   origin arena/1b4e317d-davar-campus` puis vérifier la révision attendue avant
+   toute opération distante.
+2. Relancer `.\scripts\run-production-schema.ps1 -Apply` depuis `davar-app`.
+   Le script demande l'URL libSQL et le jeton masqué ; ne mettre aucun secret
+   dans la commande. Le reçu doit inclure v37, `staff_student_assignments`, 37
+   migrations et 65 tables. Sinon, arrêter.
+3. Définir uniquement les variables non secrètes
+   `DAVAR_DEPLOY_TARGET=production`,
+   `DAVAR_PRODUCTION_DB_HOST=davarcampus-davar-academie.aws-eu-west-1.turso.io`
+   et `DAVAR_PUBLIC_ORIGIN=https://campus-davar.davaracademie.workers.dev`,
+   puis exécuter `npx cf auth whoami` et `npx cf deploy --dry-run`.
+4. Après un compte Cloudflare authentifié et un dry-run réussi, exécuter
+   `npx cf deploy` et conserver sa sortie réelle. `No authentication token found`
+   bloque uniquement cette publication ; cela ne justifie aucune nouvelle écriture
+   Turso.
+5. Recetter publiquement : `admin` et `staff` vers `/direction`, `student` vers
+   `/campus`, session persistante et révocable, périmètre staff vérifié, puis
+   deux appareils acceptés, une troisième connexion refusée avec
+   `device_limit_reached`, révocation d'un ancien appareil et nouvelle connexion
+   acceptée.
 
 Aucune étape ne doit demander un secret dans la conversation ou dans Git.
 
