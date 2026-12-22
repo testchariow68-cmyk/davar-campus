@@ -1,6 +1,42 @@
 # DAVAR Campus — mise en service réelle de `davar-app/`
 
-**Décision utilisateur :** application Next.js `davar-app/`, cible publique progressive, Turso **seule** base applicative ; **paiements dans l'app reportés** jusqu'à ce que le reste fonctionne. Une base Turso de production **distincte** existe selon le propriétaire ; des accès sandbox Flutterwave et MoneyFusion existent, mais le statut LIVE est inconnu, **aucun identifiant/secret n'a été fourni ici**. Le propriétaire **refuse Workers Paid pour l'instant**. **L'accès étudiant après achat Chariow externe doit être automatisé**, avant les paiements intégrés (choix explicite du propriétaire). Le webhook est codé en mode fermé, **pas encore opérationnel ni branché sur le marchand** ; CinetPay est exclu. Aucune création de base ou purge.
+**État courant (6 octobre 2026) :** application Next.js `davar-app/`, Turso
+seule base applicative, et **FedaPay est désormais la seule voie de paiement
+active**. La page publique `/achat/<identifiant>` accepte les visiteurs et les
+comptes connectés ; le serveur relit le catalogue, crée la transaction et
+n'ouvre l'accès qu'après une transaction FedaPay relue et confirmée. Chariow
+reste une compatibilité historique facultative ; Flutterwave, MoneyFusion et
+CinetPay ne sont pas des voies opérationnelles. Aucun secret réel n'a été fourni
+ou déposé dans ce dépôt.
+
+Le code et les tests locaux sont prêts, mais **aucun binding FedaPay sandbox,
+aucune transaction réelle, aucune base Turso hébergée et aucun déploiement
+`workers.dev` n'ont encore été exécutés dans cette session**. La suite à faire
+est décrite dans l'addendum ci-dessous : poser les bindings privés hors Git,
+tester une transaction sandbox et son webhook signé, puis seulement envisager la
+production.
+
+> Les paragraphes plus bas qui parlent de Chariow, Flutterwave ou d'une version
+> antérieure du catalogue sont des traces historiques des tranches précédentes ;
+> ils ne constituent pas une procédure actuelle.
+
+## Addendum du 6 octobre 2026 — FedaPay et page de vente publique
+
+- Migration additive **035** : `payment_intents` et `payment_events` FedaPay,
+  avec conservation des tables historiques `*_legacy`.
+- Guest et connecté : `/api/payments/checkout` reçoit seulement l'identifiant
+  de formation côté public ; prix, devise `XOF`, formation et rattachement sont
+  décidés côté serveur.
+- Checkout.js ne reçoit que l'identifiant de transaction, la clé publique et
+  l'environnement ; DAVAR ne collecte ni carte ni numéro mobile.
+- `/api/fedapay/webhook` vérifie la signature sur le corps brut, relit la
+  transaction auprès de FedaPay et applique l'attribution de façon idempotente.
+- Un achat guest crée ou retrouve le compte par e-mail après confirmation et
+  envoie un lien d'activation pour choisir le code secret ; aucun mot de passe
+  n'est envoyé.
+- Tests validés sur la branche : `npm test` **299/299**, `npm run test:sql`
+  **25/25**, `npm run typecheck`, `npm run build` et la répétition staging
+  (35 migrations, 64 tables).
 
 ## Mise à jour du 6 octobre 2026 — authentification et campus réellement utilisables (en local)
 
@@ -73,33 +109,55 @@ Le propriétaire a délégué le choix. **Cible retenue : Cloudflare Workers pou
 
 **Conclusion : première tranche de code préparée et verrouillée. L'application n'est PAS encore opérationnelle pour des comptes ou paiements réels.** Ne pas déployer cette branche comme un lancement public : elle affiche volontairement des écrans d'attente et refuse les opérations sensibles.
 
-## Les 11 couches de sécurité du prototype : non implémentées, par décision (13 octobre 2026)
+## Protections retenues parmi les 11 couches — activation progressive (6 octobre 2026)
 
-`reference/prototype-campus/SECURITY.md` décrit un système de sécurité autonome à 11 couches.
-Les 11 scripts `layerN-*.mjs` existent **uniquement** dans `reference/prototype-campus/security/workers/`.
-**Aucune de ces couches n'est présente dans `davar-app/`** — vérifié : aucun dossier `security/`,
-aucune occurrence de `layer1`…`layer11`, `honeypot`, `liboqs`, `llama-guard`, `DID`, `ComputeFHE`, `AETHER`.
+`reference/prototype-campus/SECURITY.md` reste une architecture de référence : ses
+11 scripts ne sont pas copiés dans l'application. Le profil retenu est celui qui
+protège le chemin public sans ajouter de service payant ni consommer Workers AI ou
+Durable Objects par requête.
 
-Question posée au propriétaire, réponse : **« rien pour l'instant, on met en ligne d'abord »**.
-Décision consignée ici pour être rouverte après l'ouverture publique.
+### Activées réellement dans `davar-app/`
 
-Plusieurs de ces couches entrent de toute façon en conflit avec des contraintes déjà arrêtées :
+- **Couche 7 adaptée — défense anti-bot à double contrôle** : un honeypot est
+  présent dans les formulaires de connexion, d'inscription, de renvoi de
+  confirmation et de réinitialisation ; Turnstile est validé côté serveur sur
+  les routes correspondantes (`lib/server/security.ts`). En staging/production,
+  l'absence de clés Turnstile ferme ces routes (`security_not_configured`) au
+  lieu de les laisser ouvertes. En développement, le contrôle peut être désactivé
+  explicitement pour les essais locaux.
+- **Journalisation de défense** : la migration additive
+  `turso/migrations/034_securite_defense.sqlite.sql` crée `security_events`.
+  Les refus anti-bot sont enregistrés sans IP, e-mail ou valeur du honeypot en
+  clair ; `prev_hash` et `event_hash` permettent de vérifier la chaîne avec
+  `verifySecurityChain`.
+- **Preuve d'appareil compatible** : l'empreinte/appareil réellement supportée
+  par DAVAR est WebAuthn (`lib/server/passkeys.ts`), avec défi à usage unique,
+  vérification d'origine, RP ID, présence et compteur de signature. Elle reste
+  distincte de l'empreinte physique de silicium de la couche 11, qui n'est pas
+  activée : elle serait intrusive, non nécessaire et non branchée à la stack.
 
-- **couche 1 (Cloudflare Access)** : interdite — 50 utilisateurs gratuits, soit 21 000 $/mois à 3 000 étudiants ;
-- **couches 3 et 8 (Workers AI)** et **6 et 9 (Durable Objects)** : non utilisés par l'application,
-  et l'ADN du projet est de protéger les quotas, pas de les dépenser ;
-- **couche 10 (chiffrement homomorphe)** : `CAPACITY.md` indique lui-même un coût CPU supérieur au
-  plafond gratuit de 10 ms, à tenir hors du chemin de requête.
+### Non activées, volontairement
 
-Ce qui est **réellement en place** dans `davar-app/` : PBKDF2 600 000 itérations côté navigateur avec
-vérificateur dérivé côté serveur, limitation de débit, contrôle d'origine, protection CSRF
-(`lib/server/http.ts`), signature HMAC du webhook Chariow avec contre-vérification par API,
-sessions datées et révocables, rôles et périmètres, anti-énumération (adresse connue et inconnue
-indiscernables), journal des actions de l'équipe (`staff_events`), purge jamais automatique sans
-geste explicite.
+- **Couche 1 / Cloudflare Access** : jamais pour les étudiants ; le périmètre
+  public conserve l'authentification applicative. Un Access staff séparé pourra
+  être revu ultérieurement, mais il n'est pas requis par cette tranche.
+- **Couches 2, 3, 4, 5, 6, 8, 9 et 10** : pas de PQ, Workers AI, modèle
+  comportemental, SSI, Durable Objects, honeypot cognitif/LLM, multi-agents ou
+  FHE dans le chemin actuel. Le honeypot retenu est l'adaptation déterministe à
+  coût nul décrite plus haut ; les composants incompatibles ne sont pas déclarés
+  activés par simple présence dans `reference/`.
+- **Rotation automatique des secrets toutes les 24 heures** : non activée ;
+  elle nécessite un mécanisme de rotation et de déploiement qui n'existe pas
+  encore dans la stack actuelle. Les secrets restent hors Git et sont déclarés
+  dans `cloudflare.config.ts`.
 
-Deux règles du document ne sont **pas** tenues : la chaîne de hash SHA-256 sur le journal
-(le journal existe, sans chaînage) et la rotation automatique des secrets toutes les 24 h.
-Avec Turnstile sur connexion/inscription (absent), ce sont les seules briques peu coûteuses identifiées.
+Le socle déjà présent reste en vigueur : PBKDF2 côté navigateur avec vérificateur
+serveur, limitation de débit, contrôle d'origine/CSRF, signature HMAC Chariow
+avec contre-vérification, sessions révocables, rôles, anti-énumération et journal
+humain `staff_events`.
 
-**Ceci ne bloque pas la mise en ligne.**
+**Branchement à vérifier avant ouverture publique :** appliquer la migration 034
+sur une base de recette puis la migration production avec le script contrôlé,
+configurer les deux clés Turnstile et `SECURITY_EVENT_PEPPER`, et exécuter les
+tests de chaîne. Aucune migration hébergée ni aucun compte réel n'a été écrit
+pendant cette activation locale.

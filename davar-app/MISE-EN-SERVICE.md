@@ -6,12 +6,49 @@ prouvé. Il complète `REAL-LAUNCH-STATUS.md` (état d'ensemble) et
 `DEPLOIEMENT-PRIVE-STAGING.md` (barrières de déploiement).
 
 > **Résumé honnête :** l'application est désormais un vrai parcours
-> compte → confirmation d'e-mail → campus → progression, et l'accès après un
-> **achat Chariow externe est rattaché automatiquement** au compte vérifié.
-> Tout cela est prouvé **en local** (voir « Vérifications exécutées »).
-> **Rien n'est encore déployé ni branché sur le marchand** : le Pulse Chariow
-> reste fermé, l'envoi d'e-mails n'est pas configuré, et aucune base hébergée
-> n'a été modifiée.
+> compte → confirmation d'e-mail → campus → progression, et **FedaPay est la
+> voie de paiement active**. La page `/achat/<identifiant>` accepte un invité ou
+> un compte connecté ; le serveur décide du montant et vérifie la transaction
+> avant d'ouvrir la formation.
+>
+> Le code est prouvé **en local** (voir « Vérifications exécutées »). **Rien
+> n'est encore déployé ni branché sur un compte FedaPay sandbox réel dans cette
+> session** : les bindings privés, l'envoi d'e-mails réel et la base hébergée
+> restent à configurer hors Git. Chariow est conservé pour l'historique et n'est
+> pas requis ; Flutterwave, MoneyFusion et CinetPay sont exclus du chemin actif.
+
+## Mise à jour paiement — FedaPay
+
+1. Poser hors dépôt `FEDAPAY_ENVIRONMENT` (`sandbox` d'abord),
+   `FEDAPAY_API_KEY`, `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET` dans les
+   bindings Cloudflare ou l'environnement local protégé.
+2. Appliquer la migration 035 après l'inventaire staging, puis activer
+   FedaPay dans Direction. Le secret API, la clé publique et le secret webhook
+   ne sont jamais renvoyés à la page externe ; l'écran Direction n'en conserve
+   pas de copie dans ses props client.
+3. Déclarer `https://<domaine>/api/fedapay/webhook` chez FedaPay et autoriser
+   le domaine pour Checkout.js.
+4. Réaliser une transaction sandbox complète : intention serveur, Checkout.js,
+   callback non suffisant à lui seul, relecture serveur, webhook signé, rejeu
+   idempotent, compte guest et lien d'activation. Ne passer en `live` qu'après
+   cette preuve.
+
+## Protection ajoutée dans la tranche du 6 octobre 2026
+
+Le choix de protection progressive est désormais branché dans `davar-app` :
+
+- honeypot déterministe et Turnstile vérifié côté serveur sur les routes
+  d'authentification sensibles ;
+- `security_events` avec chaîne SHA-256, migration additive 034 et contrôle
+  `verifySecurityChain` ;
+- preuve d'appareil WebAuthn déjà existante et conservée, sans empreinte
+  biométrique ou silicium envoyée au serveur.
+
+En staging/production, `TURNSTILE_REQUIRED=true` ferme l'action si les clés ne
+sont pas présentes. Renseigner les clés dans les bindings Cloudflare, jamais dans
+Git ; la recette locale ne les invente pas. Les couches Access étudiant, IA,
+Durable Objects, FHE et rotation automatique des secrets restent écartées selon
+`PROTECTIONS-ACTIVEES.md`.
 
 ## 1. Ce qui fonctionne maintenant
 
@@ -24,14 +61,15 @@ prouvé. Il complète `REAL-LAUNCH-STATUS.md` (état d'ensemble) et
 | Connexion / déconnexion par session hachée | ✅ | cookie `HttpOnly`, jeton SHA-256 en base |
 | Campus protégé (cookie + validation base) | ✅ | `/campus` → 307 sans session, contenu avec session |
 | Accès aux formations achetées | ✅ | 404 pour une formation non achetée |
-| Rattachement automatique d'un achat Chariow | ✅ | vente enregistrée avant le compte → 1 formation activée à la confirmation |
+| Achat FedaPay guest ou connecté | ✅ local | transaction relue serveur → compte retrouvé/créé → formation activée de façon idempotente |
+| Rattachement Chariow historique | ✅ conservé | compatible, mais facultatif et hors voie active |
 | Contenu par modules/leçons | ✅ | modules, leçons, ressource, durée |
 | Progression étudiant | ✅ | « 0 / 5 » → « 1 / 5 leçons terminées », leçon hors droit refusée (403) |
 | Anti-bruteforce (par e-mail et par IP) | ✅ | 3ᵉ tentative bloquée avec délai de reprise |
 | Protection CSRF (origine obligatoire) | ✅ | `POST` sans `Origin` → 403 ; origine étrangère → 403 |
-| Pulse Chariow (webhook signé) | ⛔ **fermé** | `CHARIOW_ENABLE_PULSE` non activé → 503 |
+| FedaPay (Checkout.js + webhook signé) | ✅ code local · ⛔ bindings réels à poser | `/api/fedapay/webhook` vérifie, relit et dédoublonne |
 | Envoi d'e-mails de confirmation | ⛔ **non configuré** | hors développement : inscription refusée (503), aucun compte fantôme |
-| Paiements dans l'application (Flutterwave/MoneyFusion) | ⛔ **inactifs** | aucun encaissement possible depuis le site |
+| Paiements FedaPay dans l'application | ✅ code local · ⛔ sandbox réel à tester | aucune carte ni mobile money ne transite par DAVAR |
 | Réinitialisation de mot de passe | ⛔ **absent** | schéma prêt (`email_tokens.purpose`) |
 | Hachage délégué (mode gratuit) | ✅ | service `auth-kdf-service/` réel testé : signature, plafonds, refus |
 | Comptage et protection des quotas | ✅ | `/api/internal/quota` : `kdf.operations 3/3000`, `worker.requests 4/100000` |
@@ -73,7 +111,8 @@ où ce lien sort vers le navigateur, et cela disparaît hors `APP_ENV=developmen
 ## 3. Variables d'environnement
 
 Voir `.env.example` (versionné, sans secret) : environnement, base Turso,
-itérations PBKDF2, envoi d'e-mail, diagnostic, Pulse Chariow. Règles :
+itérations PBKDF2, envoi d'e-mail, diagnostic et FedaPay. Chariow n'est qu'une
+compatibilité historique facultative. Règles :
 
 - `APP_ENV` absent → production si `NODE_ENV=production`, sinon développement ;
   toute autre valeur est refusée.
@@ -98,43 +137,48 @@ itérations PBKDF2, envoi d'e-mail, diagnostic, Pulse Chariow. Règles :
   migration correspondent exactement au manifeste revu.
 - `turso/schema.sql` (historique) reste **à ne pas appliquer**.
 
-## 5. Parcours étudiant, pas à pas
+## 5. Parcours étudiant FedaPay, pas à pas
 
-1. L'étudiant achète sur la boutique Chariow (lien de `trainings.buy_url`).
-2. Le Pulse signé enregistre la vente (`verified_purchases`) — *quand il sera
-   activé*. Le lien produit → formation vient de Turso, jamais du Pulse.
-3. L'étudiant crée son compte avec **la même adresse e-mail** que l'achat.
-4. Il confirme son adresse (`/verifier-email?token=…`, usage unique, 24 h).
-   C'est à cet instant précis que `claimPurchasesForVerifiedUser` rattache les
-   achats : jamais avant, et idempotent (aucun doublon d'inscription).
-5. Il se connecte : `/campus` liste ses formations, `/campus/formation/<id>`
-   affiche modules et leçons, la progression est enregistrée côté serveur.
-6. Un compte sans achat voit un campus vide avec l'explication — jamais un
-   accès, jamais une fausse formation.
+1. La page de vente externe ouvre `https://<domaine>/achat/<identifiant>`.
+   L'identifiant est public ; aucun secret et aucun montant ne viennent de cette
+   page.
+2. Le serveur relit la formation publiée, son prix et `XOF`, crée une intention
+   et une transaction FedaPay. La réponse au navigateur ne contient que
+   l'identifiant de transaction, la clé publique et l'environnement.
+3. Checkout.js FedaPay présente les cartes et les moyens mobile money. DAVAR ne
+   collecte ni numéro de carte ni numéro mobile.
+4. Le callback navigateur peut demander une relecture, mais il ne constitue
+   jamais une preuve à lui seul. Le serveur vérifie le statut, le montant, la
+   devise, la référence métier et la transaction FedaPay.
+5. Le webhook `/api/fedapay/webhook` vérifie `t=…,s=…` sur le corps brut,
+   relit FedaPay et applique une attribution idempotente. Un guest crée ou
+   retrouve son compte par e-mail ; un compte connecté garde son rattachement.
+6. Le guest reçoit un lien de confirmation d'adresse puis choisit son code
+   secret. Aucun mot de passe n'est envoyé. Une formation ne s'ouvre qu'après la
+   preuve serveur.
 
-Cas « achat avant création du compte » : couvert par les tests et vérifié en
-local (vente enregistrée d'abord, accès accordé à la confirmation).
+Cas « paiement avant activation du compte » : couvert par les tests et vérifié
+localement. Chariow peut encore relire les anciennes ventes, mais aucune
+formation FedaPay ne dépend d'un identifiant Chariow.
 
-## 6. Activer le Pulse Chariow (procédure, pas encore faite)
+## 6. Tester puis activer FedaPay
 
-À faire **uniquement** après : base staging migrée, e-mails de confirmation
-opérationnels, et un achat d'essai réel de bout en bout. Ordre :
+À faire **uniquement** après migration staging, envoi d'e-mails opérationnel et
+vérification de l'origine publique. Ordre :
 
-1. Renseigner `CHARIOW_PULSE_SECRET` (`whsec_…`), `CHARIOW_PULSE_ID`
-   (`pulse_…`), `CHARIOW_API_KEY` (`sk_…`), `CHARIOW_STORE_ID` (`str_…`)
-   côté serveur (jamais dans le dépôt).
-2. Mapper chaque produit (`trainings.chariow_product_id`) sur la bonne
-   formation, avec le prix exact en base.
-3. Créer le Pulse marchand vers `https://<domaine>/api/chariow/pulse`,
-   événement `successful.sale`, puis passer `CHARIOW_ENABLE_PULSE=true`.
-4. Tester : vente réelle de faible montant, vérifier `verified_purchases`,
-   `pulse_deliveries`, et l'inscription après confirmation d'e-mail.
-5. Vérifier les cas d'échec : signature invalide (401), rejeu (idempotent),
-   produit inconnu (503, aucune écriture), remboursement/litige (politique de
-   retrait **pas encore écrite**).
-
-Tant que le drapeau est `false`, la route répond 503 : c'est volontaire, une
-livraison Chariow n'est jamais acquittée sans écriture durable.
+1. Poser hors dépôt `FEDAPAY_ENVIRONMENT=sandbox`, `FEDAPAY_API_KEY`,
+   `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET` dans les bindings privés.
+2. Ouvrir la configuration Direction, vérifier que les clés sont indiquées comme
+   posées sans être relues dans le navigateur, puis activer FedaPay.
+3. Déclarer `https://<domaine>/api/fedapay/webhook` dans le compte FedaPay et
+   autoriser l'origine de Checkout.js.
+4. Effectuer un achat sandbox de bout en bout : guest, compte connecté, retour
+   fermé, webhook signé, montant/devise incorrects, signature invalide et rejeu.
+5. Vérifier dans la base `payment_intents`, `payment_events`,
+   `verified_purchases` et `enrollments`. Tester ensuite le lien d'activation
+   Apps Script.
+6. Passer en `live` seulement après revue du journal, des frais/règlements et
+   d'une transaction sandbox complète. Aucun secret ne doit entrer dans Git.
 
 ## 7. E-mails de confirmation
 
@@ -180,7 +224,7 @@ développement, et `/api/internal/quota` affiche le mode de hachage actif.
 `davar-campus-next-staging-2026`, secrets saisis dans le tableau de bord,
 `previewUrls:false`), protection Cloudflare Access *avant* ouverture, migration
 staging avec `scripts/staging-schema.mjs --inspect` puis `--apply`, puis
-recette complète. Le Pulse marchand reste désactivé pendant ces tests.
+recette complète. FedaPay reste fermé jusqu'à la pose des bindings privés et la réussite de la transaction sandbox.
 
 ## 9. Sécurité — ce qui est en place, ce qui manque
 
@@ -193,7 +237,7 @@ cours, suspension = sessions invalidées, échec en mode fermé partout.
 
 Manque encore : réinitialisation de mot de passe (schéma prêt, parcours non
 codé), vérification de session à la rotation d'appareil/2FA, politique de
-retrait en cas de remboursement Chariow, journalisation d'audit, purge/copie de
+retrait en cas de remboursement, journalisation d'audit, purge/copie de
 sauvegarde et rétention, tests de charge, revue sécurité externe.
 
 Argon2id n'est pas utilisé : il n'existe pas d'implémentation sûre et portable
@@ -203,33 +247,20 @@ revoir avec l'hébergement retenu.
 
 ## 10. Vérifications exécutées (6 octobre 2026)
 
-- `npm test` → **50 tests réussis** : signature Pulse, comparaison Pulse/Get
-  Sale, noyau d'auth (inscription, confirmation, session, suspension, débit,
-  expiration), ledger Chariow (produit inconnu et montant divergent refusés,
-  accès accordé seulement après confirmation), garde-fous HTTP (origine,
-  tolérance d'aperçu limitée au développement, liens d'e-mail, corps borné),
-  **service de hachage réel** (signature HMAC, horodatage, plafond, tailles) et
-  **protection des quotas / envoi Brevo** (budgets, verdicts, refus au-delà) et
-  **dérivation côté client** (anti-énumération, poivre, refus croisés de schémas).
-- `npm run test:sql` → **25 tests réussis** : schéma 001+002, contraintes,
-  absence de données semées, manifeste de migration staging.
-- `npm run typecheck` → réussi. `npm run build -- --webpack` → réussi (toutes
-  les routes listées). `npm run build:vinext` → réussi.
-- Parcours réel sur le serveur de développement avec base locale :
-  inscription → 403 sans `Origin`, lien de confirmation consommé une seule
-  fois, connexion, `/campus` 307 sans cookie, campus avec formation, 404 sur
-  formation non achetée, progression « 1 / 5 », leçon hors droit refusée (403),
-  achat simulé avant création du compte → « 1 formation activée ».
-- **Preuve du mode gratuit** : parcours reproduit à l'identique dans le serveur
-  de développement — paramètres publics (600 000 itérations), dérivation locale,
-  inscription, confirmation d'e-mail, connexion, campus : **le mot de passe n'est
-  jamais transmis** et le serveur ne paie qu'une vérification brève. Les comptes
-  hérités (`server-v1`) continuent de fonctionner, et `/api/internal/quota`
-  affiche la consommation réelle (`worker.requests`, `kdf.operations`).
-- **Non testé (et non testable ici)** : Pulse Chariow réel, `GET /v1/sales`,
-  envoi d'e-mail réel, transactions Turso hébergées, comportement à chaud sous
-  Workers, quotas facturés par les fournisseurs, restauration de sauvegarde. À
-  faire en environnement privé avant toute ouverture au public.
+- `npm test` → **299 tests réussis** : authentification, catalogue, migrations,
+  FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
+  sécurité et protection des secrets.
+- `npm run test:sql` → **25 tests réussis** : schéma, contraintes, absence de
+  données semées et manifeste de migration staging.
+- `npm run typecheck` → réussi. `npm run build` → réussi avec les routes
+  `/achat/[id]`, `/api/payments/checkout` et `/api/fedapay/webhook`.
+- `npm run rehearsal:staging` → **35 migrations et 64 tables**, clés étrangères,
+  idempotence et absence de migration en attente validées.
+- **Non testé ici** : bindings FedaPay réels, transaction sandbox, webhook sur
+  un compte marchand, envoi Apps Script réel, transactions Turso hébergées,
+  comportement à chaud sous Workers, frais/règlements et déploiement. Ces
+  contrôles nécessitent les accès privés du propriétaire et ne doivent pas
+  recevoir de secret dans ce dépôt.
 
 ## 11. Mise à jour du 7 octobre 2026 — tout brancher, écran par écran
 
@@ -250,7 +281,7 @@ en gardant la fidélité au prototype (95 vues) comme règle de conduite.
 | Formations, Ressources, Devoirs | création, publication, structure, ressources, corrections |
 | Étudiants, Conversations, Avis, Certificats | accès, réponses, avis, demandes de certificat |
 | Récompenses | catalogue préconfiguré, attribution manuelle motivée, réglages du moteur d'assiduité |
-| Ventes | achats vérifiés, chiffre d'affaires **par devise**, chaîne paiement → webhook → compte → formation |
+| Ventes | achats vérifiés, chiffre d'affaires **par devise**, chaîne paiement → preuve serveur → compte → formation |
 | Cycle de vie, Équipe, Assistant virtuel, Exports, E-mails, Intégrations, Réglages, Vue test | inchangés ou complétés |
 | Activités de l'équipe | journal fermé des actions du staff, actions importantes alertées, manager sans les gestes du propriétaire |
 
@@ -275,17 +306,20 @@ en gardant la fidélité au prototype (95 vues) comme règle de conduite.
 - **015** : `badge_awards.note` — le motif d'une attribution manuelle (le
   prototype l'exige : « Motif (consigné dans l'historique) »).
 - **016** : `staff_events` — le journal de l'équipe (table + 2 index).
-- Manifeste `staging-schema.mjs` : **16 migrations, 49 tables attendues**,
+- **034** : `security_events` — journal de défense à chaîne SHA-256 (table + 2
+  index), sans ligne semée ni donnée personnelle en clair.
+- Manifeste `staging-schema.mjs` : **35 migrations, 64 tables attendues**,
   empreintes et nombre de DDL revus. `test_migrations_manifest.py` continue de
-  refuser tout écart.
+  refuser tout écart ; la migration 035 conserve les tables historiques sous
+  `*_legacy`.
 
 ### Vérifications exécutées (7 octobre 2026)
 
-- `npm test` → **173 tests réussis** (22 fichiers), dont les nouveaux : santé
-  technique et assistants, badges et activité, ventes, analytics, assiduité,
-  passage étudiant, journal de l'équipe.
-- `npm run test:sql` → **25 tests réussis**. `npm run build` → réussi.
-  Manifeste v16 → 49 tables.
+- La suite actuelle (`npm test`) et les tests SQL sont décrits dans l'addendum
+  paiement ci-dessus ; ils couvrent désormais la voie FedaPay et la migration
+  035.
+- `npm run build` et `npm run rehearsal:staging` sont validés : manifeste v35,
+  64 tables.
 - **Recette de vue test** (`npm run recette:vue-test`, 27 contrôles verts) : un
   VRAI serveur, une VRAIE connexion du propriétaire (PBKDF2 600 000 itérations
   comme le navigateur), les huit comptes de test, les vues Coach et Analyste, et
@@ -319,8 +353,8 @@ conservé** ; seul le texte l'est, et la fiche indique son origine.
   refus propre, message clair, aucun fichier perdu.
 - **Push navigateur** — la préférence est enregistrée et la cloche reçoit tout ;
   l'envoi lui-même viendra avec le service d'envoi.
-- **Pulse Chariow** — circuit codé et testé en local, drapeau fermé : à n'activer
-  qu'après la recette sur le compte marchand.
+- **FedaPay réel** — circuit codé et testé en local, bindings absents dans cette
+  session : à activer après la recette sandbox et le webhook signé.
 
 Ces quatre branchements se vérifient **sur la machine du propriétaire**, sans jamais
 transmettre un secret : `npm run recette:services` (voir `MISE-EN-PRODUCTION.md`, section 4).

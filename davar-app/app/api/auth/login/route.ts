@@ -4,6 +4,7 @@ import { setSessionCookie } from '@/lib/server/auth';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
 import { passwordAdapter } from '@/lib/server/password-service';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
   const body = await readJsonBody(request);
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.login');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
     const session = await loginUser(
       db,
@@ -25,7 +28,7 @@ export async function POST(request: Request) {
       passwordAdapter()
     );
     await setSessionCookie(session.token, session.expiresAtMs);
-    return jsonNoStore({ ok: true, displayName: session.user.displayName });
+    return jsonNoStore({ ok: true, displayName: session.user.displayName, role: session.user.role });
   } catch (error) {
     if (error instanceof AuthError)
       return jsonNoStore(

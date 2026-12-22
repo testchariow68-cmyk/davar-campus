@@ -3,6 +3,7 @@ import { ReinitialiserForm } from '@/components/ReinitialiserForm';
 import { derivationParams, lireJetonReset } from '@/lib/server/auth-core';
 import { paramsSecret } from '@/lib/server/auth';
 import { openDb } from '@/lib/server/turso';
+import { sensitiveSecurityConfig } from '@/lib/server/security';
 
 export const metadata = { title: 'Nouveau mot de passe — Davar Académie Campus' };
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export default async function ReinitialiserPage({
     }
   }
 
+  const security = sensitiveSecurityConfig();
   return (
     <div className="login-glass">
       {/* L'anneau de l'animation, sans les écritures, est tout en haut.
@@ -60,6 +62,7 @@ export default async function ReinitialiserPage({
             email={jeton.email}
             sel={jeton.sel}
             iterations={jeton.iterations}
+            {...security}
           />
         ) : (
           <>

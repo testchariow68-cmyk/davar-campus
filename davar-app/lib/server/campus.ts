@@ -580,7 +580,7 @@ export async function getTrainingApercu(db: Db, trainingId: string): Promise<Tra
 
 export type FormationADecouvrir = { id: string; title: string; description: string | null; prixCfa: number; lienAchat: string | null };
 
-/** Le lien de checkout Chariow d'une formation : le lien enregistré, sinon celui du produit. */
+/** Compatibilité historique : les anciennes fiches peuvent encore exposer un lien Chariow. */
 export function lienAchatChariow(buyUrl: string | null, chariowProductId: string | null): string | null {
   const enregistre = (buyUrl ?? '').trim();
   if (/^https:\/\//i.test(enregistre)) return enregistre;

@@ -1,7 +1,8 @@
 import { verrouEcriture, verrouSupervision } from '@/lib/server/direction-access';
 import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
-import { marquerResolue, repondreCommeCoach, validerReponseIA } from '@/lib/server/echanges';
+import { assurerAffectationSupport, marquerResolue, repondreCommeCoach, validerReponseIA } from '@/lib/server/echanges';
+import { lireRoles } from '@/lib/server/equipe';
 import { notifier } from '@/lib/server/notifications';
 import { enregistrerEvenement } from '@/lib/server/journal';
 
@@ -15,7 +16,12 @@ export async function POST(request: Request) {
   const body = await readJsonBody(request);
   const action = typeof body?.action === 'string' ? body.action : '';
 
-  const verrou = action === 'repondre' ? await verrouEcriture(request, 'repondre-conversation') : await verrouSupervision(request);
+  const verrou =
+    action === 'repondre'
+      ? await verrouEcriture(request, 'repondre-conversation')
+      : action === 'resoudre'
+        ? await verrouEcriture(request, 'resoudre-conversation')
+        : await verrouSupervision(request);
   if (!verrou.ok) return verrou.reponse;
   const { db, reel } = verrou.session;
 
@@ -25,12 +31,33 @@ export async function POST(request: Request) {
 
   try {
     const fil = await db.execute({
-      sql: 'SELECT user_id, training_id, mode FROM conversations WHERE id = ?',
+      sql: `SELECT user_id, training_id, mode, resolved, support_staff_id
+            FROM conversations WHERE id = ?`,
       args: [conversationId],
     });
     const ligne = fil.rows[0];
     if (!ligne) return jsonNoStore({ error: 'introuvable' }, 404);
     const etudiantId = typeof ligne.user_id === 'string' ? ligne.user_id : '';
+    const estSupport = ligne.mode === 'support';
+    const roles = reel.role === 'staff' ? await lireRoles(db, reel.id) : [];
+    const estManager = roles.includes('manager');
+    const estSupportStaff = roles.includes('support');
+
+    if (estSupport && action === 'valider') {
+      return jsonNoStore({ error: 'action_incompatible' }, 403);
+    }
+    if (estSupport && (action === 'repondre' || action === 'resoudre')) {
+      // Le propriétaire et le manager supervisent tout. Un membre Support,
+      // lui, ne peut toucher qu'au fil que la rotation lui a attribué.
+      const affectation = await assurerAffectationSupport(db, conversationId, maintenant);
+      const superviseToutLeSupport = estManager && !estSupportStaff;
+      if (reel.role !== 'admin' && !superviseToutLeSupport && (!estSupportStaff || affectation !== reel.id)) {
+        return jsonNoStore({ error: 'conversation_non_affectee' }, 403);
+      }
+    }
+    if (!estSupport && action === 'repondre' && reel.role === 'staff' && estSupportStaff && !roles.includes('coach') && !estManager) {
+      return jsonNoStore({ error: 'role_conversation_incompatible' }, 403);
+    }
 
     if (action === 'repondre') {
       const texte = typeof body?.text === 'string' ? body.text.trim() : '';
@@ -41,9 +68,9 @@ export async function POST(request: Request) {
           db,
           {
             userId: etudiantId,
-            kind: 'coach',
-            titre: 'Votre coach a répondu',
-            corps: 'Consultez sa réponse dans votre conversation.',
+            kind: estSupport ? 'support' : 'coach',
+            titre: estSupport ? 'Le support vous a répondu' : 'Votre coach a répondu',
+            corps: estSupport ? 'Consultez la réponse dans votre discussion en direct.' : 'Consultez sa réponse dans votre conversation.',
           },
           maintenant
         );

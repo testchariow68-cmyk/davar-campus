@@ -10,7 +10,7 @@ import { Icon, type NomIcone } from '@/components/campus/Icon';
 import { SidebarDirection, type SidebarGroup, type SidebarItem } from '@/components/direction/SidebarDirection';
 import { DirectionHeading } from '@/components/direction/DirectionHeading';
 import { currentSession } from '@/lib/server/auth';
-import { lireRoles, sectionsPour } from '@/lib/server/equipe';
+import { libellesDesRoles, lireRoles, sectionsPour } from '@/lib/server/equipe';
 import { listerComptesTest, peutTesterUneVue } from '@/lib/server/vue-test';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
 import { vuePilotage } from '@/lib/server/direction';
@@ -32,7 +32,7 @@ const GROUPES: GroupDefinition[] = [
       ['sante', 'Santé technique', '/direction/sante', 'wallet'],
       ['assistants', 'Analyse assistants virtuels', '/direction/assistants', 'sparkles'],
       ['badges', 'Badges & distinctions', '/direction/badges', 'rw_seal'],
-      ['activite', 'Activité étudiants', '/direction/activite', 'users'],
+      ['activites', 'Activités', '/direction/activites', 'chart'],
     ],
   ],
   [
@@ -62,7 +62,6 @@ const GROUPES: GroupDefinition[] = [
       ['cycle', 'Cycle de vie', '/direction/cycle-de-vie', 'clock'],
       ['assistant', 'Assistant virtuel', '/direction/assistant', 'sparkles'],
       ['emails', 'E-mails', '/direction/emails', 'mail'],
-      ['activites', 'Activités', '/direction/activites', 'chart'],
       ['equipe', 'Équipe', '/direction/equipe', 'shield'],
       ['reglages', 'Configuration', '/direction/reglages', 'settings'],
     ],
@@ -139,12 +138,15 @@ export default async function DirectionLayout({ children }: { children: React.Re
   return (
     <>
       {session.vueTest && <VueTestBar nom={session.user.displayName} />}
-      <div className={`admin-shell${!estProprietaire ? ' has-ticker' : ''}`}>
+      <div className={`admin-shell ${estProprietaire ? 'is-owner' : 'is-staff'}${!estProprietaire ? ' has-ticker' : ''}`}>
         <SidebarDirection groupes={groupes} />
 
         <div className="admin-main">
           <header className="admin-top">
-            <DirectionHeading estProprietaire={estProprietaire} />
+            <DirectionHeading
+              estProprietaire={estProprietaire}
+              roles={estMembre ? libellesDesRoles(roles) : []}
+            />
             <div className="tb-right">
               {vuesTest.length > 0 && <VueTestMenu vues={vuesTest} />}
               <ThemeButton />

@@ -19,9 +19,13 @@ import { hashClientVerifier, verifyClientVerifier } from '../lib/server/auth-cor
 import { notifier, listerNotifications } from '../lib/server/notifications.ts';
 import {
   analyserPreference,
+  annulerChangementCodeSecret,
   changerCodeSecret,
   definirPhoto,
+  lireAnnulationCodeSecret,
   enregistrerNom,
+  enregistrerPays,
+  enregistrerTelephone,
   lirePreferences,
   lireProfil,
 } from '../lib/server/profil.ts';
@@ -31,6 +35,7 @@ process.env.APP_ENV = 'development';
 const MAINTENANT = 1_760_000_000_000;
 const CLE_A = 'A'.repeat(43);
 const CLE_B = 'B'.repeat(43);
+const CLE_C = 'C'.repeat(43);
 
 async function baseAvecEtudiant() {
   const fichier = join(mkdtempSync(join(tmpdir(), 'davar-profil-')), 'test.db');
@@ -61,6 +66,23 @@ test('le nom est celui des certificats : 2 à 21 caractères, rien de plus', asy
   assert.equal(profil.email, 'etudiant@davar.test');
   assert.equal(profil.preferences.notifications, true, 'par défaut, les notifications sont activées');
   assert.equal(profil.preferences.echelle, 1);
+  await db.close();
+});
+
+test('pays et téléphone restent liés au format choisi', async () => {
+  const db = await baseAvecEtudiant();
+
+  assert.equal((await enregistrerPays(db, 'usr_1', 'Pays imaginaire')).ok, false);
+  const pays = await enregistrerPays(db, 'usr_1', "  Côte d'Ivoire  ");
+  assert.deepEqual(pays, { ok: true, nom: 'Côte d’Ivoire' });
+
+  assert.equal((await enregistrerTelephone(db, 'usr_1', '+225 123')).ok, false);
+  const telephone = await enregistrerTelephone(db, 'usr_1', '+225 0102030405');
+  assert.deepEqual(telephone, { ok: true, nom: '+225 0102030405' });
+
+  const profil = await lireProfil(db, 'usr_1');
+  assert.equal(profil.pays, 'Côte d’Ivoire');
+  assert.equal(profil.telephone, '+225 0102030405');
   await db.close();
 });
 
@@ -147,5 +169,36 @@ test('changer le code secret exige l’ancien, et déconnecte les autres apparei
 
   const sessions = await db.execute('SELECT token_hash FROM sessions ORDER BY token_hash');
   assert.deepEqual(sessions.rows.map((ligne) => String(ligne.token_hash)), ['jeton_courant'], 'l’appareil courant reste connecté');
+  assert.equal(typeof bon.rollbackToken, 'string');
+  const annulation = await lireAnnulationCodeSecret(db, bon.rollbackToken, MAINTENANT + 1);
+  assert.equal(annulation?.userId, 'usr_1', 'le lien est lisible sans être consommé');
+  assert.equal((await annulerChangementCodeSecret(db, bon.rollbackToken, MAINTENANT + 2)).ok, true);
+  const hashRestaure = String((await db.execute("SELECT password_hash FROM users WHERE id = 'usr_1'")).rows[0].password_hash);
+  assert.equal((await verifyClientVerifier(CLE_A, hashRestaure)).ok, true, 'le rollback restaure l’ancien vérificateur');
+  assert.equal((await verifyClientVerifier(CLE_B, hashRestaure)).ok, false);
+  assert.equal((await db.execute('SELECT COUNT(*) AS n FROM sessions')).rows[0].n, 0, 'le rollback ferme toutes les sessions');
+  assert.equal((await annulerChangementCodeSecret(db, bon.rollbackToken, MAINTENANT + 3)).ok, false, 'le lien est à usage unique');
+  await db.close();
+});
+
+test('un ancien lien ne peut pas annuler une modification plus récente', async () => {
+  const db = await baseAvecEtudiant();
+  const hashA = await hashClientVerifier(CLE_A);
+  await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [hashA, 'usr_1'] });
+  const premier = await changerCodeSecret(db, {
+    userId: 'usr_1', tokenActuel: 'session-a', ancienVerifier: CLE_A, nouveauVerifier: CLE_B,
+    maintenant: MAINTENANT,
+  });
+  assert.equal(premier.ok, true);
+  const second = await changerCodeSecret(db, {
+    userId: 'usr_1', tokenActuel: 'session-b', ancienVerifier: CLE_B, nouveauVerifier: CLE_C,
+    maintenant: MAINTENANT + 10,
+  });
+  assert.equal(second.ok, true);
+  assert.equal(await lireAnnulationCodeSecret(db, premier.rollbackToken, MAINTENANT + 11), null);
+  const refuse = await annulerChangementCodeSecret(db, premier.rollbackToken, MAINTENANT + 11);
+  assert.equal(refuse.ok, false);
+  const hashC = String((await db.execute("SELECT password_hash FROM users WHERE id = 'usr_1'")).rows[0].password_hash);
+  assert.equal((await verifyClientVerifier(CLE_C, hashC)).ok, true, 'le second changement reste en place');
   await db.close();
 });

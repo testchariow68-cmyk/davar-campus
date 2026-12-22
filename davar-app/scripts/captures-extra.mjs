@@ -18,6 +18,21 @@ async function settle(page) {
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
+async function clickVisible(page, selector) {
+  const clicked = await page.evaluate((css) => {
+    const candidates = [...document.querySelectorAll(css)];
+    const target = candidates.find((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+    });
+    if (!target) return false;
+    target.click();
+    return true;
+  }, selector);
+  if (!clicked) throw new Error('Élément non visible : ' + selector);
+}
+
 async function capture({ name, url, token, width, height, light = false, click = null, animation = false }) {
   const page = await browser.newPage();
   await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: width <= 900, hasTouch: width <= 900 });
@@ -37,7 +52,7 @@ async function capture({ name, url, token, width, height, light = false, click =
   }, light ? 'light' : 'dark');
   await new Promise((resolve) => setTimeout(resolve, 250));
   if (click) {
-    await page.click(click);
+    await clickVisible(page, click);
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: false });
@@ -55,7 +70,7 @@ await capture({ name: 'F-profil-informations-telephone', url: 'http://localhost:
 await capture({ name: 'G-menu-apprenant-ordinateur', url: 'http://localhost:3000/campus', token: student, width: 1440, height: 900, click: '.rail button[title="Menu"]' });
 await capture({ name: 'H-menu-apprenant-tablette', url: 'http://localhost:3000/campus', token: student, width: 820, height: 1180, light: true, click: '.rail button[title="Menu"]' });
 await capture({ name: 'I-menu-apprenant-telephone', url: 'http://localhost:3000/campus', token: student, width: 390, height: 844, click: '.cp-top button[title="Menu"]' });
-await capture({ name: 'J-menu-apprenant-paysage', url: 'http://localhost:3000/campus', token: student, width: 844, height: 390, light: true, click: '.cp-top button[title="Menu"]' });
+await capture({ name: 'J-menu-apprenant-paysage', url: 'http://localhost:3000/campus', token: student, width: 844, height: 390, light: true, click: 'button[title="Menu"]' });
 
 await capture({ name: 'K-staff-ordinateur-sombre', url: 'http://localhost:3000/direction', token: staff, width: 1440, height: 900 });
 await capture({ name: 'L-staff-ordinateur-clair', url: 'http://localhost:3000/direction', token: staff, width: 1440, height: 900, light: true });

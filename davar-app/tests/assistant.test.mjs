@@ -267,6 +267,22 @@ test('les notifications disparaissent 48 heures APRÈS leur lecture', async () =
   assert.equal((await listerNotifications(db, 'u-eleve', maintenant + 3 * 24 * 60 * 60 * 1000)).length, 0, 'expirée : elle n’est plus listée');
 });
 
+test('lire une notification retire New sans effacer le point des autres non lues', async () => {
+  const db = await baseVide();
+  await preparer(db);
+  const maintenant = Date.UTC(2026, 0, 1, 12, 0, 0);
+  await notifier(db, { userId: 'u-eleve', titre: 'Première modification' }, maintenant);
+  await notifier(db, { userId: 'u-eleve', titre: 'Deuxième modification' }, maintenant + 1);
+
+  const notifications = await listerNotifications(db, 'u-eleve', maintenant);
+  await marquerLue(db, 'u-eleve', notifications[0].id, maintenant + 2);
+
+  const apres = await listerNotifications(db, 'u-eleve', maintenant + 2);
+  assert.equal(apres.find((notification) => notification.id === notifications[0].id)?.lue, true);
+  assert.equal(apres.find((notification) => notification.id === notifications[1].id)?.lue, false);
+  assert.equal(await compterNonLues(db, 'u-eleve', maintenant + 2), 1);
+});
+
 test('les réglages du propriétaire ont ses vraies valeurs, et se modifient', async () => {
   const db = await baseVide();
   const defauts = await lireReglages(db);

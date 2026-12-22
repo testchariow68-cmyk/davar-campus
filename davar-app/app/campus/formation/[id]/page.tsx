@@ -310,11 +310,6 @@ export default async function FormationPage({
           )
         )}
 
-        <SupportFab
-          whatsapp={reglages['support.whatsapp']}
-          telephone={reglages['support.phone']}
-          courriel={reglages['support.email']}
-        />
       </div>
     );
   }
@@ -378,11 +373,6 @@ export default async function FormationPage({
         </Link>
       ))}
 
-      <SupportFab
-        whatsapp={reglages['support.whatsapp']}
-        telephone={reglages['support.phone']}
-        courriel={reglages['support.email']}
-      />
     </div>
   );
 }

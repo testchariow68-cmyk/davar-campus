@@ -126,7 +126,7 @@ export default async function AnalyticsPage() {
       </div>
 
       <p className="xs faint">
-        Voir aussi <Link href="/direction/activite">Activité des étudiants</Link> pour le détail par personne et{' '}
+        Voir aussi <Link href="/direction/activites?onglet=etudiants">Activités</Link> pour le détail par personne et{' '}
         <Link href="/direction/ventes">Ventes</Link> pour les achats.
       </p>
     </>

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 /**
  * 🎬 L'Expérience d'Ouverture — 4 secondes, comme le prototype.
- * Le dessin et la durée restent les mêmes ; les dimensions sont confiées à
- * la feuille de style pour suivre le viewport plutôt qu'un écran particulier.
+ * La composition reste la même dans toutes les orientations : la feuille de
+ * style reprend la référence du téléphone paysage et garde la barre fixe.
  */
 export function Splash() {
   const [off, setOff] = useState(false);
@@ -39,13 +39,15 @@ export function Splash() {
   if (gone) return null;
   return (
     <div className={`splash-shell${off ? " is-off" : ""}`}>
-      <div className="splash-halo" aria-hidden="true" />
-      <img className="splash-logo" src="/campus-splash.svg" alt="DAVAR ACADÉMIE CAMPUS" />
-      <div className="splash-progress" aria-hidden="true">
-        <i />
+      <div className="splash-visual">
+        <div className="splash-halo" aria-hidden="true" />
+        <img className="splash-logo" src="/campus-splash.svg" alt="DAVAR ACADÉMIE CAMPUS" />
+        <div className="splash-progress" aria-hidden="true">
+          <i />
+        </div>
       </div>
       <style>{`
-        @keyframes sp-halo{0%,100%{transform:scale(.92);opacity:.65}50%{transform:scale(1.18);opacity:1}}
+        @keyframes sp-halo{0%,100%{transform:translate(-50%,-50%) scale(.92);opacity:.65}50%{transform:translate(-50%,-50%) scale(1.18);opacity:1}}
         @keyframes sp-logo{to{opacity:1;transform:scale(1)}}
         @keyframes sp-fill{to{transform:scaleX(1)}}
       `}</style>

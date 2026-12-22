@@ -37,7 +37,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$TRAVAILLEUR = 'davar-campus-production-2026'
+$TRAVAILLEUR = 'campus-davar'
 $racine      = Split-Path -Parent $PSScriptRoot
 $envLocal    = Join-Path $racine '.env.local'
 $reglages    = Join-Path $racine '.deploy-local.txt'
@@ -160,7 +160,7 @@ function Assurer-Connexion {
 function Normaliser-SousDomaine([string]$brut) {
     # Tolere tout ce que le proprietaire peut coller : le mot seul
     # ("davaracademie"), l hote ("davaracademie.workers.dev") ou l adresse
-    # entiere d un Worker (? https://davar-campus-production-2026.davaracademie
+    # entiere d un Worker (? https://campus-davar.davaracademie
     # .workers.dev"). Le sous-domaine *.workers.dev est toujours UN SEUL mot :
     # on garde donc le dernier, ce qui corrige les deux autres formes.
     $v = $brut.Trim()

@@ -295,6 +295,11 @@ export async function executerCycleDeVie(
   // 2. Codes et jetons utilisés ou expirés.
   const jetons = await purger('DELETE FROM email_tokens WHERE expires_at_ms <= ? OR used_at_ms IS NOT NULL', [maintenant]);
   if (jetons > 0) await journaliser(db, 'JETONS', jetons, 'supprimés', 'utilisés ou expirés', maintenant);
+  const changementsCode = await purger(
+    'DELETE FROM code_change_rollbacks WHERE expires_at_ms <= ? OR used_at_ms IS NOT NULL',
+    [maintenant]
+  );
+  if (changementsCode > 0) await journaliser(db, 'ANNULATIONS_CODE', changementsCode, 'supprimées', 'utilisées ou expirées', maintenant);
 
   // 3. Notifications : disparues 48 h après lecture, 180 jours au plus.
   const notificationsLues = await purger(
@@ -418,6 +423,7 @@ export async function effacerIdentite(db: Db, userId: string, maintenant = Date.
   const suppressions: Array<[string, string]> = [
     ['sessions', 'DELETE FROM sessions WHERE user_id = ?'],
     ['email_tokens', 'DELETE FROM email_tokens WHERE user_id = ?'],
+    ['code_change_rollbacks', 'DELETE FROM code_change_rollbacks WHERE user_id = ?'],
     ['notifications', 'DELETE FROM notifications WHERE user_id = ?'],
     // Les interactions de cours sont personnelles aussi. Les réponses aux
     // commentaires d’un compte passent avant son commentaire racine pour ne
