@@ -27,6 +27,7 @@ import {
   listerInvitations,
   marquerInvitationUtilisee,
   revoquerInvitation,
+  urlInscriptionInvitation,
 } from '../lib/server/invitations.ts';
 import {
   DUREE_TRANSFERT_JOURS,
@@ -59,6 +60,13 @@ async function utilisateur(db, id, email, role = 'student', motDePasse = null) {
     args: [id, email, `Nom ${id}`, empreinte, MAINTENANT, role, MAINTENANT],
   });
 }
+
+test('un lien d’invitation conserve son jeton jusqu’à l’inscription', () => {
+  assert.equal(
+    urlInscriptionInvitation('https://campus.example/', 'jeton_A-123'),
+    'https://campus.example/inscription?invitation=jeton_A-123'
+  );
+});
 
 test('une invitation existe 7 jours pour l’équipe, 3 jours pour la grâce — jamais de compte par avance', async () => {
   const db = await baseVide();

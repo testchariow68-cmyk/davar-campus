@@ -52,6 +52,7 @@ versions historiques.
 | Déconnexion globale | L'appareil courant est révoqué et son cookie de session est supprimé. |
 | Déconnexion dans « Appareils » | Seul l'autre appareil peut être révoqué depuis cet inventaire ; son emplacement est libéré. |
 | Turnstile ou authentification refusée | Aucun appareil n'est créé et aucun emplacement n'est consommé. |
+| Plus aucun appareil accessible | « Mot de passe oublié » envoie un lien unique ; l'enregistrement du nouveau mot de passe ferme toutes les connexions, puis le prochain appareil devient le premier. |
 | Inactivité de 30 minutes | Le contexte serveur expire. L'appareil pourra se reconnecter selon la règle du premier appareil ou du QR. |
 | Passkey | La plateforme conserve une clé publique et vérifie un défi WebAuthn. La biométrie reste dans l'authenticator ; cela ne remplace pas le registre des appareils. |
 
@@ -62,6 +63,15 @@ Les noms affichés doivent rester utiles et honnêtes, par exemple « Edge sur W
 Un jeton Turnstile est envoyé au serveur pour une seule action. Il est vérifié auprès de Cloudflare, expire après cinq minutes et ne doit pas être réutilisé. Une réponse d'erreur de l'action, notamment une ancienne réponse `device_limit_reached`, ne doit pas provoquer automatiquement un nouveau widget. Le contrôle reste visuellement terminé pour la tentative en cours. Une nouvelle tentative distincte peut demander explicitement un nouveau jeton.
 
 Cette règle ne contourne jamais la vérification serveur. Un jeton absent, expiré, déjà utilisé ou refusé ferme l'action.
+
+## Récupération du propriétaire ou d’un étudiant
+
+Le lien « Mot de passe oublié » n’envoie jamais un mot de passe en clair. Il envoie un
+lien unique valable une heure. La personne choisit elle-même son nouveau mot de passe ;
+son enregistrement ferme toutes les connexions existantes, libère les deux emplacements,
+et permet au prochain appareil de devenir le premier appareil de connexion. En production,
+la procédure dépend donc de la configuration effective du relais d’e-mails (Brevo ou
+Apps Script), qui doit être vérifiée par une recette d’envoi réelle.
 
 ## Diagnostic du domaine dans Edge
 

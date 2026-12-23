@@ -32,6 +32,11 @@ export const LIBELLE_INVITATION: Record<string, string> = {
   student_grace: 'Accès gracieux',
 };
 
+/** URL complète conservant le jeton d’invitation jusqu’au formulaire d’inscription. */
+export function urlInscriptionInvitation(baseUrl: string, token: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/inscription?invitation=${encodeURIComponent(token)}`;
+}
+
 export type Invitation = {
   id: string;
   email: string;
@@ -134,7 +139,7 @@ export async function creerInvitation(
   // L'envoi du lien est un service : s'il n'est pas configuré, l'invitation
   // existe quand même et le propriétaire peut transmettre le lien lui-même.
   if (mailerConfigured() && champs.baseUrl) {
-    const lien = `${champs.baseUrl.replace(/\/$/, '')}/inscription`;
+    const lien = urlInscriptionInvitation(champs.baseUrl, token);
     const jours = DUREE_JOURS[champs.kind];
     // Les mots sont ceux du prototype (invitation de la Direction, accès
     // gracieux) ; le lien, lui, est le nôtre : sans lui, l'invitation ne sert

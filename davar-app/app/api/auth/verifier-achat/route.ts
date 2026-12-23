@@ -9,6 +9,7 @@ import { clientIp, isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
 import { protectSensitiveRequest } from '@/lib/server/security';
+import { invitationDuToken } from '@/lib/server/invitations';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,10 @@ export async function POST(request: Request) {
     if (!verdict.allowed) throw new AuthError('rate_limited', undefined, verdict.retryAfterSeconds);
 
     const email = normalizeEmail(body.email);
+    const invitationToken = typeof body.invitation === 'string' ? body.invitation : '';
+    const invitationParLien = invitationToken ? await invitationDuToken(db, invitationToken) : null;
+    if (invitationToken && (!invitationParLien || invitationParLien.email !== email))
+      return jsonNoStore({ error: 'invitation_invalide' }, 403);
 
     // Un compte existe déjà : on ne recommence pas, on renvoie à la connexion.
     const deja = await db.execute({
@@ -52,18 +57,21 @@ export async function POST(request: Request) {
       args: [email],
     });
     const invitation = await db.execute({
-      sql: 'SELECT type FROM invites WHERE lower(email) = ? AND used = 0 AND expires_at > ? LIMIT 1',
+      sql: `SELECT kind FROM invites
+             WHERE email_normalized = ? AND used_at_ms IS NULL AND expires_at_ms > ?
+             LIMIT 1`,
       args: [email, Date.now()],
     });
 
     const formations = achats.rows?.length ?? 0;
-    if (formations === 0 && (invitation.rows?.length ?? 0) === 0) throw new AuthError('no_purchase');
+    const invitationKind = invitationParLien?.kind ?? (invitation.rows?.length ? String((invitation.rows[0] as { kind?: string }).kind ?? '') : '');
+    if (formations === 0 && !invitationKind) throw new AuthError('no_purchase');
 
     return jsonNoStore({
       ok: true,
       email,
       formations,
-      invitation: invitation.rows?.length ? String((invitation.rows[0] as { type?: string }).type ?? '') : null,
+      invitation: invitationKind || null,
     });
   } catch (error) {
     if (error instanceof AuthError) {

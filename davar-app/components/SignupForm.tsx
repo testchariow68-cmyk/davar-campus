@@ -19,6 +19,7 @@ const MESSAGES: Record<string, string> = {
   email_taken: 'Un compte existe déjà avec cet e-mail : connectez-vous.',
   no_purchase:
     'Aucun achat ni invitation trouvé pour cet e-mail. Entrez l’adresse e-mail utilisée lors de votre achat, c’est celui sur lequel vous avez reçu le message de succès de votre achat.',
+  invitation_invalide: 'Ce lien d’invitation n’est plus valable. Demandez une nouvelle invitation.',
   rate_limited: 'Trop de créations depuis cette connexion. Patientez avant de réessayer.',
   email_delivery_not_configured:
     'Les inscriptions sont fermées : l’envoi d’e-mails de confirmation n’est pas encore configuré sur ce serveur.',
@@ -81,7 +82,12 @@ export function SignupForm({
       const response = await fetch('/api/auth/verifier-achat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, website, turnstileToken: turnstileToken || undefined }),
+        body: JSON.stringify({
+          email,
+          ...(invitation ? { invitation } : {}),
+          website,
+          turnstileToken: turnstileToken || undefined,
+        }),
       });
       const payload = (await response.json().catch(() => ({}))) as {
         ok?: boolean;

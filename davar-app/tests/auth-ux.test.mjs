@@ -33,6 +33,18 @@ test('le champ du modal est lisible sur la carte vitrée et les slogans ciblés 
   assert.match(read('app/(auth)/transfert/page.tsx'), /lg-slogan/);
 });
 
+test('le lien d’invitation conserve son jeton jusqu’au formulaire', () => {
+  const page = read('app/(auth)/inscription/page.tsx');
+  const form = read('components/SignupForm.tsx');
+  const verification = read('app/api/auth/verifier-achat/route.ts');
+  const registration = read('app/api/auth/register/route.ts');
+  assert.match(page, /searchParams/);
+  assert.match(page, /SignupForm invitation=\{invitation\}/);
+  assert.match(form, /\.\.\.\(invitation \? \{ invitation \} : \{\}\)/);
+  assert.match(verification, /email_normalized = \?/);
+  assert.match(registration, /Valider le lien avant de créer le compte/);
+});
+
 test('la limite des appareils est expliquée sans jargon de confiance', () => {
   const login = read('components/LoginForm.tsx');
   const empreinte = read('components/EmpreinteConnexion.tsx');

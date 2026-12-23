@@ -16,7 +16,15 @@ export const dynamic = 'force-dynamic';
  * Le titre et le texte d'accroche appartiennent à chaque étape : c'est le
  * formulaire qui les porte, exactement comme vSignup dans le prototype.
  */
-export default async function InscriptionPage() {
+export default async function InscriptionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invitation?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const invitation = typeof params.invitation === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(params.invitation)
+    ? params.invitation
+    : undefined;
   const session = await currentSession();
   if (session) redirect(routeApresConnexion(session.reel.role));
 
@@ -58,7 +66,7 @@ export default async function InscriptionPage() {
             </div>
           </>
         ) : (
-          <SignupForm {...security} />
+          <SignupForm invitation={invitation} {...security} />
         )}
       </div>
       <div className="lg-pied">

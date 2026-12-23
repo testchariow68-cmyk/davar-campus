@@ -30,6 +30,7 @@ const LISIBLES: Record<string, string> = {
   lien_invalide: 'Ce lien n’est plus valable.',
   adresse_invalide: 'Cette adresse e-mail n’est pas valable.',
   unavailable: 'La base a refusé l’opération pour le moment. Réessayez dans un instant.',
+  origin_not_configured: 'L’adresse publique du campus n’est pas configurée : le lien ne peut pas être envoyé.',
 };
 
 /** Transforme le code d'erreur en phrase lisible ; les messages explicatifs passent tels quels. */

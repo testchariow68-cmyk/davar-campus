@@ -265,9 +265,9 @@ revoir avec l'hébergement retenu.
 
 ## 10. Vérifications exécutées (6 octobre 2026)
 
-- `npm test` → **311 tests réussis** : authentification, catalogue, migrations,
+- `npm test` → **313 tests réussis** : authentification, catalogue, migrations,
   FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
-  sécurité, sessions de contexte, appairage QR et protection des secrets.
+  sécurité, sessions de contexte, appairage QR, invitations et protection des secrets.
 - `npm run test:sql` → **26 tests réussis** : schéma, contraintes, absence de
   données semées et manifeste de migration staging v39.
 - `npm run typecheck` → réussi. `npm run build` → réussi avec les routes
