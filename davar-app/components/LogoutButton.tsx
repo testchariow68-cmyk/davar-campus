@@ -1,9 +1,18 @@
 'use client';
 
+import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function LogoutButton() {
+export function LogoutButton({
+  className = 'btn btn-ghost',
+  children = 'Se déconnecter',
+  style,
+}: {
+  className?: string;
+  children?: ReactNode;
+  style?: CSSProperties;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -18,8 +27,8 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" className="btn btn-ghost" onClick={onClick} disabled={busy}>
-      {busy ? 'Déconnexion…' : 'Déconnexion'}
+    <button type="button" className={className} style={style} onClick={() => void onClick()} disabled={busy}>
+      {busy ? 'Déconnexion…' : children}
     </button>
   );
 }

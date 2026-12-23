@@ -12,6 +12,8 @@ export type FilAffiche = {
   mode: string;
   resolue: boolean;
   iaValidee: boolean;
+  supportStaffId?: string | null;
+  supportStaffNom?: string | null;
   dernierMessage: string | null;
   nbMessages: number;
   atMs: number;
@@ -86,7 +88,10 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
                 <span className="badge b-grey">{fil.formation}</span>
                 {fil.module && <span className="badge b-grey">{fil.module}</span>}
                 {fil.mode === 'support' ? (
-                  <span className="badge b-red">support</span>
+                  <>
+                    <span className="badge b-red">support</span>
+                    {fil.supportStaffNom && <span className="badge b-grey">{fil.supportStaffNom}</span>}
+                  </>
                 ) : fil.mode === 'coach' ? (
                   <span className="badge b-gold">coach humain</span>
                 ) : fil.iaValidee ? (
@@ -108,7 +113,7 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
 
             <div className="row mt16" style={{ gap: 8, flexWrap: 'wrap' }}>
               <button className="btn btn-sm" onClick={() => setOuverts((actuel) => ({ ...actuel, [fil.id]: !actuel[fil.id] }))}>
-                <Icon nom="message" taille={14} /> Répondre en coach
+                <Icon nom="message" taille={14} /> {fil.mode === 'support' ? 'Répondre au client' : 'Répondre en coach'}
               </button>
               {fil.mode === 'ai' && !fil.iaValidee && (
                 <button
@@ -137,7 +142,7 @@ export function ConversationsSupervision({ fils }: { fils: FilAffiche[] }) {
                   className="inp"
                   rows={3}
                   maxLength={2000}
-                  placeholder="Votre réponse, au nom du coach…"
+                  placeholder={fil.mode === 'support' ? 'Votre réponse, au nom du support…' : 'Votre réponse, au nom du coach…'}
                   value={reponses[fil.id] ?? ''}
                   onChange={(evenement) => setReponses((actuel) => ({ ...actuel, [fil.id]: evenement.target.value }))}
                 />

@@ -21,6 +21,7 @@ import { kdfStatus } from './password-service.ts';
 import { quotaSnapshot, type QuotaLine } from './quota.ts';
 import { stockagePret } from './stockage.ts';
 import { mailerConfigured, mailerKind } from './mailer.ts';
+import { lireClesPaiement } from './paiement.ts';
 
 export type EtatService = {
   cle: string;
@@ -50,19 +51,23 @@ function entier(valeur: unknown): number {
 }
 
 export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<SanteTechnique> {
-  const [tables, migrations, derniere, quotas, achats, webhooks, exports, purges, analyse] = await Promise.all([
+  const [tables, migrations, derniere, quotas, ventesFedaPay, evenementsFedaPay, exports, purges, analyse] = await Promise.all([
       db.execute("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"),
       db.execute('SELECT COUNT(*) AS n FROM schema_migrations'),
       db.execute('SELECT file FROM schema_migrations ORDER BY version DESC LIMIT 1').catch(() => null),
       quotaSnapshot(db, maintenant).catch(() => [] as QuotaLine[]),
-      db.execute('SELECT COUNT(*) AS n, MAX(verified_at_ms) AS d FROM verified_purchases'),
-      db.execute('SELECT COUNT(*) AS n, MAX(received_at_ms) AS d FROM pulse_deliveries'),
+      db.execute("SELECT COUNT(*) AS n, MAX(p.verified_at_ms) AS d FROM verified_purchases p JOIN payment_intents i ON i.id = p.sale_id WHERE i.provider = 'fedapay'").catch(() => ({ rows: [] })),
+      db.execute("SELECT COUNT(*) AS n, MAX(received_at_ms) AS d FROM payment_events WHERE provider = 'fedapay'").catch(() => ({ rows: [] })),
       db.execute('SELECT COUNT(*) AS n, MAX(at_ms) AS d FROM exports_log'),
       db.execute('SELECT COUNT(*) AS n, MAX(at_ms) AS d FROM purge_log'),
       analyseAssistants(db, maintenant),
     ]);
 
   const fournisseurs = analyse.fournisseurs;
+  const paiement = await lireClesPaiement(db).catch(() => null);
+  const fedapayRelie = Boolean(
+    paiement?.actif && paiement.environnement && paiement.cle && paiement.clePublique && paiement.secretWebhook
+  );
 
   const hachage = kdfStatus();
   const dernierFichier = derniere ? texte(derniere.rows[0]?.file) : null;
@@ -108,10 +113,11 @@ export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<S
     },
     {
       cle: 'vente',
-      nom: 'Vente des formations (Chariow)',
-      etat: 'volontairement_ferme',
-      detail:
-        'Le lien de vente fonctionne (les étudiants achètent sur la page Chariow). La confirmation automatique par webhook reste fermée tant que vous ne l’avez pas validée : l’accès s’ouvre à la main.',
+      nom: 'Vente des formations (FedaPay)',
+      etat: fedapayRelie ? 'relie' : 'en_attente',
+      detail: fedapayRelie
+        ? `Checkout.js et le webhook signé sont configurés (${paiement?.environnement === 'live' ? 'production' : 'sandbox'}). Les accès restent conditionnés à une relecture serveur.`
+        : 'À relier : compte FedaPay, clé API, clé publique et secret de webhook requis. Aucun retour navigateur seul ne peut ouvrir un accès.',
     },
     {
       cle: 'certificats',
@@ -123,14 +129,14 @@ export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<S
 
   const traces: TracePasserelle[] = [
     {
-      nom: 'Achats vérifiés (Chariow)',
-      total: entier(achats.rows[0]?.n),
-      dernierMs: achats.rows[0]?.d == null ? null : entier(achats.rows[0]?.d),
+      nom: 'Ventes FedaPay confirmées',
+      total: entier(ventesFedaPay.rows[0]?.n),
+      dernierMs: ventesFedaPay.rows[0]?.d == null ? null : entier(ventesFedaPay.rows[0]?.d),
     },
     {
-      nom: 'Confirmations de vente reçues (webhook)',
-      total: entier(webhooks.rows[0]?.n),
-      dernierMs: webhooks.rows[0]?.d == null ? null : entier(webhooks.rows[0]?.d),
+      nom: 'Événements FedaPay reçus (webhook)',
+      total: entier(evenementsFedaPay.rows[0]?.n),
+      dernierMs: evenementsFedaPay.rows[0]?.d == null ? null : entier(evenementsFedaPay.rows[0]?.d),
     },
     {
       nom: 'Exports produits',

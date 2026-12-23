@@ -75,6 +75,11 @@ export default defineConfig({
       // Valeur non secrète et vérifiable : elle conditionne les refus de sécurité
       // (inscription sans e-mail, hôte Turso attendu, cookies sécurisés).
       APP_ENV: bindings.text(production ? 'production' : 'staging'),
+      // Même la limite edge non secrète doit être une liaison explicite : sinon
+      // le Worker retomberait silencieusement sur une valeur différente du code.
+      EDGE_SENSITIVE_REQUESTS_PER_MINUTE: bindings.text(
+        (process.env.DAVAR_EDGE_SENSITIVE_REQUESTS_PER_MINUTE ?? '60').trim() || '60'
+      ),
       TURSO_EXPECTED_HOST: bindings.text(production ? productionHost : STAGING_HOST),
       // Dérivation côté client : le navigateur paie le coût CPU (PBKDF2 600 000
       // itérations) et le Worker ne fait qu'une vérification bon marché (~2,6 ms),
@@ -91,6 +96,21 @@ export default defineConfig({
       APP_DIAGNOSTIC_TOKEN: bindings.secret(),
       // Origine publique : indispensable aux liens envoyés par e-mail.
       APP_PUBLIC_ORIGIN: bindings.text(production ? publicOrigin : STAGING_ORIGIN),
+      // Protection anti-robot des entrées sensibles. En staging/production,
+      // l'absence de ces deux clés ferme l'authentification plutôt que de la
+      // laisser ouverte sans le contrôle retenu.
+      TURNSTILE_REQUIRED: bindings.text('true'),
+      TURNSTILE_SITE_KEY: bindings.text((process.env.DAVAR_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? '').trim()),
+      TURNSTILE_SECRET_KEY: bindings.secret(),
+      TURNSTILE_ALLOWED_HOSTNAMES: bindings.text((process.env.DAVAR_TURNSTILE_ALLOWED_HOSTNAMES ?? process.env.TURNSTILE_ALLOWED_HOSTNAMES ?? '').trim()),
+      SECURITY_EVENT_PEPPER: bindings.secret(),
+      // FedaPay : l'API et le secret de signature restent dans les bindings
+      // Cloudflare. Le mode et la clé publique ne sont pas des valeurs du dépôt.
+      // La voie reste fermée tant que le réglage Direction n'est pas activé.
+      FEDAPAY_ENVIRONMENT: bindings.text((process.env.DAVAR_FEDAPAY_ENVIRONMENT ?? 'sandbox').trim() || 'sandbox'),
+      FEDAPAY_API_KEY: bindings.secret(),
+      FEDAPAY_PUBLIC_KEY: bindings.secret(),
+      FEDAPAY_WEBHOOK_SECRET: bindings.secret(),
       // Coût de la vérification serveur, rendu explicite (défaut du code : 10 000).
       AUTH_VERIFIER_ITERATIONS: bindings.text('10000'),
       // Chariow : identifiants du Pulse et de la boutique. Sans eux, le webhook
@@ -137,6 +157,16 @@ export default defineConfig({
       // Moteur personnalisé : n'est utilisé que si les deux sont posés.
       ASSISTANT_CUSTOM_URL: bindings.secret(),
       ASSISTANT_CUSTOM_KEY: bindings.secret(),
+      // Symboles des badges ajoutés : Gemini et Qwen restent des options côté
+      // serveur. Seules les clés sont secrètes ; les modèles, l'URL et l'ordre
+      // préféré sont des réglages explicites, déclarés pour qu'un Worker ne les
+      // perde pas silencieusement. Aucune de ces valeurs ne part dans le bundle.
+      GEMINI_BADGE_API_KEY: bindings.secret(),
+      GEMINI_BADGE_MODEL: bindings.text((process.env.GEMINI_BADGE_MODEL ?? 'gemini-2.5-flash').trim() || 'gemini-2.5-flash'),
+      QWEN_API_KEY: bindings.secret(),
+      QWEN_API_URL: bindings.text((process.env.QWEN_API_URL ?? 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions').trim()),
+      QWEN_BADGE_MODEL: bindings.text((process.env.QWEN_BADGE_MODEL ?? 'qwen-plus').trim() || 'qwen-plus'),
+      BADGE_SYMBOL_PROVIDER: bindings.text((process.env.BADGE_SYMBOL_PROVIDER ?? 'auto').trim() || 'auto'),
       // Stockage des fichiers (livres, audios, documents) : Cloudflare R2, dans le
       // palier gratuit (10 Go). Ces quatre valeurs sont saisies dans le tableau de
       // bord, jamais ici. Tant qu'elles manquent, l'application DIT que le fichier

@@ -3,7 +3,13 @@ import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import { enregistrerEvenement } from '@/lib/server/journal';
 import { modeleParId } from '@/lib/server/modeles-courriel';
-import { ecrireReglages, lireReglages, lienSocialValide } from '@/lib/server/settings';
+import {
+  CLES_REGLAGES_CONFIDENTIELLES,
+  ecrireReglages,
+  lireReglages,
+  lienSocialValide,
+  reglagesSansSecrets,
+} from '@/lib/server/settings';
 import { creerCle, listerCles, revoquerCle } from '@/lib/server/cles-api';
 import { emailBudget, mailerConfigured, sendEmail } from '@/lib/server/mailer';
 import { CLE_URL_SHEETS, envoyerVersSheets, urlSheetsValide } from '@/lib/server/sheets';
@@ -28,9 +34,11 @@ const CLES_REGLAGES = new Set([
   'announce.audience',
   CLE_PALETTE,
   CLE_COULEURS,
-  'paiement.flutterwave.actif',
-  'paiement.flutterwave.cle',
-  'paiement.flutterwave.webhook',
+  'paiement.fedapay.actif',
+  'paiement.fedapay.environnement',
+  'paiement.fedapay.cle',
+  'paiement.fedapay.publique',
+  'paiement.fedapay.webhook',
 ]);
 
 /**
@@ -56,6 +64,10 @@ export async function POST(request: Request) {
         if (!CLES_REGLAGES.has(cle)) continue;
         if (typeof valeur !== 'string') continue;
         const propre = valeur.trim().slice(0, cle === 'announce.items' ? 12_000 : 600);
+        // Un champ secret vide signifie « ne pas le remplacer ». La page de
+        // Direction ne relit jamais les secrets existants dans le navigateur;
+        // cela évite qu'un simple enregistrement de réglages les efface.
+        if (CLES_REGLAGES_CONFIDENTIELLES.includes(cle as (typeof CLES_REGLAGES_CONFIDENTIELLES)[number]) && !propre) continue;
         if (cle.startsWith('social.') && propre.length > 0 && !lienSocialValide(propre)) {
           return jsonNoStore({ error: 'lien_social_invalide', message: `Le lien ${cle.replace('social.', '')} doit être une adresse https:// valide.` }, 400);
         }
@@ -71,7 +83,11 @@ export async function POST(request: Request) {
           action: 'reglages-campus',
           detail: Object.keys(entrees).join(', ').slice(0, 200),
         });
-      return jsonNoStore({ ok: true, message: `${ecrites} réglage(s) enregistré(s).`, reglages: await lireReglages(db) });
+      return jsonNoStore({
+        ok: true,
+        message: `${ecrites} réglage(s) enregistré(s).`,
+        reglages: reglagesSansSecrets(await lireReglages(db)),
+      });
     }
 
     if (action === 'cle_creer') {
@@ -167,7 +183,7 @@ export async function POST(request: Request) {
         ok: true,
         email: emailBudget(),
         cles: await listerCles(db),
-        reglages: await lireReglages(db),
+        reglages: reglagesSansSecrets(await lireReglages(db)),
       });
     }
 

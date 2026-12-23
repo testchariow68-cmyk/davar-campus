@@ -53,6 +53,11 @@ export function AssistantPanel({
   const [question, setQuestion] = useState('');
   const [enCours, setEnCours] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // Ces repères accompagnent l'ouverture du panneau, pas chaque onglet vide :
+  // ils disparaissent dès que la personne a envoyé son premier message.
+  const [premierMessageEnvoye, setPremierMessageEnvoye] = useState(() =>
+    [...messagesIA, ...messagesCoach].some((message) => message.auteur === 'student')
+  );
 
   const fil = mode === 'ai' ? messages.ai : messages.coach;
 
@@ -63,6 +68,7 @@ export function AssistantPanel({
     setMessages((actuel) =>
       mode === 'ai' ? { ...actuel, ai: [...actuel.ai, provisoire] } : { ...actuel, coach: [...actuel.coach, provisoire] }
     );
+    setPremierMessageEnvoye(true);
     setQuestion('');
     setEnCours(true);
     setNote(null);
@@ -76,7 +82,7 @@ export function AssistantPanel({
       if (donnees.reponse) {
         const reponseIA: MessagePanneau = {
           id: `rep_${Date.now()}`,
-          auteur: mode === 'ai' ? 'ai' : 'sys',
+          auteur: mode === 'ai' ? 'ai' : 'coach',
           texte: donnees.reponse,
           atMs: Date.now(),
         };
@@ -94,21 +100,21 @@ export function AssistantPanel({
 
   return (
     <>
-      <button className={`btn btn-primary${compactActions ? ' btn-block' : ''}`} onClick={() => { setMode('ai'); setOuvert(true); }}>
+      <button className={`btn btn-primary assistant-launch assistant-launch-ai${compactActions ? ' btn-block' : ''}`} onClick={() => { setMode('ai'); setOuvert(true); }}>
         <Icon nom="sparkles" taille={15} /> Demander à {nom}
       </button>
       {compactActions && (
-        <button className="btn btn-block" onClick={() => { setMode('coach'); setOuvert(true); }}>
+        <button className="btn btn-block assistant-launch assistant-launch-coach" onClick={() => { setMode('coach'); setOuvert(true); }}>
           <Icon nom="message" taille={15} /> Écrire à mon coach
         </button>
       )}
       <div className="xs faint" style={{ textAlign: 'center' }}>
-        {nom} répond immédiatement · Coach humain sous 48 h
+        {nom} répond immédiatement tandis que votre Coach répond sous 48 h maximum
       </div>
 
       {ouvert && (
         <div className="chat-overlay" onClick={(evenement) => evenement.target === evenement.currentTarget && setOuvert(false)}>
-          <div className="chat-panel">
+          <div className="chat-panel assistant-chat-panel">
             <div className="chat-head">
               <span className="avatar" style={{ background: `hsl(${hue} 60% 45%)`, overflow: 'hidden' }}>
                 <Icon nom="sparkles" taille={15} />
@@ -136,12 +142,15 @@ export function AssistantPanel({
             </div>
 
             <div className="chat-msgs">
-              {fil.length === 0 && (
-                <div className="empty small">
-                  {mode === 'ai'
-                    ? `Posez vos questions. ${nom} est l’assistant virtuel de votre coach. Il répond à partir des connaissances fournies par le coach principal. N’hésitez pas.`
-                    : 'Votre question sera transmise à votre coach.'}
-                </div>
+              {!premierMessageEnvoye && (
+                <>
+                  <div className="chat-assistance-note">
+                    Posez vos questions. M Kofi est l’assistant virtuel de votre coach. Il répond en partie des connaissances fournies par le coach principal.
+                  </div>
+                  <div className="chat-assistance-note">
+                    Réponse immédiate. Un coach peut intervenir à tout moment pour valider ou compléter.
+                  </div>
+                </>
               )}
               {fil.map((message) => (
                 <div key={message.id} className={`msg ${message.auteur === 'student' ? 'me' : message.auteur === 'coach' ? 'coach' : message.auteur === 'ai' ? 'ai' : 'sys'}`}>
@@ -179,11 +188,7 @@ export function AssistantPanel({
                 <div className="chat-note">
                   <Icon nom="clock" taille={13} /> Votre Coach répond généralement sous <b>&nbsp;48 heures</b>.
                 </div>
-              ) : (
-                <div className="chat-note">
-                  <Icon nom="zap" taille={13} /> Réponse immédiate. Un coach peut intervenir à tout moment pour valider ou compléter.
-                </div>
-              )}
+              ) : null}
               {apercu && (
                 <div className="chat-note">
                   <Icon nom="eye" taille={13} /> Vue test : la réponse est affichée, rien n’est enregistré.

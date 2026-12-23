@@ -38,7 +38,7 @@ export async function demanderCertificat(
   db: Db,
   options: { userId: string; formationId: string; holderName: string },
   maintenant = Date.now()
-): Promise<{ ok: boolean; erreur?: string }> {
+): Promise<{ ok: boolean; erreur?: string; id?: string }> {
   const nom = options.holderName.trim();
   if (nom.length < 2 || nom.length > 120) return { ok: false, erreur: 'nom_invalide' };
 
@@ -61,10 +61,11 @@ export async function demanderCertificat(
   });
   if (deja.rows.length > 0) return { ok: false, erreur: 'demande_deja_en_cours' };
 
+  const id = `creq_${maintenant.toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   await db.execute({
     sql: `INSERT INTO certificate_requests(id, user_id, training_id, holder_name, status, at_ms)
           VALUES (?,?,?,?,'pending',?)`,
-    args: [`creq_${maintenant.toString(36)}${Math.random().toString(36).slice(2, 8)}`, options.userId, options.formationId, nom, maintenant],
+    args: [id, options.userId, options.formationId, nom, maintenant],
   });
   // Le support accuse réception ; la Direction, elle, est déjà prévenue par la
   // cloche du campus, comme dans le prototype.
@@ -72,7 +73,34 @@ export async function demanderCertificat(
     nom,
     userId: options.userId,
   });
-  return { ok: true };
+  return { ok: true, id };
+}
+
+/** L’étudiant peut retirer uniquement une demande encore en attente. */
+export async function annulerDemandeCertificat(
+  db: Db,
+  options: { userId: string; requestId: string },
+  maintenant = Date.now()
+): Promise<{ ok: boolean; erreur?: string }> {
+  const demande = await db.execute({
+    sql: `SELECT status, cancelled_at_ms FROM certificate_requests
+          WHERE id = ? AND user_id = ?`,
+    args: [options.requestId, options.userId],
+  });
+  const ligne = demande.rows[0];
+  if (!ligne) return { ok: false, erreur: 'demande_introuvable' };
+  if (texte(ligne.status) !== 'pending' || entier(ligne.cancelled_at_ms, 0) > 0) {
+    return { ok: false, erreur: 'annulation_non_autorisee' };
+  }
+  const resultat = await db.execute({
+    sql: `UPDATE certificate_requests
+          SET status = 'refused', motif = ?, cancelled_at_ms = ?, decided_at_ms = ?
+          WHERE id = ? AND user_id = ? AND status = 'pending' AND cancelled_at_ms IS NULL`,
+    args: ['Annulée par vous.', maintenant, maintenant, options.requestId, options.userId],
+  });
+  return (resultat.rowsAffected ?? 0) === 1
+    ? { ok: true }
+    : { ok: false, erreur: 'annulation_non_autorisee' };
 }
 
 /** L'adresse d'un compte, telle qu'elle est normalisée en base. */
@@ -173,7 +201,7 @@ export async function certificatsDeEtudiant(db: Db, userId: string): Promise<Cer
 
 export async function demandesDeEtudiant(db: Db, userId: string): Promise<DemandeCertificat[]> {
   const lignes = await db.execute({
-    sql: `SELECT r.id, r.status, r.motif, r.at_ms, t.title AS formation
+    sql: `SELECT r.id, r.status, r.motif, r.cancelled_at_ms, r.at_ms, t.title AS formation
           FROM certificate_requests r JOIN trainings t ON t.id = r.training_id
           WHERE r.user_id = ? ORDER BY r.at_ms DESC`,
     args: [userId],
@@ -181,7 +209,7 @@ export async function demandesDeEtudiant(db: Db, userId: string): Promise<Demand
   return lignes.rows.map((row) => ({
     id: texte(row.id),
     formation: texte(row.formation, 'Formation'),
-    statut: texte(row.status, 'pending'),
+    statut: entier(row.cancelled_at_ms, 0) > 0 ? 'cancelled' : texte(row.status, 'pending'),
     motif: texte(row.motif) || null,
     atMs: entier(row.at_ms),
   }));

@@ -1,0 +1,80 @@
+# Appareils, navigateurs et contextes de connexion
+
+Ce document fixe le comportement de la version ouverte du Campus et la formulation
+visible par les utilisateurs. Le serveur peut conserver le terme technique
+« session », mais l'interface et les textes d'aide parlent d'**Appareils**.
+
+## Décision de sécurité
+
+La plateforme ne prétend pas reconnaître un matériel physique à partir d'une page Web. Un cookie, un User-Agent ou une empreinte probabiliste identifie au mieux un **contexte de navigation**. Ils peuvent changer, être supprimés ou être falsifiés. Le registre associe donc un identifiant opaque à des métadonnées utiles (navigateur, système, date d'ajout et dernière activité), sans prétendre prouver le téléphone ou l'ordinateur.
+
+La règle métier est stricte : **deux appareils enregistrés au maximum par compte**.
+Le premier est créé après une authentification réussie. Le second est ajouté
+uniquement par un appairage QR lancé depuis le premier appareil déjà connecté.
+Un nouveau cookie, un autre navigateur, une PWA, une fenêtre privée ou un autre
+profil ne crée jamais silencieusement un troisième appareil.
+
+Le QR est temporaire et à usage unique. Le serveur refuse sa création et son
+utilisation lorsque les deux emplacements sont occupés. La révocation/déconnexion
+de l'autre appareil libère son emplacement ; l'appareil restant peut alors générer
+un nouveau QR. Une authentification ou une vérification Turnstile refusée ne crée
+aucun enregistrement et ne consomme aucun emplacement.
+
+## Vocabulaire visible par l'utilisateur
+
+Ne jamais afficher « appareil de confiance », « appareils de confiance » ou une
+formulation qui demande à l'utilisateur d'identifier une notion interne de confiance.
+Dire simplement **« Appareils »**, **« votre premier appareil déjà connecté »**,
+**« cet appareil »** ou **« l'autre appareil »**. Le bouton global **« Se déconnecter »**
+reste l'action de l'appareil courant. Dans l'inventaire, **« Déconnecter »** n'est
+proposé que pour l'autre appareil afin de libérer son emplacement.
+
+L'écran doit rendre l'appareil courant évident et montrer son nom descriptif, son
+navigateur, son système, sa date d'ajout et sa dernière activité. Ces informations
+servent à reconnaître une connexion ; elles ne sont pas une preuve d'identité
+matérielle.
+
+Compatibilité de schéma : v36 et v37 sont des reçus historiques déjà observés en
+production ; v38 ajoute les libellés descriptifs de session ; v39 ajoute le registre
+à usage unique des défis d'appairage. Le manifeste garde ces versions dans leur ordre
+et leur empreinte afin qu'une recette ne tente pas de réappliquer ou de remplacer les
+versions historiques.
+
+## Règles retenues
+
+| Situation | Comportement attendu |
+| --- | --- |
+| Première authentification réussie | Crée le premier appareil et son contexte serveur. |
+| Nouvel appareil avec un seul emplacement occupé | L'ajout passe par le QR affiché sur le premier appareil déjà connecté. |
+| Deux appareils déjà enregistrés | Aucun des deux ne peut générer ou afficher un QR d'ajout ; le serveur refuse aussi toute demande. |
+| Autre navigateur, PWA, fenêtre privée ou profil | Nouveau contexte technique, mais ajout refusé sans QR ; jamais de troisième appareil implicite. |
+| QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucun emplacement n'est consommé. |
+| Déconnexion globale | L'appareil courant est révoqué et son cookie de session est supprimé. |
+| Déconnexion dans « Appareils » | Seul l'autre appareil peut être révoqué depuis cet inventaire ; son emplacement est libéré. |
+| Turnstile ou authentification refusée | Aucun appareil n'est créé et aucun emplacement n'est consommé. |
+| Inactivité de 30 minutes | Le contexte serveur expire. L'appareil pourra se reconnecter selon la règle du premier appareil ou du QR. |
+| Passkey | La plateforme conserve une clé publique et vérifie un défi WebAuthn. La biométrie reste dans l'authenticator ; cela ne remplace pas le registre des appareils. |
+
+Les noms affichés doivent rester utiles et honnêtes, par exemple « Edge sur Windows », « Safari sur iOS » ou « Chrome sur Android ». Le modèle commercial du téléphone ne doit être affiché que s'il est réellement fourni par le navigateur et ne doit pas être promis comme une identification matérielle fiable.
+
+## Turnstile et sessions
+
+Un jeton Turnstile est envoyé au serveur pour une seule action. Il est vérifié auprès de Cloudflare, expire après cinq minutes et ne doit pas être réutilisé. Une réponse d'erreur de l'action, notamment une ancienne réponse `device_limit_reached`, ne doit pas provoquer automatiquement un nouveau widget. Le contrôle reste visuellement terminé pour la tentative en cours. Une nouvelle tentative distincte peut demander explicitement un nouveau jeton.
+
+Cette règle ne contourne jamais la vérification serveur. Un jeton absent, expiré, déjà utilisé ou refusé ferme l'action.
+
+## Diagnostic du domaine dans Edge
+
+Le domaine actuellement retenu par le déploiement doit être copié depuis la sortie de `DEPLOYER.ps1`. Le nom `davar-campus-production-2026.davaracademie.workers.dev` produit par la configuration actuelle n'est pas interchangeable avec une ancienne adresse telle que `campus-davar.davaracademie.workers.dev`. Ouvrir l'ancien hôte peut donc conduire à une erreur DNS, à une ancienne version ou à une protection Cloudflare différente.
+
+Procédure sans secret, dans cet ordre :
+
+1. Copier l'URL exacte affichée après `.\scripts\DEPLOYER.ps1 -Etape Deploiement` et la coller dans Edge, sans espace final.
+2. Dans Edge, tester une fenêtre InPrivate. Si l'URL fonctionne ainsi, supprimer uniquement les données du site de cet hôte et vérifier les extensions, le proxy et le DNS sécurisé.
+3. Vérifier que l'adresse commence par `https://`, que le certificat est valide et que l'horloge Windows est correcte. Ne pas accepter un avertissement de certificat.
+4. Si Edge affiche `DNS_PROBE_FINISHED_NXDOMAIN` ou une page de domaine introuvable, comparer l'hôte copié avec la sortie du déploiement et tester le DNS de Windows. Ce n'est pas un problème de cookie DAVAR.
+5. Si la page s'ouvre mais que Turnstile reste vide, autoriser temporairement `challenges.cloudflare.com`, désactiver le blocage strict des traceurs pour ce site et vérifier qu'une extension de filtrage ne bloque pas les frames. Ne jamais désactiver la validation serveur.
+6. Si l'accueil s'ouvre mais qu'une action POST répond `403` ou `503`, contrôler l'origine publique, les bindings et les noms d'hôte Turnstile dans la recette. Un navigateur ne doit pas être corrigé par un secret placé côté client.
+7. Comparer le résultat dans Edge normal, Edge InPrivate et un autre navigateur. Le résultat doit être noté avec le code d'erreur, l'URL exacte et l'heure, sans copier de cookie ni de secret.
+
+La production ne peut pas être déclarée prête sur la seule ouverture de l'URL : la recette authentifiée, les bindings, le relais Apps Script et R2 doivent également être verts.

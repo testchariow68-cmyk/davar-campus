@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, type NomIcone } from './Icon';
+import { LogoutButton } from '../LogoutButton';
 
 type Entree = { href: string; icone: NomIcone; libelle: string; description: string };
 
@@ -17,7 +18,7 @@ const ENTREES: Array<{ titre: string; lignes: Entree[] }> = [
     titre: 'Mon parcours',
     lignes: [
       { href: '/campus/formations', icone: 'cap', libelle: 'Mes formations', description: 'Vos formations achetées' },
-      { href: '/campus/exercices', icone: 'edit', libelle: 'Mes exercices', description: 'Travaux corrigés par votre coach' },
+      { href: '/campus/exercices', icone: 'edit', libelle: 'Mes exercices', description: 'Exercices pour vous entraîner à votre rythme' },
       {
         href: '/campus/evaluations',
         icone: 'clipboard',
@@ -66,6 +67,7 @@ export function MenuCampus({
   pourcent,
   initiale,
   variante = 'barre',
+  photoUrl,
 }: {
   nom: string;
   email: string;
@@ -74,6 +76,7 @@ export function MenuCampus({
   initiale: string;
   /** « barre » : la barre du haut. « rail » : le rail de gauche. « mobile » : le bouton du bandeau. */
   variante?: 'barre' | 'rail' | 'mobile';
+  photoUrl?: string | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -131,8 +134,11 @@ export function MenuCampus({
           <div className="mn-panel">
             <div className="mn-head">
               <div className="row">
-                <span className="avatar" aria-hidden="true">
-                  {initiale}
+                <span className="avatar" style={{ overflow: 'hidden' }} aria-hidden="true">
+                  {photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photoUrl} alt="" />
+                  ) : initiale}
                 </span>
                 <div>
                   <b>{nom}</b>
@@ -175,11 +181,9 @@ export function MenuCampus({
                 <Icon nom={theme === 'dark' ? 'sun' : 'moon'} taille={15} /> Thème{' '}
                 {theme === 'dark' ? 'clair' : 'sombre'}
               </button>
-              <form action="/api/auth/logout" method="post">
-                <button className="btn btn-danger-ghost" type="submit">
-                  <Icon nom="logout" taille={15} /> Se déconnecter
-                </button>
-              </form>
+              <LogoutButton className="btn btn-danger-ghost">
+                <Icon nom="logout" taille={15} /> Se déconnecter
+              </LogoutButton>
             </div>
           </div>
           </div>,

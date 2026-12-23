@@ -17,6 +17,7 @@ import { invitationDuToken, marquerInvitationUtilisee } from '@/lib/server/invit
 import { normalizeEmail } from '@/lib/server/auth-core';
 import { ecrirePreference } from '@/lib/server/profil';
 import { deposerContenu, stockagePret } from '@/lib/server/stockage';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,12 +62,13 @@ export async function POST(request: Request) {
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
 
   const development = isDevelopment();
-  if (!mailerConfigured() && !development)
-    return jsonNoStore({ error: 'email_delivery_not_configured' }, 503);
-
   const origin = linkOrigin(request);
   if (!origin) return jsonNoStore({ error: 'origin_not_configured' }, 503);
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.register');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
+  if (!mailerConfigured() && !development)
+    return jsonNoStore({ error: 'email_delivery_not_configured' }, 503);
   try {
     const ipBucket = await rateLimitKey('register.ip', clientIp(request));
     const verdict = await consumeRateLimit(db, ipBucket, { limit: 10, windowMs: 60 * 60 * 1000 });

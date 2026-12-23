@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import {
   AuthError,
+  SESSION_IDLE_TIMEOUT_MS,
   assertPasswordPolicy,
   claimPurchasesForVerifiedUser,
   consumeEmailToken,
@@ -172,6 +173,43 @@ test('limitation de débit : troisième tentative bloquée dans la fenêtre', as
   assert.ok(blocked.retryAfterSeconds > 0 && blocked.retryAfterSeconds <= 60);
   const later = await consumeRateLimit(db, 'login.email:test', { ...options, now: Date.now() + 60_001 });
   assert.equal(later.allowed, true);
+});
+
+test('une session est groupée par contexte navigateur sans stocker le cookie en clair', async () => {
+  const db = await freshDb();
+  const registration = await registerUser(db, {
+    email: 'contexte@exemple.com',
+    displayName: 'Contexte Test',
+    password: STRONG_PASSWORD,
+  });
+  const now = 1_700_000_000_000;
+  const session = await createSession(db, registration.userId, now, undefined, {
+    deviceKey: 'cookie-de-contexte-test-12345678901234567890',
+    deviceName: 'Edge sur Windows',
+    browserName: 'Edge',
+    operatingSystem: 'Windows',
+  });
+  const stored = await db.execute(
+    'SELECT device_hash, device_name, browser_name, os_name, context_kind FROM sessions WHERE user_id = ?',
+    [registration.userId]
+  );
+  assert.equal(stored.rows[0].device_hash.length, 64);
+  assert.notEqual(stored.rows[0].device_hash, 'cookie-de-contexte-test-12345678901234567890');
+  assert.equal(stored.rows[0].device_name, 'Edge sur Windows');
+  assert.equal(stored.rows[0].browser_name, 'Edge');
+  assert.equal(stored.rows[0].os_name, 'Windows');
+  assert.equal(stored.rows[0].context_kind, 'browser');
+
+  assert.ok(await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS - 1));
+  assert.ok(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 2 - 2),
+    'une requête active renouvelle la fenêtre glissante'
+  );
+  assert.equal(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 3),
+    null,
+    'une session inactive dépasse la fenêtre depuis sa dernière activité'
+  );
 });
 
 test('session expirée refusée et supprimée', async () => {

@@ -44,6 +44,10 @@ export function RessourcesAdmin({
   const [courriel, setCourriel] = useState<Record<string, string>>({});
   const [progression, setProgression] = useState<Record<string, number>>({});
 
+  function courrielSaisi(resourceId: string): string {
+    return (courriel[resourceId] ?? '').trim().toLowerCase();
+  }
+
   type ReponseApi = { ok?: boolean; message?: string; id?: string; error?: string; url?: string; cle?: string };
 
   async function appeler(corps: Record<string, unknown>): Promise<ReponseApi> {
@@ -148,7 +152,7 @@ export function RessourcesAdmin({
   return (
     <>
       {!stockagePret && (
-        <div className="banner err mb16">
+        <div className="banner info storage-info-banner mb16">
           <Icon nom="alert" taille={14} />
           <span className="small">
             Le <b>stockage des fichiers n’est pas encore relié</b>. Vous pouvez créer vos livres et vos audios, écrire
@@ -163,9 +167,14 @@ export function RessourcesAdmin({
         </div>
       )}
 
-      <div className="card card-pad mb16">
-        <h3 className="mb8">Nouveau contenu</h3>
-        <div className="grid" style={{ gridTemplateColumns: '1fr 1.4fr 1.4fr 1fr', gap: 10 }}>
+      <div className="card card-pad mb16 resource-create-card">
+        <div className="resource-create-heading">
+          <div>
+            <h3 className="mb8">Nouveau contenu</h3>
+            <p className="small muted">Créez d’abord la fiche, puis ajoutez ses pages, pistes ou fichier. Le bouton reste dans le même bloc sur tablette et téléphone.</p>
+          </div>
+        </div>
+        <div className="grid resource-create-grid">
           <div className="field" style={{ margin: 0 }}>
             <label>Type</label>
             <select className="inp" value={nouvelle.kind} onChange={(evenement) => setNouvelle({ ...nouvelle, kind: evenement.target.value })}>
@@ -189,9 +198,9 @@ export function RessourcesAdmin({
               ))}
             </select>
           </div>
-          <div className="field" style={{ margin: 0 }}>
-            <label>&nbsp;</label>
-            <button className="btn btn-primary" disabled={enCours === 'creer'} onClick={() => void creer()}>
+          <div className="field resource-create-submit" style={{ margin: 0 }}>
+            <label className="resource-create-label">Action</label>
+            <button className="btn btn-primary" disabled={enCours === 'creer' || nouvelle.title.trim().length < 2} onClick={() => void creer()}>
               <Icon nom="plus" taille={14} /> Créer
             </button>
           </div>
@@ -360,37 +369,39 @@ export function RessourcesAdmin({
                   onChange={(evenement) => setCourriel((actuel) => ({ ...actuel, [ressource.id]: evenement.target.value }))}
                 />
                 <button
-                  className="btn btn-sm"
-                  disabled={enCours === 'action'}
-                  onClick={() =>
-                    void envoyer({ action: 'attribuer', resourceId: ressource.id, email: courriel[ressource.id] ?? '' }, '', () => {
+                  className="btn btn-gold btn-sm"
+                  disabled={enCours === 'action' || !courrielSaisi(ressource.id) || ressource.attribueeA.includes(courrielSaisi(ressource.id))}
+                  onClick={() => {
+                    const adresse = courrielSaisi(ressource.id);
+                    void envoyer({ action: 'attribuer', resourceId: ressource.id, email: adresse }, '', () => {
                       setRessources((liste) =>
                         liste.map((element) =>
-                          element.id === ressource.id ? { ...element, attribueeA: [...element.attribueeA, courriel[ressource.id] ?? ''] } : element
+                          element.id === ressource.id ? { ...element, attribueeA: [...element.attribueeA, adresse] } : element
                         )
                       );
                       setCourriel((actuel) => ({ ...actuel, [ressource.id]: '' }));
-                    })
-                  }
+                    });
+                  }}
                 >
                   Attribuer
                 </button>
                 <button
-                  className="btn btn-ghost btn-sm"
-                  disabled={enCours === 'action'}
-                  onClick={() =>
-                    void envoyer({ action: 'retirer', resourceId: ressource.id, email: courriel[ressource.id] ?? '' }, '', () => {
+                  className="btn btn-danger btn-sm"
+                  disabled={enCours === 'action' || !courrielSaisi(ressource.id) || !ressource.attribueeA.includes(courrielSaisi(ressource.id))}
+                  onClick={() => {
+                    const adresse = courrielSaisi(ressource.id);
+                    void envoyer({ action: 'retirer', resourceId: ressource.id, email: adresse }, '', () => {
                       setRessources((liste) =>
                         liste.map((element) =>
                           element.id === ressource.id
-                            ? { ...element, attribueeA: element.attribueeA.filter((adresse) => adresse !== (courriel[ressource.id] ?? '')) }
+                            ? { ...element, attribueeA: element.attribueeA.filter((courrielActuel) => courrielActuel !== adresse) }
                             : element
                         )
                       );
-                    })
-                  }
+                    });
+                  }}
                 >
-                  Retirer
+                  Retirer l’accès
                 </button>
               </div>
             </div>

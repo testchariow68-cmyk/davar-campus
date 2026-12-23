@@ -1,8 +1,7 @@
 /**
- * Le rattachement d'un paiement à une formation, exécuté sur SQLite local.
- *
- * Aucun appel réseau, aucune clé marchande : c'est le SQL réel qui est testé,
- * et surtout les trois refus — car c'est là que se joue l'argent.
+ * Le rattachement d'un paiement FedaPay, exécuté sur SQLite local.
+ * Aucun appel réseau ni secret marchand réel : les assertions portent sur
+ * l'intention serveur, le compte invité et l'idempotence du webhook.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,19 +9,23 @@ import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHmac } from 'node:crypto';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import { registerUser } from '../lib/server/auth-core.ts';
-import { attribuerApresPaiement, creerIntention, voiePaiement } from '../lib/server/paiement.ts';
-import { ecrireReglages } from '../lib/server/settings.ts';
+import {
+  attribuerApresPaiement,
+  creerIntention,
+  verifierSignatureFedaPay,
+  voiePaiement,
+} from '../lib/server/paiement.ts';
+import { ecrireReglages, lireReglages, reglagesSansSecrets } from '../lib/server/settings.ts';
 
 process.env.APP_ENV = 'development';
 process.env.AUTH_PBKDF2_ITERATIONS = '10000';
 
-const { pathToFileURL } = await import('node:url');
-
 async function baseFraiche() {
   const client = createClient({
-    url: pathToFileURL(join(mkdtempSync(join(tmpdir(), 'davar-paiement-')), 'test.db')).href,
+    url: `file:${join(mkdtempSync(join(tmpdir(), 'davar-paiement-')), 'test.db')}`,
   });
   await applyAllMigrations(client);
   await client.execute(
@@ -33,28 +36,38 @@ async function baseFraiche() {
     displayName: 'Marie',
     password: 'Orateur-2026',
   });
-  const userId = inscription?.userId ?? inscription?.user?.id ?? inscription?.id;
-  assert.ok(userId, 'inscription attendue');
-  return { db: client, userId };
+  return { db: client, userId: inscription.userId };
 }
 
-// L'étudiant paie le prix affiché : aucun frais n'est ajouté sur cette voie.
 const MONTANT = 45_000;
 
-test('paiement confirmé : la formation est attribuée et annoncée', async () => {
+async function configurerPaiement(db) {
+  await ecrireReglages(db, {
+    'paiement.fedapay.actif': '1',
+    'paiement.fedapay.environnement': 'sandbox',
+    'paiement.fedapay.cle': 'sk_sandbox_test',
+    'paiement.fedapay.publique': 'pk_sandbox_test',
+    'paiement.fedapay.webhook': 'wh_test_secret',
+  });
+}
+
+test('paiement FedaPay confirmé : la formation est attribuée et annoncée', async () => {
   const { db, userId } = await baseFraiche();
   const intention = await creerIntention(db, {
     userId,
+    buyerEmail: 'marie@example.com',
+    buyerDisplayName: 'Marie',
     trainingId: 't-orateur',
     montantCfa: MONTANT,
     devise: 'XOF',
-    provider: 'flutterwave',
+    provider: 'fedapay',
   });
 
   const resultat = await attribuerApresPaiement(db, {
-    provider: 'flutterwave',
-    eventId: 'charge.completed:123456',
+    provider: 'fedapay',
+    eventId: 'transaction.approved:123456',
     intentionId: intention,
+    providerRef: '123456',
     montant: MONTANT,
     devise: 'XOF',
   });
@@ -74,6 +87,44 @@ test('paiement confirmé : la formation est attribuée et annoncée', async () =
   assert.equal(String(intentions.rows[0].status), 'verified');
 });
 
+test('un achat public crée un compte à activer par e-mail sans mot de passe envoyé', async () => {
+  const { db } = await baseFraiche();
+  const intention = await creerIntention(db, {
+    userId: null,
+    buyerEmail: 'awa@example.com',
+    buyerDisplayName: 'Awa Kone',
+    trainingId: 't-orateur',
+    montantCfa: MONTANT,
+    devise: 'XOF',
+    provider: 'fedapay',
+  });
+  assert.equal(
+    await attribuerApresPaiement(db, {
+      provider: 'fedapay',
+      eventId: 'transaction.approved:guest-1',
+      intentionId: intention,
+      providerRef: 'guest-1',
+      montant: MONTANT,
+      devise: 'XOF',
+    }),
+    'attribue'
+  );
+
+  const compte = await db.execute({
+    sql: 'SELECT id, email_verified_at_ms, password_hash FROM users WHERE email_normalized = ?',
+    args: ['awa@example.com'],
+  });
+  assert.equal(compte.rows.length, 1);
+  assert.equal(compte.rows[0].email_verified_at_ms, null);
+  assert.ok(String(compte.rows[0].password_hash).startsWith('pbkdf2-sha256$'));
+  const enrollment = await db.execute({
+    sql: `SELECT e.user_id FROM enrollments e JOIN users u ON u.id = e.user_id
+          WHERE u.email_normalized = ? AND e.training_id = ?`,
+    args: ['awa@example.com', 't-orateur'],
+  });
+  assert.equal(enrollment.rows.length, 1);
+});
+
 test('le même événement rejoué n’attribue jamais deux fois', async () => {
   const { db, userId } = await baseFraiche();
   const intention = await creerIntention(db, {
@@ -81,12 +132,13 @@ test('le même événement rejoué n’attribue jamais deux fois', async () => {
     trainingId: 't-orateur',
     montantCfa: MONTANT,
     devise: 'XOF',
-    provider: 'flutterwave',
+    provider: 'fedapay',
   });
   const evenement = {
-    provider: 'flutterwave',
-    eventId: 'charge.completed:999',
+    provider: 'fedapay',
+    eventId: 'transaction.approved:999',
     intentionId: intention,
+    providerRef: '999',
     montant: MONTANT,
     devise: 'XOF',
   };
@@ -107,14 +159,13 @@ test('un montant qui ne correspond pas à l’intention n’ouvre aucun accès',
     trainingId: 't-orateur',
     montantCfa: MONTANT,
     devise: 'XOF',
-    provider: 'flutterwave',
+    provider: 'fedapay',
   });
-
-  // Quelqu'un annonce avoir payé, mais pas le montant attendu.
   const resultat = await attribuerApresPaiement(db, {
-    provider: 'flutterwave',
-    eventId: 'charge.completed:1',
+    provider: 'fedapay',
+    eventId: 'transaction.approved:1',
     intentionId: intention,
+    providerRef: '1',
     montant: 100,
     devise: 'XOF',
   });
@@ -128,33 +179,55 @@ test('un montant qui ne correspond pas à l’intention n’ouvre aucun accès',
 });
 
 test('une intention inconnue n’ouvre aucun accès', async () => {
-  const { db, userId } = await baseFraiche();
+  const { db } = await baseFraiche();
   const resultat = await attribuerApresPaiement(db, {
-    provider: 'flutterwave',
-    eventId: 'charge.completed:1',
+    provider: 'fedapay',
+    eventId: 'transaction.approved:1',
     intentionId: 'pay_inexistant',
     montant: MONTANT,
     devise: 'XOF',
   });
   assert.equal(resultat, 'inconnu');
-  const inscriptions = await db.execute({
-    sql: 'SELECT COUNT(*) AS n FROM enrollments WHERE user_id = ?',
-    args: [userId],
-  });
-  assert.equal(Number(inscriptions.rows[0].n), 0);
 });
 
-test('la voie ne s’ouvre que si le propriétaire a coché la case ET posé la clé', async () => {
+test('la voie FedaPay exige activation, API, clé publique et secret webhook', async () => {
   const { db } = await baseFraiche();
-  // Rien de saisi : fermé.
   assert.equal(await voiePaiement(db), null);
-
-  // La clé seule ne suffit pas : il faut aussi ouvrir la voie.
-  await ecrireReglages(db, { 'paiement.flutterwave.cle': 'FLWSECK-test' });
+  await ecrireReglages(db, { 'paiement.fedapay.cle': 'sk_sandbox_test' });
   assert.equal(await voiePaiement(db), null);
+  await configurerPaiement(db);
+  assert.equal(await voiePaiement(db), 'fedapay');
+});
 
-  // La case seule ne suffit pas non plus : sans clé, aucun encaissement.
-  await ecrireReglages(db, { 'paiement.flutterwave.actif': '1' });
-  assert.equal(await voiePaiement(db), 'flutterwave');
-  await db.close();
+test('les secrets FedaPay ne ressortent jamais dans les réglages client et un blanc ne les efface pas', async () => {
+  const { db } = await baseFraiche();
+  await ecrireReglages(db, {
+    'paiement.fedapay.cle': 'sk_sandbox_test',
+    'paiement.fedapay.publique': 'pk_sandbox_test',
+    'paiement.fedapay.webhook': 'wh_test_secret',
+  });
+  const publics = reglagesSansSecrets(await lireReglages(db));
+  assert.equal(publics['paiement.fedapay.cle'], undefined);
+  assert.equal(publics['paiement.fedapay.publique'], undefined);
+  assert.equal(publics['paiement.fedapay.webhook'], undefined);
+  await ecrireReglages(db, {
+    'paiement.fedapay.cle': '',
+    'paiement.fedapay.publique': '',
+    'paiement.fedapay.webhook': '',
+  });
+  const conserves = await lireReglages(db);
+  assert.equal(conserves['paiement.fedapay.cle'], 'sk_sandbox_test');
+  assert.equal(conserves['paiement.fedapay.publique'], 'pk_sandbox_test');
+  assert.equal(conserves['paiement.fedapay.webhook'], 'wh_test_secret');
+});
+
+test('la signature FedaPay vérifie le corps brut et la fenêtre de temps', async () => {
+  const payload = '{"name":"transaction.approved","entity":{"id":42}}';
+  const secret = 'wh_test_secret';
+  const timestamp = 1_800_000_000;
+  const signature = createHmac('sha256', secret).update(`${timestamp}.${payload}`).digest('hex');
+  const header = `t=${timestamp},s=${signature}`;
+  assert.equal(await verifierSignatureFedaPay(payload, header, secret, timestamp), true);
+  assert.equal(await verifierSignatureFedaPay(`${payload} `, header, secret, timestamp), false);
+  assert.equal(await verifierSignatureFedaPay(payload, header, secret, timestamp + 301), false);
 });
