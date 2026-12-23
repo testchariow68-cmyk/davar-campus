@@ -273,8 +273,16 @@ export function GestionSessions() {
           {qrExpire && (
             <>
               <p className="small pairing-expired-note mt16" role="status" aria-live="polite">Ce code QR a expiré.</p>
-              <button type="button" className="pairing-refresh mt12" onClick={() => void genererQr()} disabled={generation}>
-                {generation ? 'Préparation…' : 'Actualiser le code QR'}
+              <button
+                type="button"
+                className="pairing-refresh mt12"
+                onClick={() => void genererQr()}
+                disabled={generation}
+                aria-label="Actualiser le code QR"
+                title="Actualiser le code QR"
+                aria-busy={generation}
+              >
+                <Icon nom="refresh" taille={22} />
               </button>
             </>
           )}

@@ -77,7 +77,9 @@ test('le QR dure au plus 60 secondes, reste visible après expiration et se ferm
   assert.match(core, /PAIRING_CHALLENGE_TTL_MS = 60 \* 1000/);
   assert.doesNotMatch(inventory, /60\s*secondes|valable au plus/i);
   assert.match(inventory, /Ce code QR a expiré/);
-  assert.match(inventory, /Actualiser le code QR/);
+  assert.match(inventory, /aria-label="Actualiser le code QR"/);
+  assert.match(inventory, /<Icon nom="refresh" taille=\{22\} \/>/);
+  assert.match(read('app/prototype.css'), /\.pairing-refresh \{ width: 44px; height: 44px/);
   assert.match(inventory, /status === 'consumed'/);
   assert.match(pairingRoute, /export async function GET/);
   assert.match(pairingRoute, /status: 'consumed'/);
