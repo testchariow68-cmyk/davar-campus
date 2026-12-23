@@ -95,7 +95,7 @@ Durable Objects, FHE et rotation automatique des secrets restent écartées selo
 | Réinitialisation de mot de passe | ✅ code local · ⛔ e-mail réel à vérifier | lien à usage unique, Turnstile et confidentialité |
 | Hachage délégué (mode gratuit) | ✅ | service `auth-kdf-service/` réel testé : signature, plafonds, refus |
 | Comptage et protection des quotas | ✅ | `/api/internal/quota` : `kdf.operations 3/3000`, `worker.requests 4/100000` |
-| E-mails par Google Apps Script | ✅ | relais unique configuré, budget journalier protégé, secret uniquement dans le corps |
+| E-mails par le fournisseur sélectionné | ✅ | Google Apps Script actuellement actif, budget journalier protégé, migration par adaptateur HTTPS prévue |
 
 ## 2. Lancer en local (3 commandes)
 
@@ -119,7 +119,7 @@ Autres commandes utiles :
 npm run db:reset                                    # repart d'une base locale neuve
 npm run db:dev                                      # applique seulement les migrations
 node --experimental-strip-types scripts/simulate-chariow-sale.mjs prd_6wx1czzp acheteur@exemple.com sal_0001
-npm test                                            # 318 tests Node (auth, ledger, campus)
+npm test                                            # 321 tests Node (auth, ledger, campus)
 npm run test:sql                                    # 26 tests SQLite/schéma
 npm run typecheck                                   # tsc --noEmit
 npm run build -- --webpack                          # build Next de production
@@ -204,11 +204,15 @@ vérification de l'origine publique. Ordre :
 
 ## 7. E-mails de confirmation
 
-Le seul mode supporté est `MAILER_KIND=apps_script`, avec
+Le mode actuellement sélectionné est `MAILER_KIND=apps_script`, avec
 `MAIL_APPS_SCRIPT_URL` (https) et `MAIL_APPS_SCRIPT_TOKEN` (16 caractères min).
 Le script Google doit **vérifier ce secret** avant d'envoyer ; il reçoit
-`{secret, to, subject, text}`. Sans configuration : hors développement,
-l'inscription est refusée (503) plutôt que de créer un compte invérifiable.
+`{secret, to, subject, text}`. Une migration peut sélectionner `MAILER_KIND=http`
+et `MAILER_HTTP_URL`/`MAILER_HTTP_TOKEN` pour un relais d’adaptation HTTPS
+(open source, gratuit ou payant) qui reçoit `{to, subject, text}` avec un jeton
+Bearer et répond `{ok:true}` ou `{envoye:true}`. Sans configuration : hors
+développement, l'inscription est refusée (503) plutôt que de créer un compte
+invérifiable.
 
 ## 8. Gratuité : architecture retenue
 
@@ -269,7 +273,7 @@ revoir avec l'hébergement retenu.
 
 ## 10. Vérifications exécutées (6 octobre 2026)
 
-- `npm test` → **318 tests réussis** : authentification, catalogue, migrations,
+- `npm test` → **321 tests réussis** : authentification, catalogue, migrations,
   FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
   sécurité, sessions de contexte, appairage QR, invitations et protection des secrets.
 - `npm run test:sql` → **26 tests réussis** : schéma, contraintes, absence de

@@ -57,7 +57,7 @@ Un seul domaine : l'application privée. La vente se fait sur la page officielle
 - Campus étudiant : catalogue réel depuis Turso, formations, modules, leçons, progression enregistrée.
 - Achat Chariow externe → accès automatique au compte dont l'e-mail est **confirmé** (journal des ventes, livraisons uniques, achats pré-inscription réclamables). Webhook **fermé par défaut**.
 - Compteurs de quotas, envoi d'e-mails (Google Apps Script), journal d'exploitation.
-- Qualité locale actuelle : **318 tests Node**, **26 tests SQLite**, typage et build Next verts ; le registre des appareils et le parcours QR sont couverts localement, tandis que le build/runtime Workers et les services privés restent à vérifier hors de ce checkout.
+- Qualité locale actuelle : **321 tests Node**, **26 tests SQLite**, typage et build Next verts ; le registre des appareils et le parcours QR sont couverts localement, tandis que le build/runtime Workers et les services privés restent à vérifier hors de ce checkout.
 - Appareils : le premier est créé après authentification, le second par QR depuis le premier appareil déjà connecté ; deux emplacements maximum, aucun troisième. L’inventaire visible s’appelle **Appareils** et ne dit jamais « appareil de confiance » au client.
 
 ## 5. Points de réconciliation (là où il faut votre arbitrage)

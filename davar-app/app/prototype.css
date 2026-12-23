@@ -4063,8 +4063,21 @@ img, video, iframe, object { max-width: 100%; }
 .pairing-refresh:hover { color: var(--violet-deep); background: var(--violet-soft); }
 .pairing-refresh:focus-visible { outline: 3px solid var(--violet-line); outline-offset: 3px; }
 .pairing-refresh:disabled { opacity: .6; cursor: wait; }
-@media (prefers-reduced-motion: no-preference) { .pairing-refresh:disabled .ic { animation: pairing-refresh-spin .8s linear infinite; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pairing-refresh.is-loading .ic { animation: pairing-refresh-spin .8s linear infinite; }
+  .pairing-refresh.is-updated .ic { animation: pairing-refresh-settle .62s cubic-bezier(.22,.61,.36,1); }
+  .pairing-qr-image.is-updated { animation: pairing-qr-arrive .42s cubic-bezier(.22,.61,.36,1); }
+}
 @keyframes pairing-refresh-spin { to { transform: rotate(360deg); } }
+@keyframes pairing-refresh-settle {
+  0% { transform: rotate(0deg) scale(1); }
+  55% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes pairing-qr-arrive {
+  0% { opacity: .72; transform: scale(.985); }
+  100% { opacity: 1; transform: scale(1); }
+}
 .menu-logout-note { max-width: 190px; line-height: 1.4; }
 @media (max-width: 767px) {
   .settings-page, .settings-detail-page, .direction-settings-detail { width: 100%; }
@@ -4089,10 +4102,15 @@ img, video, iframe, object { max-width: 100%; }
 .profile-settings-link b, .profile-settings-link small { display: block; }
 .profile-settings-link small { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .profile-settings-link .btn { flex: none; }
+.profile-support-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.profile-support-link b, .profile-support-link small { display: block; }
+.profile-support-link small { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.profile-support-link .btn { flex: none; }
 .settings-subsection { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }
 @media (max-width: 767px) {
   .profile-personal-panel { padding: 20px 16px; }
-  .profile-settings-link { align-items: flex-start; flex-direction: column; }
+  .profile-settings-link, .profile-support-link { align-items: flex-start; flex-direction: column; }
+  .profile-support-link .btn { align-self: stretch; }
 }
 .direction-settings-detail .card {
   background: transparent;

@@ -49,14 +49,19 @@ AUTH_VERIFIER_PEPPER=
 APP_DIAGNOSTIC_TOKEN=
 
 
-# ── 3. ENVOI DES E-MAILS (Google Apps Script) ─────────────────────────────────
-# « apps_script » est le bon mot : recopiez-le tel quel.
+# ── 3. ENVOI DES E-MAILS (Apps Script actif par défaut) ───────────────────────
+# Google Apps Script est le relais actuellement branché.
+# Pour une migration recettée, MAILER_KIND=http sélectionne le relais HTTPS
+# d’adaptation décrit dans lib/server/mailer.ts.
 MAILER_KIND=apps_script
-# L'URL du déploiement, celle qui finit par /exec
+# L'URL du déploiement Apps Script, celle qui finit par /exec
 # Exemple : https://script.google.com/macros/s/AKfy…/exec
 MAIL_APPS_SCRIPT_URL=
 # La propriété DAVAR_MAIL_SECRET de votre script (32 caractères minimum)
 MAIL_APPS_SCRIPT_TOKEN=
+# Uniquement pour MAILER_KIND=http :
+MAILER_HTTP_URL=
+MAILER_HTTP_TOKEN=
 
 
 # ── 4. STOCKAGE DES FICHIERS (Cloudflare R2) ──────────────────────────────────

@@ -79,7 +79,10 @@ test('le QR dure au plus 60 secondes, reste visible après expiration et se ferm
   assert.match(inventory, /Ce code QR a expiré/);
   assert.match(inventory, /aria-label="Actualiser le code QR"/);
   assert.match(inventory, /<Icon nom="refresh" taille=\{22\} \/>/);
+  assert.match(inventory, /qrActualise/);
+  assert.match(inventory, /className=\{`pairing-refresh mt12/);
   assert.match(read('app/prototype.css'), /\.pairing-refresh \{ width: 44px; height: 44px/);
+  assert.match(read('app/prototype.css'), /\.pairing-refresh\.is-updated \.ic/);
   assert.match(inventory, /status === 'consumed'/);
   assert.match(pairingRoute, /export async function GET/);
   assert.match(pairingRoute, /status: 'consumed'/);
@@ -108,9 +111,12 @@ test('Profil reste personnel et les préférences sont rangées dans Paramètres
   const settings = read('components/campus/NavigationParametres.tsx');
   assert.match(profile, /Préférences et sécurité/);
   assert.match(profile, /Ouvrir Paramètres/);
+  assert.match(profile, /Signaler un problème/);
+  assert.match(profile, /depart="report"/);
   assert.doesNotMatch(profile, /Mode sombre|Activer les notifications|Code secret actuel/);
   assert.match(settings, /Appareils/);
   assert.match(settings, /Sécurité/);
+  assert.doesNotMatch(settings, /signalement/);
   const directionLayout = read('app/direction/layout.tsx');
   assert.match(directionLayout, /Paramètres personnels/);
   assert.match(directionLayout, /href: '\/campus\/parametres'/);

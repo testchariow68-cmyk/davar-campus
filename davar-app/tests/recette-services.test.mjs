@@ -27,6 +27,8 @@ const FAUX = {
   R2_BUCKET: 'Seau.Invalide',
   MAIL_APPS_SCRIPT_URL: 'http://relais.example/exec',
   MAIL_APPS_SCRIPT_TOKEN: 'FAUX-JETON-DE-RELAIS-000000000000',
+  MAILER_HTTP_URL: 'http://adaptateur.example/send',
+  MAILER_HTTP_TOKEN: 'FAUX-JETON-HTTP-000000000000',
   FEDAPAY_API_KEY: 'FAUSSE-CLE-API-FEDAPAY-000000',
   FEDAPAY_PUBLIC_KEY: 'FAUSSE-CLE-PUBLIQUE-FEDAPAY-000000',
   FEDAPAY_WEBHOOK_SECRET: 'FAUX-SECRET-WEBHOOK-FEDAPAY-000000',
@@ -115,6 +117,19 @@ test('un mode d’envoi déclaré mais rien de posé reste un ÉTAT, pas un éch
   });
   assert.match(sortie, /en attente : aucune inscription réelle ne partira/);
   assert.equal(sortie.includes('ÉCHEC'), false, `aucun contrôle ne devrait échouer :\n${sortie}`);
+  assert.equal(code, 0);
+});
+
+test('un adaptateur HTTPS sélectionné est reconnu sans imposer Apps Script', () => {
+  const { code, sortie } = lancer({
+    ...SANS_RIEN,
+    MAILER_KIND: 'http',
+    MAILER_HTTP_URL: 'https://adaptateur.example/send',
+    MAILER_HTTP_TOKEN: 'FAUX-JETON-HTTP-000000000000',
+  });
+  assert.match(sortie, /MAILER_KIND : http/);
+  assert.match(sortie, /MAILER_HTTP_URL : posée/);
+  assert.match(sortie, /adaptateur HTTPS sélectionné/);
   assert.equal(code, 0);
 });
 

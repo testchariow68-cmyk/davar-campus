@@ -53,6 +53,7 @@ export function GestionSessions() {
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [qrExpireLe, setQrExpireLe] = useState<number | null>(null);
   const [qrExpire, setQrExpire] = useState(false);
+  const [qrActualise, setQrActualise] = useState(false);
 
   async function charger(silencieux = false) {
     if (!silencieux) setChargement(true);
@@ -101,6 +102,14 @@ export function GestionSessions() {
     return () => window.clearTimeout(timer);
   }, [qrUrl, qrExpireLe, qrExpire]);
 
+  // Le nouveau QR et l’icône arrivent ensemble, avec une animation courte :
+  // l’action reste visible au lieu de disparaître brutalement après le clic.
+  useEffect(() => {
+    if (!qrActualise) return undefined;
+    const timer = window.setTimeout(() => setQrActualise(false), 650);
+    return () => window.clearTimeout(timer);
+  }, [qrActualise]);
+
   useEffect(() => {
     if (!qrUrl || qrExpire) return undefined;
     const code = codeDepuisUrl(qrUrl);
@@ -119,6 +128,7 @@ export function GestionSessions() {
           setQrUrl(null);
           setQrExpireLe(null);
           setQrExpire(false);
+          setQrActualise(false);
           setPeutAjouter(false);
           setMessage('Le nouvel appareil est connecté. Cet écran d’appairage est fermé.');
           await charger(true);
@@ -144,6 +154,7 @@ export function GestionSessions() {
   async function genererQr() {
     if (!peutAjouter || generation) return;
     setGeneration(true);
+    setQrActualise(false);
     try {
       const response = await fetch('/api/auth/appairage', {
         method: 'POST',
@@ -169,6 +180,7 @@ export function GestionSessions() {
       // polling reste la source de vérité au lieu d’inventer une durée côté UI.
       setQrExpireLe(typeof payload.expiresAtMs === 'number' ? payload.expiresAtMs : null);
       setQrExpire(false);
+      setQrActualise(true);
       setMessage(null);
     } catch {
       setMessage('Le QR ne peut pas être généré pour le moment.');
@@ -194,6 +206,7 @@ export function GestionSessions() {
       setQrUrl(null);
       setQrExpireLe(null);
       setQrExpire(false);
+      setQrActualise(false);
       setMessage('L’accès de l’autre appareil a été révoqué. Vous pouvez générer un nouveau QR.');
     } catch {
       setMessage('L’accès de l’autre appareil n’a pas pu être révoqué.');
@@ -267,25 +280,21 @@ export function GestionSessions() {
         <div className="pairing-qr-panel mt20" aria-label="QR d’ajout d’un appareil">
           <h3>Scannez ce QR avec le nouvel appareil</h3>
           <p className="small muted mt8">Ce code ne peut être utilisé qu’une seule fois.</p>
-          <div className="pairing-qr-image mt16">
+          <div className={`pairing-qr-image mt16${qrActualise ? ' is-updated' : ''}`}>
             <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR pour ajouter un appareil" />
           </div>
-          {qrExpire && (
-            <>
-              <p className="small pairing-expired-note mt16" role="status" aria-live="polite">Ce code QR a expiré.</p>
-              <button
-                type="button"
-                className="pairing-refresh mt12"
-                onClick={() => void genererQr()}
-                disabled={generation}
-                aria-label="Actualiser le code QR"
-                title="Actualiser le code QR"
-                aria-busy={generation}
-              >
-                <Icon nom="refresh" taille={22} />
-              </button>
-            </>
-          )}
+          {qrExpire && <p className="small pairing-expired-note mt16" role="status" aria-live="polite">Ce code QR a expiré.</p>}
+          <button
+            type="button"
+            className={`pairing-refresh mt12${generation ? ' is-loading' : qrActualise ? ' is-updated' : ''}`}
+            onClick={() => void genererQr()}
+            disabled={generation}
+            aria-label="Actualiser le code QR"
+            title="Actualiser le code QR"
+            aria-busy={generation}
+          >
+            <Icon nom="refresh" taille={22} />
+          </button>
         </div>
       )}
 

@@ -354,12 +354,11 @@ export function ParametresEcran({
   const assistance = section === 'assistance' && (
     <div className="settings-group">
       <div className="settings-group-title">Assistance</div>
-      <p className="small muted settings-intro">Choisissez le canal qui vous convient. Le signalement reçoit une réponse sous 48 h maximum.</p>
+      <p className="small muted settings-intro">Choisissez le canal qui vous convient pour joindre l’équipe. Le signalement d’un problème reste accessible depuis votre profil.</p>
       <div className="settings-action-list">
         <BoutonAide contacts={contacts} libelle="Discussion directe" icone="message" depart="discussion" />
         <a className="btn settings-wide-action" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" data-support-action="whatsapp" onClick={() => setCanalOuvert('WhatsApp s’ouvre dans un nouvel onglet avec le contact enregistré.')}><Icon nom="whatsapp" taille={16} /> WhatsApp</a>
         <a className="btn settings-wide-action" href={`tel:${contacts.telephone.replace(/\s+/g, '')}`} data-support-action="appel" onClick={() => setCanalOuvert('Votre application Téléphone s’ouvre avec le numéro enregistré.')}><Icon nom="phone" taille={16} /> Appeler</a>
-        <BoutonAide contacts={contacts} libelle="Signaler un problème" icone="mail" depart="report" />
       </div>
       {canalOuvert && <p className="small settings-status" role="status" aria-live="polite">{canalOuvert}</p>}
       <div className="settings-about-row settings-about-row-detail"><button className="about-trigger" type="button" onClick={() => setAProposOuvert(true)} aria-label="À propos de Davar Académie" title="À propos de Davar Académie">?</button></div>

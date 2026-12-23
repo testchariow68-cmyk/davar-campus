@@ -23,7 +23,7 @@ revoir la question.
 | Pages, logique, API | **Cloudflare Workers Free** | **100 000 requêtes dynamiques/jour** ; **assets statiques gratuits et illimités** ; 10 ms CPU/requête ; 100 Workers ; Worker ≤ 3 Mo gzip | [limits](https://developers.cloudflare.com/workers/platform/limits/), [pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
 | Base de données | **Turso Free** | 5 Go, **500 M lignes lues/mois**, **10 M lignes écrites/mois**, 100 bases, sans carte bancaire | [turso.tech](https://turso.tech/blog/turso-cloud-debuts-the-new-developer-plan) |
 | Hachage des mots de passe | **Le navigateur de l'étudiant** (Web Crypto) | PBKDF2-SHA256 600 000 itérations sur l'appareil ; le serveur ne revérifie qu'une clé dérivée (~2,6 ms CPU). **Aucun hébergement, aucun quota serveur.** | Mesuré dans ce dépôt (`npm test`) |
-| E-mails de confirmation | **Google Apps Script** | Relais Web Apps Script contrôlé par le propriétaire, avec quota Google à surveiller | URL et secret du relais privé |
+| E-mails de confirmation | **Google Apps Script actuellement** | Relais Web Apps Script contrôlé par le propriétaire, avec quota Google à surveiller ; migration possible vers un adaptateur HTTPS | URL et secret du relais actif |
 | Fichiers & vidéos (plus tard) | **Cloudflare R2** | 10 Go de stockage, **sortie de données gratuite** | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
 | Nom de domaine | `*.workers.dev` fourni | Domaine propre facultatif, non nécessaire au démarrage | Cloudflare |
 
@@ -135,8 +135,8 @@ Aucune carte bancaire, aucun serveur à louer à aucune étape.
 3. **Secrets** → saisir dans le tableau de bord Cloudflare : `TURSO_DATABASE_URL`,
    `TURSO_AUTH_TOKEN`, `AUTH_PARAMS_SECRET` (32+ caractères), `AUTH_VERIFIER_PEPPER`
    (16+ caractères), `APP_DIAGNOSTIC_TOKEN` (32+ caractères).
-4. **Google Apps Script** → publier le relais Web `/exec`, puis poser `MAILER_KIND=apps_script`, `MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN`.
-   Aucun autre fournisseur n’est câblé.
+4. **Google Apps Script actuellement** → publier le relais Web `/exec`, puis poser `MAILER_KIND=apps_script`, `MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN`.
+   Une migration future peut sélectionner `MAILER_KIND=http` et un adaptateur HTTPS compatible avec le contrat documenté dans `lib/server/mailer.ts` ; elle doit être recettée avant la bascule.
 5. **Diagnostic** → `GET /api/internal/quota` : consommation réelle face aux
    quotas, et confirmation du mode de dérivation (`client`).
 

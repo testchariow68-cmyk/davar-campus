@@ -120,7 +120,7 @@ export async function POST(request: Request) {
           {
             error: 'envoi_non_configure',
             message:
-              "Aucun service d'envoi n'est configuré. Posez l'adresse du relais Apps Script côté serveur, puis réessayez.",
+              "Aucun service d'envoi n'est configuré. Configurez le relais e-mail sélectionné côté serveur, puis réessayez.",
           },
           503
         );
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
           {
             error: 'envoi_non_configure',
             message:
-              "Aucun service d'envoi n'est configuré. Posez l'adresse du relais Apps Script côté serveur, puis réessayez.",
+              "Aucun service d'envoi n'est configuré. Configurez le relais e-mail sélectionné côté serveur, puis réessayez.",
           },
           503
         );

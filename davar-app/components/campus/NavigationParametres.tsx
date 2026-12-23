@@ -17,7 +17,7 @@ export const ENTREES_PARAMETRES: EntreeReglage[] = [
   { href: '/campus/parametres/securite', titre: 'Sécurité', description: 'Empreinte de cet appareil', icone: 'shield' },
   { href: '/campus/parametres/coordonnees', titre: 'Pays et téléphone', description: 'Coordonnées utiles au compte', icone: 'phone' },
   { href: '/campus/parametres/appareils', titre: 'Appareils', description: 'Connexions et ajout par QR', icone: 'globe' },
-  { href: '/campus/parametres/assistance', titre: 'Assistance', description: 'Discussion, appel et signalement', icone: 'headset' },
+  { href: '/campus/parametres/assistance', titre: 'Assistance', description: 'Discussion, WhatsApp et appel', icone: 'headset' },
 ];
 
 export function NavigationParametres({ compact = false }: { compact?: boolean }) {

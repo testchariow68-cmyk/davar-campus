@@ -94,7 +94,7 @@ Légende : ✅ déjà en prod · 🔶 partiel · ❌ à porter (obligatoire pour
 | Étudiants (détail, ajout grâce, suspension) | ✅ | ❌ | |
 | Conversations (supervision IA, réponses coach) | ✅ | ❌ | |
 | Certifications (demandes, génération, refus motivé) | ✅ | ❌ | |
-| E-mails : section test + production (Apps Script) | ✅ | ❌ | |
+| E-mails : section test + production (Apps Script actuellement, fournisseur sélectionnable) | ✅ | ❌ | |
 | Exports CSV (`;`+BOM) protégés mot de passe, périodes, sortie auto après export | ✅ | ❌ | |
 | Google Sheets sync (étudiants, ventes, progression, certifications, avis) | ✅ | ❌ | clé API dédiée |
 | Espace Développeur : clés API créer/révoquer, journalisées | ✅ | ❌ | `api_keys` |
@@ -131,7 +131,7 @@ Règles à respecter à la lettre :
 | Fichiers | **R2** : buckets `davar-videos` (signées), `davar-files` (soumissions temporaires, cycle court), `davar-certs` (PDF+preview), `davar-assets` |
 | Moteur de purge | **Worker cron** (toutes les 12 h) appelant le module lifecycle (Turso + `R2.delete`) |
 | Temps réel | Worker SSE `GET /api/live?since=rev` (révisions comme dans le prototype) |
-| E-mails | Apps Script (URL + clé dans `settings`) |
+| E-mails | Google Apps Script actuellement ; adaptateur HTTPS sélectionnable pour une migration future |
 | Certificats | Apps Script + Slides : reçoit JSON {nom figé, formation, dates, code, URL vérification + QR} → renvoie {pdfKey, previewKey} puis supprime le slide de travail |
 | Push | web-push (VAPID) côté Worker |
 

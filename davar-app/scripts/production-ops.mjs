@@ -111,8 +111,8 @@ async function list() {
     (SELECT COUNT(*) FROM verified_purchases) AS purchases`);
   const c = counts.rows[0];
   console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes vérifiées : ${c.purchases}`);
-  console.log('\nRappel : un compte ne peut se créer que si l’envoi d’e-mails est configuré');
-  console.log('(Google Apps Script en production). Sans cela, l’inscription est refusée — volontairement.');
+  console.log('\nRappel : un compte ne peut se créer que si le fournisseur d’e-mails sélectionné est configuré');
+  console.log('(Google Apps Script actuellement, ou adaptateur HTTPS après migration). Sans cela, l’inscription est refusée — volontairement.');
 }
 
 async function whois(email) {

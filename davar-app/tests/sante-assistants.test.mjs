@@ -56,6 +56,32 @@ test('la santé technique ne dit « relié » que pour ce qui l’est', async ()
   await db.close();
 });
 
+test('la santé nomme le fournisseur e-mail sélectionné sans exposer sa configuration', async () => {
+  const db = await baseVide();
+  const avant = {
+    MAILER_KIND: process.env.MAILER_KIND,
+    MAILER_HTTP_URL: process.env.MAILER_HTTP_URL,
+    MAILER_HTTP_TOKEN: process.env.MAILER_HTTP_TOKEN,
+  };
+  process.env.MAILER_KIND = 'http';
+  process.env.MAILER_HTTP_URL = 'https://adaptateur.example/send';
+  process.env.MAILER_HTTP_TOKEN = 'jeton-http-assez-long';
+  try {
+    const etat = await santeTechnique(db, MAINTENANT);
+    const email = etat.services.find((service) => service.cle === 'email');
+    assert.equal(email.nom, 'E-mails (relais HTTPS sélectionné)');
+    assert.equal(email.etat, 'relie');
+    assert.match(email.detail, /relais HTTPS sélectionné/);
+    assert.doesNotMatch(JSON.stringify(email), /jeton-http|adaptateur\.example/);
+  } finally {
+    for (const cle of ['MAILER_KIND', 'MAILER_HTTP_URL', 'MAILER_HTTP_TOKEN']) {
+      if (avant[cle] === undefined) delete process.env[cle];
+      else process.env[cle] = avant[cle];
+    }
+    await db.close();
+  }
+});
+
 test('« qui répond » suit la chaîne : le premier au clair, puis le suivant si le quota tombe', async () => {
   const db = await baseVide();
   const avant = await analyseAssistants(db, MAINTENANT);

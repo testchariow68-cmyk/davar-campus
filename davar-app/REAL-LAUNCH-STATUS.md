@@ -48,7 +48,7 @@ production.
 - Un achat guest crée ou retrouve le compte par e-mail après confirmation et
   envoie un lien d'activation pour choisir le code secret ; aucun mot de passe
   n'est envoyé.
-- Tests validés localement : `npm test` **318/318**, `npm run test:sql`
+- Tests validés localement : `npm test` **321/321**, `npm run test:sql`
   **26/26**, `npm run typecheck`, `npm run build` et la répétition staging
   (**39 migrations, 66 tables** ; les reçus historiques v36/v37 sont reconnus, v38
   conserve les métadonnées descriptives et v39 porte l’appairage QR).

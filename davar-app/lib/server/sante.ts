@@ -20,7 +20,7 @@ import type { Db } from './auth-core.ts';
 import { kdfStatus } from './password-service.ts';
 import { quotaSnapshot, type QuotaLine } from './quota.ts';
 import { stockagePret } from './stockage.ts';
-import { mailerConfigured } from './mailer.ts';
+import { mailerConfigured, mailerKind } from './mailer.ts';
 import { lireClesPaiement } from './paiement.ts';
 
 export type EtatService = {
@@ -73,6 +73,12 @@ export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<S
   const dernierFichier = derniere ? texte(derniere.rows[0]?.file) : null;
   const tablesConnues = entier(tables.rows[0]?.n);
   const migrationsAppliquees = entier(migrations.rows[0]?.n);
+  const fournisseurEmail = mailerKind();
+  const nomFournisseurEmail = fournisseurEmail === 'apps_script'
+    ? 'Google Apps Script'
+    : fournisseurEmail === 'http'
+      ? 'relais HTTPS sélectionné'
+      : 'fournisseur e-mail';
 
   const services: EtatService[] = [
     {
@@ -91,11 +97,11 @@ export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<S
     },
     {
       cle: 'email',
-      nom: 'E-mails (Google Apps Script)',
+      nom: `E-mails (${nomFournisseurEmail})`,
       etat: mailerConfigured() ? 'relie' : 'en_attente',
       detail: mailerConfigured()
-        ? 'Envoi branché (Google Apps Script) — confirmations d’adresse, invitations, lien après achat.'
-        : 'À relier : sans lui, les liens sont affichés à la Direction (aucun e-mail ne part).',
+        ? `Envoi branché (${nomFournisseurEmail}) — confirmations d’adresse, invitations, lien après achat.`
+        : 'À relier : sans fournisseur configuré, les liens sont affichés à la Direction (aucun e-mail ne part).',
     },
     {
       cle: 'hachage',

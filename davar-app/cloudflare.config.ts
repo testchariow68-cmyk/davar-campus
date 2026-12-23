@@ -19,10 +19,14 @@ if (target !== 'staging' && target !== 'production')
 
 const production = target === 'production';
 
-/** Le seul relais d’e-mail autorisé est le Google Apps Script du propriétaire. */
-const mailerKind = (process.env.DAVAR_MAILER ?? 'apps_script').trim();
-if (mailerKind !== 'apps_script')
-  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (seule valeur admise : apps_script)`);
+/**
+ * Apps Script est le relais actuellement branché et le choix par défaut.
+ * `http` réserve la même interface à une future migration vers un relais
+ * open source, gratuit ou payant, sans modifier les routes d’envoi.
+ */
+const mailerKind = ((process.env.DAVAR_MAILER ?? 'apps_script').trim() || 'apps_script');
+if (mailerKind !== 'apps_script' && mailerKind !== 'http')
+  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (valeurs admises : apps_script, http)`);
 
 const STAGING_HOST = 'davar-campus-staging-davar-academie.aws-eu-west-1.turso.io';
 const productionHost = (process.env.DAVAR_PRODUCTION_DB_HOST ?? '').trim();
@@ -125,12 +129,14 @@ export default defineConfig({
       CHARIOW_ENABLE_PULSE: bindings.text('false'),
       CHARIOW_PULSE_SECRET: bindings.secret(),
       CHARIOW_API_KEY: bindings.secret(),
-      // Relais d'e-mail par Google Apps Script : le script prêt à coller est
-      // dans apps-script/RelaisE-mail.gs. Sans ces deux valeurs, l'inscription
-      // est refusée (503) — volontairement, plutôt que de créer un compte dont
-      // l'adresse ne peut pas être confirmée.
+      // Relais d'e-mail actuellement actif : Google Apps Script. Le script prêt
+      // à coller est dans apps-script/RelaisE-mail.gs. Une migration future peut
+      // choisir DAVAR_MAILER=http et fournir un adaptateur HTTPS à ces deux
+      // bindings génériques, sans changer les routes d’authentification.
       MAIL_APPS_SCRIPT_URL: bindings.secret(),
       MAIL_APPS_SCRIPT_TOKEN: bindings.secret(),
+      MAILER_HTTP_URL: bindings.secret(),
+      MAILER_HTTP_TOKEN: bindings.secret(),
       // Assistant virtuel : les clés des moteurs gratuits. Elles vivent ICI, côté
       // serveur, et ne sont JAMAIS exposées au navigateur — une clé lisible depuis
       // une page serait copiable par n'importe quel étudiant. Une seule clé suffit

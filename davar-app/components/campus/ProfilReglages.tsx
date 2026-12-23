@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { BoutonAide, type Contacts } from './PanneauAide';
 
 /** Les préférences et la sécurité vivent dans Paramètres ; Profil reste personnel. */
 export type PreferencesProfil = {
@@ -28,12 +29,14 @@ export function ProfilReglages({
   membreDepuis,
   photoUrl,
   depotsPossibles,
+  contacts,
 }: {
   nomInitial: string;
   email: string;
   membreDepuis: string;
   photoUrl: string | null;
   depotsPossibles: boolean;
+  contacts: Contacts;
 }) {
   const [nom, setNom] = useState(nomInitial);
   const [photo, setPhoto] = useState(photoUrl);
@@ -151,6 +154,20 @@ export function ProfilReglages({
         <div className="profile-settings-link">
           <div><b>Préférences et sécurité</b><small>Thème, notifications, code secret et appareils se trouvent dans Paramètres.</small></div>
           <Link className="btn btn-sm" href="/campus/parametres">Ouvrir Paramètres <Icon nom="arrowR" taille={13} /></Link>
+        </div>
+
+        <div className="profile-support-link" aria-labelledby="profil-support-titre">
+          <div>
+            <b id="profil-support-titre">Support</b>
+            <small>Signalez un problème depuis votre profil ; l’équipe vous répondra dans les meilleurs délais.</small>
+          </div>
+          <BoutonAide
+            contacts={contacts}
+            libelle="Signaler un problème"
+            icone="mail"
+            depart="report"
+            style={{ width: 'auto', marginBottom: 0 }}
+          />
         </div>
       </section>
     </div>

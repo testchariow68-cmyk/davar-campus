@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { ProfilReglages } from '@/components/campus/ProfilReglages';
 import { currentSession } from '@/lib/server/auth';
 import { lireProfil } from '@/lib/server/profil';
+import { lireReglages } from '@/lib/server/settings';
 import { stockagePret, urlLecture } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,10 @@ export const metadata = { title: 'Mon profil — DAVAR ACADÉMIE' };
 export default async function ProfilPage() {
   const session = await currentSession();
   if (!session) redirect('/connexion');
-  const profil = await lireProfil(session.db, session.user.id);
+  const [profil, reglages] = await Promise.all([
+    lireProfil(session.db, session.user.id),
+    lireReglages(session.db),
+  ]);
   if (!profil) redirect('/connexion');
 
   const photoUrl =
@@ -40,6 +44,11 @@ export default async function ProfilPage() {
         })}
         photoUrl={photoUrl}
         depotsPossibles={stockagePret()}
+        contacts={{
+          whatsapp: reglages['support.whatsapp'],
+          telephone: reglages['support.phone'],
+          courriel: reglages['support.email'],
+        }}
       />
     </>
   );

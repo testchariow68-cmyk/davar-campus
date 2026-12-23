@@ -406,7 +406,7 @@ Une copie de secours horodatée de votre `.env.local` est faite à chaque fois.
 | Requêtes (Workers) | 100 000 / jour | Workers Paid 5 $/mois |
 | Base Turso | 9 Go, 500 bases | plan payant Turso |
 | Stockage R2 | 10 Go | 0,015 $/Go/mois |
-| E-mails (Apps Script) | ~100 / jour | relais payant |
+| E-mails (Apps Script actuellement) | quota du relais actif | relais HTTPS open source, gratuit ou payant après migration recettée |
 | Assistant (Groq + Gemini) | 1 000 + 1 500 questions / jour | les moteurs se relaient, puis palier payant |
 | Dictée vocale | 2 000 transcriptions / jour | repli automatique sur l'appareil de l'étudiant |
 

@@ -1,15 +1,19 @@
 /**
  * Envoi d'e-mail — SERVEUR UNIQUEMENT, désactivé par défaut.
  *
- * Un seul fournisseur, sans carte bancaire : le relais Google Apps Script déjà
- * présent dans le projet (le propriétaire l'a choisi ; le quota est celui de
- * Google). Aucun autre service d'envoi n'est câblé, et aucun n'est facturé.
+ * Le fournisseur actuellement sélectionné est Google Apps Script : le relais
+ * est déjà branché et reste le choix par défaut (`MAILER_KIND=apps_script`).
+ * Le code passe par un sélecteur d’adaptateur : un relais HTTPS générique peut
+ * être choisi plus tard pour migrer vers un service open source, gratuit ou
+ * payant, sans réécrire les routes qui envoient les messages. Le fournisseur
+ * choisi doit toutefois être configuré et recetté avant la bascule.
  *
  * Tant que rien n'est configuré, l'application REFUSE de créer un compte
  * réel hors développement : un compte non vérifiable serait inutilisable et la
  * confirmation d'e-mail est la preuve exigée pour rattacher un achat Chariow.
  *
- * Chaque envoi est compté (`email.sent`) pour protéger le quota gratuit.
+ * Chaque envoi est compté (`email.sent`) pour protéger le quota du fournisseur
+ * actif, quel qu'il soit.
  */
 import { budgetFor, countOp, recordOpEvent, type Db } from './quota.ts';
 
@@ -27,11 +31,12 @@ export class MailQuotaReachedError extends Error {
   }
 }
 
-export type MailerKind = 'none' | 'apps_script';
+export type MailerKind = 'none' | 'apps_script' | 'http';
 
+/** Apps Script est le défaut ; `http` désigne un relais d’adaptation choisi plus tard. */
 export function mailerKind(): MailerKind {
   const declared = process.env.MAILER_KIND?.trim();
-  if (declared === 'apps_script') return declared;
+  if (declared === 'apps_script' || declared === 'http') return declared;
   return 'none';
 }
 
@@ -46,9 +51,14 @@ function httpsUrl(value: string | undefined): string | null {
 }
 
 export function mailerConfigured(): boolean {
-  if (mailerKind() === 'apps_script') {
+  const kind = mailerKind();
+  if (kind === 'apps_script') {
     const token = process.env.MAIL_APPS_SCRIPT_TOKEN?.trim();
     return Boolean(httpsUrl(process.env.MAIL_APPS_SCRIPT_URL) && token && token.length >= 16);
+  }
+  if (kind === 'http') {
+    const token = process.env.MAILER_HTTP_TOKEN?.trim();
+    return Boolean(httpsUrl(process.env.MAILER_HTTP_URL) && token && token.length >= 16);
   }
   return false;
 }
@@ -115,6 +125,35 @@ async function sendViaAppsScript(message: OutgoingEmail): Promise<void> {
 }
 
 /**
+ * Adaptateur HTTPS neutre pour une migration future. Le service choisi (open
+ * source auto-hébergé, gratuit ou payant) doit exposer un petit relais qui
+ * accepte `Authorization: Bearer …` et `{to, subject, text}`, puis confirmer
+ * par `{ok:true}` ou `{envoye:true}`. Aucun fournisseur n'est sélectionné ici :
+ * Apps Script reste le fournisseur actif tant que `MAILER_KIND` ne change pas.
+ */
+async function sendViaHttpAdapter(message: OutgoingEmail): Promise<void> {
+  const url = httpsUrl(process.env.MAILER_HTTP_URL)!;
+  const token = process.env.MAILER_HTTP_TOKEN!.trim();
+  const reponse = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(message),
+    redirect: 'manual',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  });
+  const donnees = (await reponse.json().catch(() => ({}))) as { ok?: boolean; envoye?: boolean; message?: string };
+  const parti = donnees.ok === true || donnees.envoye === true;
+  if (!reponse.ok || !parti) {
+    const detail = typeof donnees.message === 'string' ? ` : ${donnees.message.slice(0, 120)}` : '';
+    throw new Error(`Envoi refusé par l’adaptateur HTTPS (${reponse.status}${detail})`);
+  }
+}
+
+/**
  * Envoie un e-mail en respectant le budget quotidien configuré.
  * `db` est optionnel : il ne sert qu'au journal d'opérations (aucune donnée
  * personnelle n'y est écrite).
@@ -125,7 +164,10 @@ export async function sendEmail(message: OutgoingEmail, db?: Db): Promise<void> 
     if (db) await recordOpEvent(db, 'email_refused');
     throw new MailQuotaReachedError();
   }
-  await sendViaAppsScript(message);
+  const kind = mailerKind();
+  if (kind === 'apps_script') await sendViaAppsScript(message);
+  else if (kind === 'http') await sendViaHttpAdapter(message);
+  else throw new MailerNotConfiguredError();
   if (db) await recordOpEvent(db, 'email_sent');
 }
 

@@ -1,7 +1,7 @@
 /**
  * Protection des quotas et envoi d'e-mail gratuit.
  * Base libSQL locale (fichier temporaire) : aucun accès réseau réel — l'appel
- * Le relais Apps Script est intercepté, aucun e-mail n'est envoyé, aucun secret réel utilisé.
+ * Le relais sélectionné est intercepté, aucun e-mail n'est envoyé, aucun secret réel utilisé.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,17 +150,24 @@ test('journal d’opérations : aucune donnée personnelle, seuls des types d’
   assert.deepEqual(columns, ['id', 'kind', 'window_tag', 'occurred_at_ms']);
 });
 
-test('envoi d’e-mail : configuration Apps Script reconnue, sinon refus explicite', async () => {
+test('envoi d’e-mail : Apps Script est le défaut et la migration reste sélectionnable', async () => {
   delete process.env.MAILER_KIND;
+  delete process.env.MAILER_HTTP_URL;
+  delete process.env.MAILER_HTTP_TOKEN;
   assert.equal(mailerKind(), 'none');
   assert.equal(mailerConfigured(), false);
   await assert.rejects(() => sendEmail({ to: 'a@b.com', subject: 'x', text: 'y' }), MailerNotConfiguredError);
 
-  // Un mode inconnu n'est pas câblé : le propriétaire a choisi Apps Script,
-  // et rien d'autre ne doit pouvoir expédier à son insu.
+  // Un mode inconnu est refusé, mais un adaptateur HTTP explicite peut être
+  // sélectionné pour une migration future vers le fournisseur choisi.
   process.env.MAILER_KIND = 'unsupported';
-  assert.equal(mailerKind(), 'none', 'un fournisseur non retenu n’est jamais accepté');
+  assert.equal(mailerKind(), 'none', 'un mode inconnu reste refusé');
   assert.equal(mailerConfigured(), false);
+  process.env.MAILER_KIND = 'http';
+  process.env.MAILER_HTTP_URL = 'https://relais.example/send';
+  process.env.MAILER_HTTP_TOKEN = 'jeton-http-assez-long';
+  assert.equal(mailerKind(), 'http');
+  assert.equal(mailerConfigured(), true);
 
   process.env.MAILER_KIND = 'apps_script';
   process.env.MAIL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/FAKE/exec';
@@ -265,6 +272,30 @@ test('relais Google Apps Script : contrat exact attendu par le script fourni', a
 
   for (const cle of Object.keys(process.env)) if (!(cle in avant)) delete process.env[cle];
   Object.assign(process.env, avant);
+});
+
+test('adaptateur HTTP : le relais reçoit le contrat neutre et le jeton en Bearer', async () => {
+  const avant = { ...process.env };
+  process.env.MAILER_KIND = 'http';
+  process.env.MAILER_HTTP_URL = 'https://relais.example/send';
+  process.env.MAILER_HTTP_TOKEN = 'jeton-http-assez-long';
+  process.env.QUOTA_DAILY_EMAILS = '300';
+  let captured;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    captured = { url, init, body: JSON.parse(init.body) };
+    return new Response('{"ok":true}', { status: 200 });
+  };
+  try {
+    await sendEmail({ to: 'etudiant@example.com', subject: 'Migration', text: 'Message de test' });
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const cle of Object.keys(process.env)) if (!(cle in avant)) delete process.env[cle];
+    Object.assign(process.env, avant);
+  }
+  assert.equal(captured.url, 'https://relais.example/send');
+  assert.equal(captured.init.headers.authorization, 'Bearer jeton-http-assez-long');
+  assert.deepEqual(captured.body, { to: 'etudiant@example.com', subject: 'Migration', text: 'Message de test' });
 });
 
 test('quota d’e-mails atteint : refus net et journalisation, aucune tentative d’envoi', async () => {
