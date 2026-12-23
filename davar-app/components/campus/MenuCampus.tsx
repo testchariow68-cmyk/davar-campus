@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, type NomIcone } from './Icon';
-import { LogoutButton } from '../LogoutButton';
 
 type Entree = { href: string; icone: NomIcone; libelle: string; description: string };
 
@@ -181,9 +180,7 @@ export function MenuCampus({
                 <Icon nom={theme === 'dark' ? 'sun' : 'moon'} taille={15} /> Thème{' '}
                 {theme === 'dark' ? 'clair' : 'sombre'}
               </button>
-              <LogoutButton className="btn btn-danger-ghost">
-                <Icon nom="logout" taille={15} /> Se déconnecter
-              </LogoutButton>
+              <p className="xs faint menu-logout-note">La déconnexion de l’appareil actuel se trouve dans le menu du compte.</p>
             </div>
           </div>
           </div>,

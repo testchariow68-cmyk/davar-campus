@@ -28,7 +28,7 @@ Une copie de référence est conservée dans [Google Drive](https://docs.google.
 
 - L'inventaire visible s'appelle **« Appareils »**, jamais « Sessions ».
 - Le bouton global **« Se déconnecter »** reste disponible sur l'appareil courant.
-- Dans l'inventaire, **« Déconnecter »** est proposé uniquement sur l'autre appareil ;
+- Dans l'inventaire, **« Révoquer l’accès »** est proposé uniquement sur l'autre appareil ;
   il le révoque et libère sa place.
 - L'appareil courant est clairement marqué et présente son nom descriptif, son navigateur,
   son système, sa date d'ajout et sa dernière activité.

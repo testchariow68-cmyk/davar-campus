@@ -20,7 +20,7 @@ import type { Db } from './auth-core.ts';
 import { kdfStatus } from './password-service.ts';
 import { quotaSnapshot, type QuotaLine } from './quota.ts';
 import { stockagePret } from './stockage.ts';
-import { mailerConfigured, mailerKind } from './mailer.ts';
+import { mailerConfigured } from './mailer.ts';
 import { lireClesPaiement } from './paiement.ts';
 
 export type EtatService = {
@@ -94,7 +94,7 @@ export async function santeTechnique(db: Db, maintenant = Date.now()): Promise<S
       nom: 'E-mails (Google Apps Script)',
       etat: mailerConfigured() ? 'relie' : 'en_attente',
       detail: mailerConfigured()
-        ? `Envoi branché (${mailerKind() === 'apps_script' ? 'Apps Script' : 'Brevo'}) — confirmations d’adresse, invitations, lien après achat.`
+        ? 'Envoi branché (Google Apps Script) — confirmations d’adresse, invitations, lien après achat.'
         : 'À relier : sans lui, les liens sont affichés à la Direction (aucun e-mail ne part).',
     },
     {

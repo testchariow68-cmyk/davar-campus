@@ -1,7 +1,7 @@
 /**
  * Protection des quotas et envoi d'e-mail gratuit.
  * Base libSQL locale (fichier temporaire) : aucun accès réseau réel — l'appel
- * Brevo est intercepté, aucun e-mail n'est envoyé, aucun secret réel utilisé.
+ * Le relais Apps Script est intercepté, aucun e-mail n'est envoyé, aucun secret réel utilisé.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,16 @@ const {
   verdictFor,
   windowTagFor,
 } = await import('../lib/server/quota.ts');
-const { emailBudget, mailerConfigured, mailerKind, sendEmail, sendVerificationEmail, MailQuotaReachedError, MailerNotConfiguredError } =
-  await import('../lib/server/mailer.ts');
+const {
+  emailBudget,
+  mailerConfigured,
+  mailerKind,
+  sendEmail,
+  sendVerificationEmail,
+  sendUnknownPasswordResetNotice,
+  MailQuotaReachedError,
+  MailerNotConfiguredError,
+} = await import('../lib/server/mailer.ts');
 
 import { fileURLToPath, pathToFileURL} from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -148,9 +156,9 @@ test('envoi d’e-mail : configuration Apps Script reconnue, sinon refus explici
   assert.equal(mailerConfigured(), false);
   await assert.rejects(() => sendEmail({ to: 'a@b.com', subject: 'x', text: 'y' }), MailerNotConfiguredError);
 
-  // Un autre fournisseur n'est pas câblé : le propriétaire a choisi Apps Script,
+  // Un mode inconnu n'est pas câblé : le propriétaire a choisi Apps Script,
   // et rien d'autre ne doit pouvoir expédier à son insu.
-  process.env.MAILER_KIND = 'brevo';
+  process.env.MAILER_KIND = 'unsupported';
   assert.equal(mailerKind(), 'none', 'un fournisseur non retenu n’est jamais accepté');
   assert.equal(mailerConfigured(), false);
 
@@ -189,6 +197,32 @@ test('appel Apps Script : le secret part dans le corps attendu, jamais ailleurs'
   assert.equal(captured.body.subject, 'Confirmez');
   assert.match(captured.body.text, /exemple\.ci/);
   delete process.env.QUOTA_DAILY_EMAILS;
+});
+
+test('notification anti-abus inconnue : Apps Script, sans lien ni jeton, avec un texte factuel', async () => {
+  const avant = { ...process.env };
+  process.env.MAILER_KIND = 'apps_script';
+  process.env.MAIL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/exemple/exec';
+  process.env.MAIL_APPS_SCRIPT_TOKEN = 'jeton-de-test-de-plus-de-seize-caracteres';
+  process.env.QUOTA_DAILY_EMAILS = '300';
+  let captured;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    captured = { url, body: JSON.parse(init.body) };
+    return new Response('{"ok":true,"envoye":true,"message":"envoyé"}', { status: 200 });
+  };
+  try {
+    await sendUnknownPasswordResetNotice('inconnue@example.com');
+  } finally {
+    globalThis.fetch = originalFetch;
+    Object.keys(process.env).forEach((cle) => { if (!(cle in avant)) delete process.env[cle]; });
+    Object.assign(process.env, avant);
+  }
+  assert.equal(captured.body.to, 'inconnue@example.com');
+  assert.doesNotMatch(captured.body.text, /https?:\/\//i);
+  assert.doesNotMatch(captured.body.text, /token=|\/reinitialiser|https?:\/\//i);
+  assert.match(captured.body.text, /demandes frauduleuses ou répétées peuvent être signalées et bloquées/i);
+  assert.doesNotMatch(captured.body.text, /insulte|violence|emprisonnement|délit/i);
 });
 
 test('relais Google Apps Script : contrat exact attendu par le script fourni', async () => {

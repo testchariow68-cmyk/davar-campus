@@ -63,7 +63,7 @@ const GROUPES: GroupDefinition[] = [
       ['assistant', 'Assistant virtuel', '/direction/assistant', 'sparkles'],
       ['emails', 'E-mails', '/direction/emails', 'mail'],
       ['equipe', 'Équipe', '/direction/equipe', 'shield'],
-      ['reglages', 'Configuration', '/direction/reglages', 'settings'],
+      ['reglages', 'Paramètres', '/direction/reglages', 'settings'],
     ],
   ],
 ];
@@ -81,6 +81,25 @@ function groupesPour(sections: string[], copies: number, questions: number): Sid
         compteur: section === 'devoirs' ? copies : section === 'conversations' ? questions : undefined,
       })),
   })).filter((groupe) => groupe.items.length > 0);
+}
+
+/**
+ * Les réglages personnels ne dépendent d’aucun rôle métier. Ils restent
+ * accessibles aux membres du staff et aux admins depuis la même zone de compte,
+ * tandis que la Configuration de la plateforme reste réservée au propriétaire.
+ */
+function ajouterParametresPersonnels(groupes: SidebarGroup[]): SidebarGroup[] {
+  const item: SidebarItem = {
+    section: 'parametres-personnels',
+    libelle: 'Paramètres personnels',
+    href: '/campus/parametres',
+    icone: 'settings',
+  };
+  const index = groupes.findIndex((groupe) => groupe.label === 'SYSTÈME');
+  if (index < 0) return [...groupes, { label: 'COMPTE', items: [item] }];
+  return groupes.map((groupe, groupeIndex) =>
+    groupeIndex === index ? { ...groupe, items: [...groupe.items, item] } : groupe
+  );
 }
 
 /**
@@ -119,7 +138,7 @@ export default async function DirectionLayout({ children }: { children: React.Re
     ? GROUPES.flatMap(([, items]) => items.map(([section]) => section))
     : sectionsPour(roles);
   const vue = await vuePilotage(session.db);
-  const groupes = groupesPour(sections, vue.copiesEnAttente, vue.questionsCoach);
+  const groupes = ajouterParametresPersonnels(groupesPour(sections, vue.copiesEnAttente, vue.questionsCoach));
 
   const vuesTest =
     !session.vueTest && peutTesterUneVue(session.reel)

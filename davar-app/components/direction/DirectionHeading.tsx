@@ -25,7 +25,7 @@ const TITRES: Record<string, string> = {
   '/direction/emails': 'E-mails',
   '/direction/activites': 'Activités',
   '/direction/equipe': 'Équipe',
-  '/direction/reglages': 'Configuration',
+  '/direction/reglages': 'Paramètres',
 };
 
 /** Titre synchronisé avec le lien staff réellement ouvert. */

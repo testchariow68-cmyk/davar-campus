@@ -353,7 +353,7 @@ function Publier-Worker {
             Write-Host ''
             Dire '  Cloudflare exige de recevoir TOUS les secrets declares des la' 'Yellow'
             Dire '  creation du Worker, meme ceux que vous navez pas remplis' 'Yellow'
-            Dire '  (Pulse marchand, Brevo, moteur sur mesure). On leur donne une' 'Yellow'
+            Dire '  (Pulse marchand, relais Google Apps Script, moteur sur mesure).' 'Yellow'
             Dire '  valeur inerte - un espace - que le campus reconnait partout' 'Yellow'
             Dire '  comme vide : cela ne declenche rien. Vous les remplirez plus' 'Yellow'
             Dire '  tard, quand vous en aurez besoin, sans refaire cette etape.' 'Yellow'

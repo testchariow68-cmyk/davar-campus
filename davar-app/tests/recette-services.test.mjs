@@ -34,8 +34,6 @@ const FAUX = {
   TURSO_DATABASE_URL: '',
   TURSO_AUTH_TOKEN: '',
   MAILER_KIND: '',
-  BREVO_API_KEY: '',
-  MAIL_FROM_EMAIL: '',
   // Vidées pour que le test ne dépende pas du .env.local de la machine : un
   // fichier local bien rempli ne doit pas changer le verdict de la recette.
   AUTH_PARAMS_SECRET: '',

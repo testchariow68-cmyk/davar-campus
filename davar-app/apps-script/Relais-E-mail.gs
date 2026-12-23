@@ -33,11 +33,11 @@
  *      MAIL_APPS_SCRIPT_URL   = l'URL /exec copiée à l'étape 5
  *      MAIL_APPS_SCRIPT_TOKEN = la valeur choisie à l'étape 3
  *
- * L'ANCIEN SCRIPT SUPABASE NE PEUT PLUS SERVIR. Il attendait `token` et
+ * Un ancien relais incompatible ne peut plus servir. Il attendait `token` et
  * `htmlBody` ; la plateforme envoie `secret`, `to`, `subject` et `text`. Avec
- * l'ancien script, chaque appel répondait « Token invalide » — et quand bien
- * même il aurait passé, le corps du message serait parti vide. Si vous aviez
- * ce script, remplacez-le entièrement par celui-ci : rien n'en est repris.
+ * cet ancien script, chaque appel répondait « Token invalide » — et quand bien
+ * même il aurait passé, le corps du message serait parti vide. Si vous l’aviez,
+ * remplacez-le entièrement par celui-ci : rien n’en est repris.
  *
  * PIÈGE CONNU, DÉJÀ TRAITÉ CÔTÉ APPLICATION : une application Web Apps Script
  * répond toujours par une redirection (302) avant le vrai résultat. Suivie

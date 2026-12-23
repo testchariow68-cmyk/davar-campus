@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { routeApresConnexion } from '@/lib/role-route';
 
 export function AppairageAppareil({ code }: { code: string }) {
   const [etat, setEtat] = useState<'pret' | 'en-cours' | 'ok' | 'erreur'>(code ? 'pret' : 'erreur');
@@ -16,20 +17,25 @@ export function AppairageAppareil({ code }: { code: string }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'utiliser', code }),
       });
-      const payload = (await response.json().catch(() => ({}))) as { error?: string; role?: string };
+      const payload = (await response.json().catch(() => ({}))) as { error?: string; role?: 'student' | 'staff' | 'admin' };
       if (!response.ok) {
         setEtat('erreur');
         setMessage(
           payload.error === 'device_limit_reached'
-            ? 'Deux appareils sont déjà enregistrés. Déconnectez l’autre appareil depuis Paramètres > Appareils.'
+            ? 'Deux appareils sont déjà enregistrés. Révoquez l’accès de l’autre appareil depuis Paramètres > Appareils.'
             : 'Ce QR n’est plus valide. Demandez un nouveau code depuis votre premier appareil déjà connecté.'
         );
         return;
       }
+      const destination = routeApresConnexion(payload.role);
+      if (destination === '/connexion') {
+        setEtat('erreur');
+        setMessage('Le rôle de ce compte ne permet pas de choisir un espace automatiquement.');
+        return;
+      }
       setEtat('ok');
-      setMessage('Cet appareil est maintenant connecté.');
-      const destination = payload.role === 'admin' || payload.role === 'staff' ? '/direction' : '/campus';
-      window.setTimeout(() => window.location.assign(destination), 500);
+      setMessage(destination === '/campus' ? 'Cet appareil est maintenant connecté à votre campus.' : 'Cet appareil est maintenant connecté à la direction.');
+      window.setTimeout(() => window.location.assign(destination), 300);
     } catch {
       setEtat('erreur');
       setMessage('La connexion de cet appareil est momentanément indisponible. Réessayez.');

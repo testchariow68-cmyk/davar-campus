@@ -147,9 +147,7 @@ export function SecuriteEmpreinte({
 
   return (
     <>
-      <div className="divider" />
-
-      <div className="eyebrow mb8">Sécurité</div>
+      <div className="eyebrow mb8">Connexion sur cet appareil</div>
       <div className="row between">
         <span className="small">Connexion par empreinte digitale ou visage</span>
         <label className="switch">

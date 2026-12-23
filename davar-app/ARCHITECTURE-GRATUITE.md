@@ -13,7 +13,7 @@ revoir la question.
 > la dérivation du mot de passe se fait **dans le navigateur de l'étudiant**
 > (PBKDF2 600 000 itérations, Web Crypto natif) et le serveur ne revérifie qu'une
 > clé dérivée, en ~2,6 ms. Le mot de passe ne quitte jamais l'appareil. Le reste
-> du campus tient dans les offres gratuites de Cloudflare, Turso et Brevo, avec
+> du campus tient dans les offres gratuites de Cloudflare, Turso et Google Apps Script, avec
 > une marge de 3 à 10× à 3 000 étudiants.
 
 ## 1. Les briques retenues (toutes gratuites, aucune carte requise sauf mention)
@@ -23,7 +23,7 @@ revoir la question.
 | Pages, logique, API | **Cloudflare Workers Free** | **100 000 requêtes dynamiques/jour** ; **assets statiques gratuits et illimités** ; 10 ms CPU/requête ; 100 Workers ; Worker ≤ 3 Mo gzip | [limits](https://developers.cloudflare.com/workers/platform/limits/), [pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
 | Base de données | **Turso Free** | 5 Go, **500 M lignes lues/mois**, **10 M lignes écrites/mois**, 100 bases, sans carte bancaire | [turso.tech](https://turso.tech/blog/turso-cloud-debuts-the-new-developer-plan) |
 | Hachage des mots de passe | **Le navigateur de l'étudiant** (Web Crypto) | PBKDF2-SHA256 600 000 itérations sur l'appareil ; le serveur ne revérifie qu'une clé dérivée (~2,6 ms CPU). **Aucun hébergement, aucun quota serveur.** | Mesuré dans ce dépôt (`npm test`) |
-| E-mails de confirmation | **Brevo Free** | **300 e-mails/jour**, 100 000 contacts, sans carte, expéditeur à vérifier | [brevo.com/pricing](https://www.brevo.com/pricing/) |
+| E-mails de confirmation | **Google Apps Script** | Relais Web Apps Script contrôlé par le propriétaire, avec quota Google à surveiller | URL et secret du relais privé |
 | Fichiers & vidéos (plus tard) | **Cloudflare R2** | 10 Go de stockage, **sortie de données gratuite** | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
 | Nom de domaine | `*.workers.dev` fourni | Domaine propre facultatif, non nécessaire au démarrage | Cloudflare |
 
@@ -135,8 +135,8 @@ Aucune carte bancaire, aucun serveur à louer à aucune étape.
 3. **Secrets** → saisir dans le tableau de bord Cloudflare : `TURSO_DATABASE_URL`,
    `TURSO_AUTH_TOKEN`, `AUTH_PARAMS_SECRET` (32+ caractères), `AUTH_VERIFIER_PEPPER`
    (16+ caractères), `APP_DIAGNOSTIC_TOKEN` (32+ caractères).
-4. **Brevo (gratuit, sans carte)** → clé API + adresse d'expédition vérifiée,
-   puis `MAILER_KIND=brevo`, `BREVO_API_KEY`, `MAIL_FROM_EMAIL`.
+4. **Google Apps Script** → publier le relais Web `/exec`, puis poser `MAILER_KIND=apps_script`, `MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN`.
+   Aucun autre fournisseur n’est câblé.
 5. **Diagnostic** → `GET /api/internal/quota` : consommation réelle face aux
    quotas, et confirmation du mode de dérivation (`client`).
 
@@ -178,8 +178,8 @@ aucune raison de payer**, et le tableau de bord le dira avant la panne.
   de passe n'étant jamais transmis**. Les comptes hérités continuent de se
   connecter (parcours par mot de passe conservé).
 - **Non vérifié (et non vérifiable sans compte)** : quotas réellement facturés
-  par Cloudflare/Turso/Brevo, comportement à chaud sous Workers, latence du
-  service de hachage hébergé, délivrabilité réelle des e-mails Brevo. À mesurer
+  par Cloudflare/Turso/Google Apps Script, comportement à chaud sous Workers, latence du
+  service de hachage hébergé et délivrabilité réelle du relais Apps Script. À mesurer
   lors de la mise en service, avec le tableau de bord de quota comme instrument.
 
 ## 8. Sources consultées
@@ -187,7 +187,7 @@ aucune raison de payer**, et le tableau de bord le dira avant la panne.
 - Cloudflare Workers — limites : https://developers.cloudflare.com/workers/platform/limits/
 - Cloudflare Workers — tarifs (assets statiques gratuits et illimités) : https://developers.cloudflare.com/workers/platform/pricing/
 - Turso — offre gratuite : https://turso.tech/blog/turso-cloud-debuts-the-new-developer-plan
-- Brevo — offre gratuite (300 e-mails/jour) : https://www.brevo.com/pricing/
+- Google Apps Script — relais d’e-mail Web contrôlé par le propriétaire (URL configurée dans les secrets)
 - Oracle Cloud Always Free : https://www.oracle.com/cloud/free/
 - Google Cloud Run — offre gratuite : https://cloud.google.com/run/pricing
 - Cloudflare R2 — tarifs (10 Go gratuits, sortie gratuite) : https://developers.cloudflare.com/r2/pricing/

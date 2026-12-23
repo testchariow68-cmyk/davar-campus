@@ -14,11 +14,14 @@ uniquement par un appairage QR lancé depuis le premier appareil déjà connect�
 Un nouveau cookie, un autre navigateur, une PWA, une fenêtre privée ou un autre
 profil ne crée jamais silencieusement un troisième appareil.
 
-Le QR est temporaire et à usage unique. Le serveur refuse sa création et son
-utilisation lorsque les deux emplacements sont occupés. La révocation/déconnexion
-de l'autre appareil libère son emplacement ; l'appareil restant peut alors générer
-un nouveau QR. Une authentification ou une vérification Turnstile refusée ne crée
-aucun enregistrement et ne consomme aucun emplacement.
+Le QR est temporaire, valable au plus 60 secondes et à usage unique. L’interface
+n’affiche aucun compteur ; après expiration, elle conserve le QR avec une note et un
+bouton « Actualiser le code QR ». Le serveur refuse sa création et son utilisation
+lorsque les deux emplacements sont occupés. La révocation de l’autre appareil libère
+son emplacement ; l’appareil restant peut alors générer un nouveau QR. Une
+authentification ou une vérification Turnstile refusée ne crée aucun enregistrement
+et ne consomme aucun emplacement. La source interroge le statut du défi et ferme
+l’écran dès que le scan est consommé.
 
 ## Vocabulaire visible par l'utilisateur
 
@@ -26,8 +29,8 @@ Ne jamais afficher « appareil de confiance », « appareils de confiance » ou 
 formulation qui demande à l'utilisateur d'identifier une notion interne de confiance.
 Dire simplement **« Appareils »**, **« votre premier appareil déjà connecté »**,
 **« cet appareil »** ou **« l'autre appareil »**. Le bouton global **« Se déconnecter »**
-reste l'action de l'appareil courant. Dans l'inventaire, **« Déconnecter »** n'est
-proposé que pour l'autre appareil afin de libérer son emplacement.
+reste l'action de l'appareil courant. Dans l'inventaire, **« Révoquer l’accès »** est
+proposé uniquement pour l'autre appareil afin de libérer son emplacement.
 
 L'écran doit rendre l'appareil courant évident et montrer son nom descriptif, son
 navigateur, son système, sa date d'ajout et sa dernière activité. Ces informations
@@ -46,11 +49,11 @@ versions historiques.
 | --- | --- |
 | Première authentification réussie | Crée le premier appareil et son contexte serveur. |
 | Nouvel appareil avec un seul emplacement occupé | L'ajout passe par le QR affiché sur le premier appareil déjà connecté. |
-| Deux appareils déjà enregistrés | Aucun des deux ne peut générer ou afficher un QR d'ajout ; le serveur refuse aussi toute demande. |
+| Deux appareils déjà enregistrés | Aucun des deux ne peut générer un QR d'ajout ; le serveur refuse aussi toute demande. |
 | Autre navigateur, PWA, fenêtre privée ou profil | Nouveau contexte technique, mais ajout refusé sans QR ; jamais de troisième appareil implicite. |
-| QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucun emplacement n'est consommé. |
+| QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucune session et aucun emplacement ne sont consommés. |
 | Déconnexion globale | L'appareil courant est révoqué et son cookie de session est supprimé. |
-| Déconnexion dans « Appareils » | Seul l'autre appareil peut être révoqué depuis cet inventaire ; son emplacement est libéré. |
+| Révocation dans « Appareils » | Seul l'autre appareil peut être révoqué depuis cet inventaire ; son emplacement est libéré. |
 | Turnstile ou authentification refusée | Aucun appareil n'est créé et aucun emplacement n'est consommé. |
 | Plus aucun appareil accessible | « Mot de passe oublié » envoie un lien unique ; l'enregistrement du nouveau mot de passe ferme toutes les connexions, puis le prochain appareil devient le premier. |
 | Inactivité de 30 minutes | Le contexte serveur expire. L'appareil pourra se reconnecter selon la règle du premier appareil ou du QR. |
@@ -70,8 +73,8 @@ Le lien « Mot de passe oublié » n’envoie jamais un mot de passe en clair. I
 lien unique valable une heure. La personne choisit elle-même son nouveau mot de passe ;
 son enregistrement ferme toutes les connexions existantes, libère les deux emplacements,
 et permet au prochain appareil de devenir le premier appareil de connexion. En production,
-la procédure dépend donc de la configuration effective du relais d’e-mails (Brevo ou
-Apps Script), qui doit être vérifiée par une recette d’envoi réelle.
+la procédure dépend donc de la configuration effective du relais Google Apps Script,
+qui doit être vérifiée par une recette d’envoi réelle.
 
 ## Diagnostic du domaine dans Edge
 

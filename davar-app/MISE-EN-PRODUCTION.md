@@ -144,11 +144,11 @@ Puis, dans le tableau de bord Cloudflare → Worker `davar-campus-production-202
 **Ne saisissez PAS `MAILER_KIND` ni `APP_PUBLIC_ORIGIN` dans le tableau de bord** : ces deux
 valeurs sont écrites par la configuration au moment du déploiement, à partir de `DAVAR_MAILER` et
 `DAVAR_PUBLIC_ORIGIN` (voir la commande ci-dessus). `MAILER_KIND` vaut `apps_script` par défaut,
-sans rien régler ; `DAVAR_MAILER` n'existe que pour repasser à Brevo un jour, et une valeur
+sans rien régler ; `DAVAR_MAILER` est verrouillé sur `apps_script`, et une valeur
 inconnue fait **échouer la construction** plutôt que d'envoyer un e-mail par un chemin non prévu.
 `CHARIOW_ENABLE_PULSE` reste `false` : on l'ouvrira après la recette sur le compte marchand.
 
-`BREVO_API_KEY` et `MAIL_FROM_EMAIL` ne servent **que** si vous repassez à Brevo : avec le relais
+`MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN` sont les seuls paramètres d’e-mail : avec le relais
 Google Apps Script, laissez-les vides.
 
 ### Vérifier vos branchements vous-même — `npm run recette:services`

@@ -58,13 +58,17 @@ Durable Objects, FHE et rotation automatique des secrets restent écartées selo
   d'une tentative distincte.
 - La fenêtre « Mot de passe oublié » contient son propre champ e-mail, réutilise
   l'adresse déjà saisie, reste neutre quant à l'existence du compte et affiche
-  un toast sans emoji.
+  un toast sans emoji. Une adresse inconnue ne reçoit jamais de lien ni de jeton ;
+  une information anti-abus Apps Script, sans lien, peut être envoyée au plus une
+  fois par jour pour cette adresse et reste limitée par origine. Elle indique
+  calmement que les demandes frauduleuses ou répétées peuvent être signalées et
+  bloquées.
 - La session serveur expire après trente minutes d'inactivité. La migration 036
   historique conserve le hash opaque et son index ; la migration 038 ajoute le
   libellé navigateur / système. La migration 037 historique est conservée dans
   le manifeste. Aucun plafond « deux appareils » n'est déduit d'un fingerprint.
   L'inventaire **Appareils** affiche l'appareil courant et les métadonnées descriptives ;
-  l'action **Déconnecter** n'est disponible que sur l'autre appareil pour libérer son emplacement.
+  l'action **Révoquer l’accès** n'est disponible que sur l'autre appareil pour libérer son emplacement.
 - Le diagnostic Edge et la différence entre l'ancien hôte `campus-davar` et le
   Worker configuré sont consignés dans `AUTH-APPAREILS.md`.
 
@@ -91,7 +95,7 @@ Durable Objects, FHE et rotation automatique des secrets restent écartées selo
 | Réinitialisation de mot de passe | ✅ code local · ⛔ e-mail réel à vérifier | lien à usage unique, Turnstile et confidentialité |
 | Hachage délégué (mode gratuit) | ✅ | service `auth-kdf-service/` réel testé : signature, plafonds, refus |
 | Comptage et protection des quotas | ✅ | `/api/internal/quota` : `kdf.operations 3/3000`, `worker.requests 4/100000` |
-| E-mails gratuits par Brevo | ✅ | budget 300/jour reconnu, refus au-delà, aucune clé dans le corps |
+| E-mails par Google Apps Script | ✅ | relais unique configuré, budget journalier protégé, secret uniquement dans le corps |
 
 ## 2. Lancer en local (3 commandes)
 
@@ -115,8 +119,8 @@ Autres commandes utiles :
 npm run db:reset                                    # repart d'une base locale neuve
 npm run db:dev                                      # applique seulement les migrations
 node --experimental-strip-types scripts/simulate-chariow-sale.mjs prd_6wx1czzp acheteur@exemple.com sal_0001
-npm test                                            # 18 tests Node (auth, ledger, signature)
-npm run test:sql                                    # 20 tests SQLite/schéma
+npm test                                            # 318 tests Node (auth, ledger, campus)
+npm run test:sql                                    # 26 tests SQLite/schéma
 npm run typecheck                                   # tsc --noEmit
 npm run build -- --webpack                          # build Next de production
 npm run build:vinext                                # build de la cible Cloudflare Workers
@@ -209,7 +213,7 @@ l'inscription est refusée (503) plutôt que de créer un compte invérifiable.
 ## 8. Gratuité : architecture retenue
 
 Voir **[`ARCHITECTURE-GRATUITE.md`](ARCHITECTURE-GRATUITE.md)** : briques
-gratuites retenues (Cloudflare Workers Free, Turso Free, Brevo Free, R2,
+gratuites retenues (Cloudflare Workers Free, Turso Free, Google Apps Script, R2,
 service de hachage auto-hébergé), budget de charge à 3 000 étudiants actifs,
 mécanismes de protection des quotas, ordre de mise en service et signaux de
 révision chiffrés. En résumé : à 3 000 étudiants actifs, le site consomme ~36 %
@@ -265,7 +269,7 @@ revoir avec l'hébergement retenu.
 
 ## 10. Vérifications exécutées (6 octobre 2026)
 
-- `npm test` → **313 tests réussis** : authentification, catalogue, migrations,
+- `npm test` → **318 tests réussis** : authentification, catalogue, migrations,
   FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
   sécurité, sessions de contexte, appairage QR, invitations et protection des secrets.
 - `npm run test:sql` → **26 tests réussis** : schéma, contraintes, absence de

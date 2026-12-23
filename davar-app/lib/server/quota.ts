@@ -30,7 +30,7 @@ export const DEFAULT_BUDGETS: Record<string, QuotaBudget> = {
   // Turso Free : 10 millions de lignes écrites et 500 millions de lignes lues par mois.
   'turso.rows_written': { name: 'turso.rows_written', period: 'month', limit: 10_000_000, hard: true },
   'turso.rows_read': { name: 'turso.rows_read', period: 'month', limit: 500_000_000, hard: false },
-  // Brevo Free : 300 e-mails par jour, transactionnel et marketing confondus.
+  // E-mails transactionnels envoyés par le relais Google Apps Script.
   'email.sent': { name: 'email.sent', period: 'day', limit: 300, hard: true },
   // Hachages délégués au service gratuit : plafond volontairement bas, c'est
   // l'opération la plus coûteuse en CPU de tout le système.

@@ -56,14 +56,60 @@ test('la limite des appareils est expliquée sans jargon de confiance', () => {
   assert.match(empreinte, /votre premier appareil déjà connecté/);
   assert.match(inventory, /Appareils/);
   assert.match(inventory, /Appareil actuel/);
-  assert.match(inventory, /Déconnecter/);
+  assert.match(inventory, /Révoquer l’accès/);
+  assert.doesNotMatch(inventory, /Déconnecter/);
   assert.match(logout, /\/api\/auth\/logout/);
   assert.match(logout, /router\.replace\('\/connexion'\)/);
-  assert.match(menu, /<LogoutButton/);
+  assert.doesNotMatch(menu, /<LogoutButton/);
+  assert.match(read('components/campus/UserMenu.tsx'), /<LogoutButton/);
   assert.doesNotMatch(login, /appareil de confiance/i);
   assert.doesNotMatch(empreinte, /appareil de confiance/i);
   assert.doesNotMatch(inventory, /appareil de confiance/i);
   assert.match(policy, /deux appareils enregistrés/);
-  assert.match(policy, /QR est temporaire et à usage unique/);
+  assert.match(policy, /QR est temporaire.*usage unique/);
   assert.match(policy, /contexte de navigation/);
+});
+
+test('le QR dure au plus 60 secondes, reste visible après expiration et se ferme après consommation', () => {
+  const inventory = read('components/campus/GestionSessions.tsx');
+  const core = read('lib/server/auth-core.ts');
+  const pairingRoute = read('app/api/auth/appairage/route.ts');
+  assert.match(core, /PAIRING_CHALLENGE_TTL_MS = 60 \* 1000/);
+  assert.doesNotMatch(inventory, /60\s*secondes|valable au plus/i);
+  assert.match(inventory, /Ce code QR a expiré/);
+  assert.match(inventory, /Actualiser le code QR/);
+  assert.match(inventory, /status === 'consumed'/);
+  assert.match(pairingRoute, /export async function GET/);
+  assert.match(pairingRoute, /status: 'consumed'/);
+  assert.doesNotMatch(inventory, /compteur|décompte|temps restant/i);
+});
+
+test('un reset inconnu ne crée ni jeton ni lien et la réponse reste neutre', () => {
+  const route = read('app/api/auth/mot-de-passe-oublie/route.ts');
+  assert.match(route, /if \(!row\)/);
+  assert.match(route, /aucun jeton ni lien n’est créé/);
+  assert.match(route, /return jsonNoStore\(\{ ok: true \}\)/);
+  assert.match(route, /reset\.inconnu\.notice\.(ip|email)/);
+  assert.match(route, /sendUnknownPasswordResetNotice/);
+  assert.doesNotMatch(route, /menace|emprisonnement|délit/i);
+});
+
+test('le routage après connexion est strict pour les trois rôles', () => {
+  const route = read('lib/role-route.ts');
+  assert.match(route, /role === 'student'.*\/campus/s);
+  assert.match(route, /role === 'staff' \|\| role === 'admin'.*\/direction/s);
+  assert.match(route, /return '\/connexion'/);
+});
+
+test('Profil reste personnel et les préférences sont rangées dans Paramètres', () => {
+  const profile = read('components/campus/ProfilReglages.tsx');
+  const settings = read('components/campus/NavigationParametres.tsx');
+  assert.match(profile, /Préférences et sécurité/);
+  assert.match(profile, /Ouvrir Paramètres/);
+  assert.doesNotMatch(profile, /Mode sombre|Activer les notifications|Code secret actuel/);
+  assert.match(settings, /Appareils/);
+  assert.match(settings, /Sécurité/);
+  const directionLayout = read('app/direction/layout.tsx');
+  assert.match(directionLayout, /Paramètres personnels/);
+  assert.match(directionLayout, /href: '\/campus\/parametres'/);
 });

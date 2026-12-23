@@ -19,10 +19,10 @@ if (target !== 'staging' && target !== 'production')
 
 const production = target === 'production';
 
-/** Relais d'e-mail : `apps_script` (choix du propriétaire) ou `brevo`. */
+/** Le seul relais d’e-mail autorisé est le Google Apps Script du propriétaire. */
 const mailerKind = (process.env.DAVAR_MAILER ?? 'apps_script').trim();
-if (mailerKind !== 'brevo' && mailerKind !== 'apps_script')
-  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (valeurs admises : apps_script, brevo)`);
+if (mailerKind !== 'apps_script')
+  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (seule valeur admise : apps_script)`);
 
 const STAGING_HOST = 'davar-campus-staging-davar-academie.aws-eu-west-1.turso.io';
 const productionHost = (process.env.DAVAR_PRODUCTION_DB_HOST ?? '').trim();

@@ -19,7 +19,7 @@ import { urlDepot } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
 
-/** PROFIL — le nom, les préférences, la photo et le code secret, pour soi-même. */
+/** Profil et paramètres personnels — écritures limitées au compte courant. */
 export async function POST(request: Request) {
   await trackApiRequest();
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);

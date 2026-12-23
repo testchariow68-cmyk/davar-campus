@@ -112,7 +112,7 @@ async function list() {
   const c = counts.rows[0];
   console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes vérifiées : ${c.purchases}`);
   console.log('\nRappel : un compte ne peut se créer que si l’envoi d’e-mails est configuré');
-  console.log('(Brevo en production). Sans cela, l’inscription est refusée — volontairement.');
+  console.log('(Google Apps Script en production). Sans cela, l’inscription est refusée — volontairement.');
 }
 
 async function whois(email) {

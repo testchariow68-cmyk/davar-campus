@@ -157,3 +157,30 @@ export async function sendVerificationEmail(
     db
   );
 }
+
+/**
+ * Information anti-abus sans lien ni jeton. Elle peut être envoyée à l’adresse
+ * saisie lorsqu’aucun compte ne lui est lié ; l’appelant la protège par ses
+ * propres compteurs par adresse et par origine, sans jamais recevoir de jeton
+ * de récupération en retour.
+ */
+export async function sendUnknownPasswordResetNotice(to: string, db?: Db): Promise<void> {
+  await sendEmail(
+    {
+      to,
+      subject: 'Davar Académie — information sur une demande reçue',
+      text: [
+        'Bonjour,',
+        '',
+        'Une demande de réinitialisation a été reçue pour cette adresse.',
+        'Aucun lien ni jeton de réinitialisation n’a été envoyé.',
+        '',
+        'Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer ce message.',
+        'Les demandes frauduleuses ou répétées peuvent être signalées et bloquées afin de protéger les personnes concernées.',
+        '',
+        'Davar Académie — Abidjan',
+      ].join('\n'),
+    },
+    db
+  );
+}

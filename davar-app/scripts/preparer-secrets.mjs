@@ -181,9 +181,8 @@ export function main(argv = process.argv.slice(2), racine = RACINE) {
     // complète donc avec un simple espace — une valeur inerte, que le campus
     // reconnaît partout comme « vide » (chaque lecture fait .trim()) et qui ne
     // peut donc rien déclencher : ni le Pulse marchand (désactivé et qui
-    // exige un préfixe « pulse_ »), ni Brevo (remplacé par le relais Apps
-    // Script), ni le moteur d'assistant sur mesure (exige une longueur après
-    // .trim()). Une clé présente avec un espace vaut mieux qu'une clé absente
+    // exige un préfixe « pulse_ »), ni le moteur d'assistant sur mesure
+    // (exige une longueur après .trim()). Une clé présente avec un espace vaut mieux qu'une clé absente
     // qui bloque la mise en ligne.
     if (options.completer) for (const nom of manquants) lignes.push(`${nom}=" "`);
     writeFileSync(cheminCorps, `${lignes.join('\n')}\n`, { mode: 0o600 });

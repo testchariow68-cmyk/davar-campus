@@ -17,6 +17,32 @@ export const dynamic = 'force-dynamic';
 const PAIRING_PATH = '/appairage';
 
 /**
+ * L’appareil qui affiche le QR interroge uniquement son propre défi. Le code
+ * brut n’est jamais renvoyé : cette lecture sert à fermer automatiquement
+ * l’interface dès que l’INSERT de la nouvelle session a réussi.
+ */
+export async function GET(request: Request) {
+  await trackApiRequest();
+  const session = await currentSession();
+  if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);
+  const code = new URL(request.url).searchParams.get('code') ?? '';
+  if (!/^[A-Za-z0-9_-]{32,128}$/.test(code)) return jsonNoStore({ error: 'pairing_invalid' }, 400);
+  const result = await session.db.execute({
+    sql: `SELECT used_at_ms, claimed_session_hash, expires_at_ms
+            FROM device_pairing_challenges
+           WHERE token_hash = ? AND source_session_hash = ? AND user_id = ?
+           LIMIT 1`,
+    args: [await hashToken(code), await hashToken(session.token), session.reel.id],
+  });
+  const row = result.rows[0];
+  if (!row) return jsonNoStore({ error: 'pairing_invalid' }, 404);
+  const expiresAtMs = Number(row.expires_at_ms ?? 0);
+  if (row.claimed_session_hash && row.used_at_ms) return jsonNoStore({ ok: true, status: 'consumed' });
+  if (!expiresAtMs || expiresAtMs <= Date.now()) return jsonNoStore({ ok: true, status: 'expired' });
+  return jsonNoStore({ ok: true, status: 'pending' });
+}
+
+/**
  * Deux actions volontairement séparées :
  *  - generer : depuis l'appareil déjà connecté, produit un QR temporaire ;
  *  - utiliser : depuis le nouvel appareil, échange le QR à usage unique contre
@@ -102,10 +128,16 @@ export async function POST(request: Request) {
       sql: 'SELECT display_name, role FROM users WHERE id = ? LIMIT 1',
       args: [claimed.userId],
     });
+    const role = account.rows[0]?.role;
+    if (role !== 'student' && role !== 'staff' && role !== 'admin') {
+      // Le schéma impose déjà ces trois valeurs ; ce garde-fou évite malgré
+      // tout de renvoyer au client un rôle qui ouvrirait un accès ambigu.
+      return jsonNoStore({ error: 'unavailable' }, 503);
+    }
     return jsonNoStore({
       ok: true,
       displayName: String(account.rows[0]?.display_name ?? ''),
-      role: String(account.rows[0]?.role ?? 'student'),
+      role,
     });
   }
 

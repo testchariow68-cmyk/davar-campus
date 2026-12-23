@@ -25,9 +25,9 @@ const MESSAGES: Record<string, string> = {
   email_delivery_not_configured: 'L’envoi d’e-mails n’est pas encore configuré sur ce serveur.',
   origin_not_configured: 'Le lien public du campus n’est pas encore configuré sur ce serveur.',
   device_pairing_required:
-    'Pour ajouter cet appareil, utilisez votre premier appareil déjà connecté afin de scanner le code QR. Si vous n’avez plus accès à aucun appareil déjà connecté, utilisez « Mot de passe oublié » : le nouveau mot de passe fermera les anciennes connexions.',
+    'Connexion refusée sur cet appareil non enregistré : aucune session ni nouvel emplacement n’a été créé. Pour l’ajouter, utilisez votre premier appareil déjà connecté afin de scanner son code QR. Si vous n’avez plus accès à un appareil déjà connecté, utilisez « Mot de passe oublié » : le nouveau mot de passe fermera les anciennes connexions.',
   device_limit_reached:
-    'Deux appareils sont déjà enregistrés. Déconnectez l’autre appareil dans Paramètres > Appareils avant d’en ajouter un nouveau. Si vous n’avez plus accès à aucun appareil, utilisez « Mot de passe oublié » pour réinitialiser l’accès.',
+    'Connexion refusée : deux appareils sont déjà enregistrés. Révoquez l’autre appareil dans Paramètres > Appareils avant d’en ajouter un nouveau. Si vous n’avez plus accès à aucun appareil, utilisez « Mot de passe oublié » pour réinitialiser l’accès.',
 };
 
 type Step = 'idle' | 'deriving' | 'verifying';

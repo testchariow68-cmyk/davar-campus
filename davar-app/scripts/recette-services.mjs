@@ -206,18 +206,17 @@ async function verifierStockage() {
 async function verifierEmails() {
   console.log('\n4. ENVOI DES E-MAILS');
   const mode = mailerKind();
-  // MAILER_KIND n'est pas un secret à chercher : c'est le mot « apps_script »,
-  // écrit par « npm run env:local ». On le dit explicitement quand il manque.
+  // Le mode est fixé par le déploiement : le seul relais autorisé est
+  // l’application Web Google Apps Script du propriétaire.
   console.log(`   MAILER_KIND : ${mode === 'none' ? 'aucune valeur posée — « npm run env:local » écrit « apps_script »' : mode}`);
   if (mode === 'apps_script') console.log(`   ${etat('MAIL_APPS_SCRIPT_URL')} · ${etat('MAIL_APPS_SCRIPT_TOKEN')}`);
-  if (mode === 'brevo') console.log(`   ${etat('BREVO_API_KEY')} · ${etat('MAIL_FROM_EMAIL')}`);
 
   if (mode === 'none') {
-    if (posee('MAIL_APPS_SCRIPT_URL') || posee('MAIL_APPS_SCRIPT_TOKEN') || posee('BREVO_API_KEY')) {
+    if (posee('MAIL_APPS_SCRIPT_URL') || posee('MAIL_APPS_SCRIPT_TOKEN')) {
       controler(
         'le mode d’envoi est déclaré',
         false,
-        'des valeurs sont posées mais MAILER_KIND ne les nomme pas (« apps_script » ou « brevo »)'
+        'les valeurs du relais sont posées mais MAILER_KIND doit être « apps_script »'
       );
       return;
     }
@@ -225,94 +224,68 @@ async function verifierEmails() {
     return;
   }
 
-  // Rien de posé pour ce service : c'est un ÉTAT, pas un échec — l'application
-  // le dit aussi à ses utilisateurs (« aucune inscription réelle ne partira »).
-  const rienDePose = mode === 'apps_script'
-    ? !posee('MAIL_APPS_SCRIPT_URL') && !posee('MAIL_APPS_SCRIPT_TOKEN')
-    : !posee('BREVO_API_KEY') && !posee('MAIL_FROM_EMAIL');
+  const rienDePose = !posee('MAIL_APPS_SCRIPT_URL') && !posee('MAIL_APPS_SCRIPT_TOKEN');
   if (rienDePose) {
     console.log('   → en attente : aucune inscription réelle ne partira (l’application refuse plutôt que de mentir).');
     return;
   }
 
-  // Les formats ensuite : une valeur mal collée est l'échec le plus probable, et
-  // il est silencieux côté application. Ici, on le nomme.
   let structureValide = true;
-  if (mode === 'apps_script') {
-    const url = (process.env.MAIL_APPS_SCRIPT_URL ?? '').trim();
-    let https = false;
-    try {
-      https = new URL(url).protocol === 'https:';
-    } catch {
-      https = false;
-    }
-    if (!https) {
-      controler('l’adresse du relais est bien en https', false, 'copiez l’« URL de l’application Web » terminée par /exec');
-      structureValide = false;
-    }
-    const jeton = (process.env.MAIL_APPS_SCRIPT_TOKEN ?? '').trim();
-    // L'application accepte 16 caractères, mais le script Google en exige 32 et
-    // répond 500 en dessous : c'est donc 32 qui compte, et on le dit ici.
-    if (jeton.length < 32) {
-      controler(
-        'le jeton du relais fait au moins 32 caractères',
-        false,
-        'c’est la propriété DAVAR_MAIL_SECRET du script — le script refuse en dessous de 32 (réponse 500)'
-      );
-      structureValide = false;
-    }
-  } else {
-    const cle = (process.env.BREVO_API_KEY ?? '').trim();
-    if (cle.length < 20) {
-      controler('la clé Brevo est posée', false, 'clé d’API Brevo attendue (en-tête api-key)');
-      structureValide = false;
-    }
-    const expediteur = (process.env.MAIL_FROM_EMAIL ?? '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(expediteur)) {
-      controler('l’adresse d’expédition est valide', false, 'elle doit être vérifiée chez le fournisseur');
-      structureValide = false;
-    }
+  const url = (process.env.MAIL_APPS_SCRIPT_URL ?? '').trim();
+  let https = false;
+  try {
+    https = new URL(url).protocol === 'https:';
+  } catch {
+    https = false;
+  }
+  if (!https) {
+    controler('l’adresse du relais est bien en https', false, 'copiez l’URL de l’application Web terminée par /exec');
+    structureValide = false;
+  }
+  const jeton = (process.env.MAIL_APPS_SCRIPT_TOKEN ?? '').trim();
+  // Le script Google refuse les secrets trop courts avant tout envoi.
+  if (jeton.length < 32) {
+    controler(
+      'le jeton du relais fait au moins 32 caractères',
+      false,
+      'c’est la propriété DAVAR_MAIL_SECRET du script'
+    );
+    structureValide = false;
   }
   if (!structureValide) return;
 
   controler('la configuration d’envoi est complète', mailerConfigured());
 
-  if (mode === 'apps_script') {
-    const url = (process.env.MAIL_APPS_SCRIPT_URL ?? '').trim();
-    const jeton = (process.env.MAIL_APPS_SCRIPT_TOKEN ?? '').trim();
-    // a. Le relais est-il en ligne et public ? Un GET suffit : le script répond
-    //    sans rien envoyer et sans exposer le moindre secret.
-    try {
-      const reponse = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(15000) });
-      const texte = await reponse.text();
-      controler(
-        'le relais Google répond en ligne',
-        reponse.ok && texte.includes('relais e-mail DAVAR actif'),
-        reponse.ok ? 'déploiement accessible' : `HTTP ${reponse.status} — le déploiement est-il publié « pour tout le monde » ?`
-      );
-    } catch {
-      controler('le relais Google répond en ligne', false, 'injoignable');
-    }
-    // b. Le jeton est-il accepté ? Le script vérifie le jeton AVANT le
-    //    destinataire : on envoie une adresse volontairement invalide, donc
-    //    aucun e-mail ne partira, quoi qu'il arrive.
-    try {
-      const reponse = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' }),
-        signal: AbortSignal.timeout(15000),
-      });
-      const texte = await reponse.text();
-      const refuse = texte.includes('non autorisé') || texte.includes('jeton non configuré');
-      controler(
-        'le jeton du relais est accepté',
-        !refuse,
-        refuse ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET' : 'jeton reconnu — l’adresse d’essai a été refusée, aucun e-mail n’est parti'
-      );
-    } catch {
-      controler('le jeton du relais est accepté', false, 'réponse illisible');
-    }
+  // a. Le relais est-il en ligne et public ? Un GET ne déclenche aucun e-mail.
+  try {
+    const reponse = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(15000) });
+    const texte = await reponse.text();
+    controler(
+      'le relais Google répond en ligne',
+      reponse.ok && texte.includes('relais e-mail DAVAR actif'),
+      reponse.ok ? 'déploiement accessible' : `HTTP ${reponse.status} — vérifiez la publication « pour tout le monde »`
+    );
+  } catch {
+    controler('le relais Google répond en ligne', false, 'injoignable');
+  }
+  // b. Le script vérifie le secret avant le destinataire : l’adresse volontairement
+  // invalide ne peut donc pas provoquer un vrai envoi.
+  try {
+    const reponse = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const texte = await reponse.text();
+    const refuse = texte.includes('non autorisé') || texte.includes('jeton non configuré');
+    controler(
+      'le jeton du relais est accepté',
+      !refuse,
+      refuse ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET' : 'jeton reconnu — aucun e-mail réel n’est parti'
+    );
+  } catch {
+    controler('le jeton du relais est accepté', false, 'réponse illisible');
   }
 
   if (destinataireEssai) {
@@ -324,7 +297,7 @@ async function verifierEmails() {
       await sendEmail({
         to: destinataireEssai,
         subject: 'DAVAR — essai d’envoi',
-        text: 'Cet essai prouve que le campus peut envoyer un e-mail. Si vous le lisez, le relais fonctionne.',
+        text: 'Cet essai prouve que le campus peut envoyer un e-mail par le relais Google Apps Script.',
       });
       controler('un vrai e-mail d’essai part', true, 'regardez la boîte de réception (et les indésirables)');
     } catch (erreur) {
@@ -334,7 +307,6 @@ async function verifierEmails() {
     console.log('   (aucun envoi réel ici : « npm run recette:services -- --email vous@exemple.com » en déclenche un)');
   }
 }
-
 /* ------------------------------------------------------------- 5. FedaPay */
 
 function verifierFedaPay() {

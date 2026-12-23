@@ -751,7 +751,8 @@ export async function countActiveDeviceContexts(db: Db, userId: string, now = Da
   return Number(result.rows[0]?.n ?? 0);
 }
 
-export const PAIRING_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+/** Un QR d’appairage ne reste autorisé que soixante secondes au maximum. */
+export const PAIRING_CHALLENGE_TTL_MS = 60 * 1000;
 
 export type PairingChallenge = {
   token: string;
@@ -847,8 +848,13 @@ export async function claimPairingChallenge(
                     AND s.user_id = device_pairing_challenges.user_id
                     AND s.expires_at_ms > ?
                     AND s.last_seen_at_ms + ? > ?
-               )`,
-      args: [now, sessionHash, tokenHash, now, now, SESSION_IDLE_TIMEOUT_MS, now],
+               )
+               AND (
+                 SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+                   FROM sessions
+                  WHERE user_id = device_pairing_challenges.user_id AND expires_at_ms > ?
+               ) < ?`,
+      args: [now, sessionHash, tokenHash, now, now, SESSION_IDLE_TIMEOUT_MS, now, now, MAX_ACTIVE_DEVICES],
     },
     {
       sql: `INSERT INTO sessions(
@@ -882,7 +888,19 @@ export async function claimPairingChallenge(
     },
   ], 'write')) as Array<DbResult>;
   const inserted = batch[1];
-  if (!inserted || (inserted.rowsAffected ?? 0) !== 1) return null;
+  if (!inserted || (inserted.rowsAffected ?? 0) !== 1) {
+    // Si la capacité est devenue indisponible entre le marquage et l’INSERT,
+    // ne laissons pas un défi sans session rester consommé. La transaction
+    // libSQL protège les deux écritures ; ce nettoyage couvre aussi les
+    // adaptateurs de test qui renvoient simplement zéro ligne insérée.
+    await db.execute({
+      sql: `UPDATE device_pairing_challenges
+               SET used_at_ms = NULL, claimed_session_hash = NULL
+             WHERE token_hash = ? AND claimed_session_hash = ? AND used_at_ms = ?`,
+      args: [tokenHash, sessionHash, now],
+    });
+    return null;
+  }
   const challenge = await db.execute({
     sql: 'SELECT user_id, expires_at_ms FROM device_pairing_challenges WHERE token_hash = ? AND claimed_session_hash = ?',
     args: [tokenHash, sessionHash],

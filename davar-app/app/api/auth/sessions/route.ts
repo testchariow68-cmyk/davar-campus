@@ -116,5 +116,12 @@ export async function DELETE(request: Request) {
       args: [reference, session.reel.id, currentHash],
     });
   }
+  // Un QR généré avant la révocation ne doit pas réouvrir un emplacement que
+  // l’utilisateur vient de libérer. Le prochain QR est donc toujours généré
+  // explicitement depuis l’inventaire restant.
+  await session.db.execute({
+    sql: 'DELETE FROM device_pairing_challenges WHERE user_id = ? AND used_at_ms IS NULL',
+    args: [session.reel.id],
+  });
   return jsonNoStore({ ok: true });
 }

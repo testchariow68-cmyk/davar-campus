@@ -48,7 +48,7 @@ production.
 - Un achat guest crée ou retrouve le compte par e-mail après confirmation et
   envoie un lien d'activation pour choisir le code secret ; aucun mot de passe
   n'est envoyé.
-- Tests validés localement : `npm test` **313/313**, `npm run test:sql`
+- Tests validés localement : `npm test` **318/318**, `npm run test:sql`
   **26/26**, `npm run typecheck`, `npm run build` et la répétition staging
   (**39 migrations, 66 tables** ; les reçus historiques v36/v37 sont reconnus, v38
   conserve les métadonnées descriptives et v39 porte l’appairage QR).
@@ -85,7 +85,7 @@ preuves. En résumé, et sans embellissement :
   auto-hébergeable livré dans ce dépôt (`auth-kdf-service/`, zéro dépendance,
   signature HMAC, plafond journalier), destiné à une offre gratuite mesurée en
   temps CPU mensuel (Oracle Always Free, Cloud Run free tier, ou la machine de
-  l'opérateur). Le reste tient dans les offres gratuites Cloudflare/Turso/Brevo.
+  l'opérateur). Le reste tient dans Cloudflare/Turso et le relais Google Apps Script.
   Voir **[`ARCHITECTURE-GRATUITE.md`](ARCHITECTURE-GRATUITE.md)** : objectif tenu
   de 0 € jusqu'à 3 000 étudiants actifs, avec budget de charge chiffré et
   protection des quotas (`/api/internal/quota`).
