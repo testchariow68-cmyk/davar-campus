@@ -619,6 +619,9 @@ export async function reinitialiserMotDePasseClient(
 
 /* ------------------------------------------------------------------- connexion */
 
+/** Une session inactive est refusée après trente minutes, quelle que soit l'interface utilisée. */
+export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
 export type SessionResult = { token: string; expiresAtMs: number; user: AuthUser };
 
 export type LoginInput = {
@@ -630,6 +633,12 @@ export type LoginInput = {
   now?: number;
   sessionTtlMs?: number;
   ipHash?: string;
+  /** Valeur brute du cookie opaque, hachée avant stockage. */
+  deviceKey?: string;
+  deviceName?: string;
+  browserName?: string;
+  operatingSystem?: string;
+  contextKind?: 'browser' | 'pwa' | 'unknown';
 };
 
 /**
@@ -704,22 +713,49 @@ export async function loginUser(
     await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [upgraded, user.id] });
   }
 
-  const session = await createSession(db, user.id, now, input.sessionTtlMs ?? 30 * 24 * 60 * 60 * 1000);
+  const session = await createSession(db, user.id, now, input.sessionTtlMs ?? SESSION_IDLE_TIMEOUT_MS, {
+    deviceKey: input.deviceKey,
+    deviceName: input.deviceName,
+    browserName: input.browserName,
+    operatingSystem: input.operatingSystem,
+    contextKind: input.contextKind,
+  });
   await db.execute({ sql: 'UPDATE users SET last_login_at_ms = ? WHERE id = ?', args: [now, user.id] });
   return { ...session, user };
 }
+
+export type SessionDeviceInput = {
+  deviceKey?: string;
+  deviceName?: string;
+  browserName?: string;
+  operatingSystem?: string;
+  contextKind?: 'browser' | 'pwa' | 'unknown';
+};
 
 export async function createSession(
   db: Db,
   userId: string,
   now = Date.now(),
-  ttlMs = 30 * 24 * 60 * 60 * 1000
+  ttlMs = SESSION_IDLE_TIMEOUT_MS,
+  device: SessionDeviceInput = {}
 ): Promise<{ token: string; expiresAtMs: number }> {
   const token = newToken(32);
-  const expiresAtMs = now + ttlMs;
+  // Un appelant ne peut pas prolonger la durée de vie au-delà de la politique
+  // d'inactivité, même s'il fournit un TTL historique plus long.
+  const requestedTtlMs = Number.isFinite(ttlMs) ? Math.trunc(ttlMs) : SESSION_IDLE_TIMEOUT_MS;
+  const effectiveTtlMs = Math.min(Math.max(1, requestedTtlMs), SESSION_IDLE_TIMEOUT_MS);
+  const expiresAtMs = now + effectiveTtlMs;
+  const deviceHash = device.deviceKey ? await hashToken(device.deviceKey) : null;
+  const deviceName = typeof device.deviceName === 'string' ? device.deviceName.trim().slice(0, 120) || null : null;
+  const browserName = typeof device.browserName === 'string' ? device.browserName.trim().slice(0, 60) || null : null;
+  const operatingSystem = typeof device.operatingSystem === 'string' ? device.operatingSystem.trim().slice(0, 80) || null : null;
+  const contextKind = device.contextKind === 'pwa' || device.contextKind === 'unknown' ? device.contextKind : 'browser';
   await db.execute({
-    sql: 'INSERT INTO sessions(token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms) VALUES (?, ?, ?, ?, ?)',
-    args: [await hashToken(token), userId, now, expiresAtMs, now],
+    sql: `INSERT INTO sessions(
+            token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms,
+            device_hash, device_name, browser_name, os_name, context_kind
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [await hashToken(token), userId, now, expiresAtMs, now, deviceHash, deviceName, browserName, operatingSystem, contextKind],
   });
   return { token, expiresAtMs };
 }
@@ -732,7 +768,7 @@ export async function resolveSession(db: Db, token: string, now = Date.now()): P
   const tokenHash = await hashToken(token);
   const found = await db.execute({
     sql: `SELECT u.id, u.email_normalized, u.display_name, u.role, u.status, u.email_verified_at_ms,
-                 s.expires_at_ms, s.last_seen_at_ms
+                 s.created_at_ms, s.expires_at_ms, s.last_seen_at_ms
           FROM sessions s JOIN users u ON u.id = s.user_id
           WHERE s.token_hash = ?`,
     args: [tokenHash],
@@ -740,18 +776,27 @@ export async function resolveSession(db: Db, token: string, now = Date.now()): P
   const row = found.rows[0];
   if (!row) return null;
   const expiresAtMs = int(row.expires_at_ms);
-  if (expiresAtMs === null || expiresAtMs <= now) {
+  const createdAtMs = int(row.created_at_ms) ?? now;
+  const lastSeen = int(row.last_seen_at_ms) ?? createdAtMs;
+  if (
+    expiresAtMs === null ||
+    expiresAtMs <= now ||
+    lastSeen + SESSION_IDLE_TIMEOUT_MS <= now
+  ) {
     await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [tokenHash] });
     return null;
   }
   if ((text(row.status) ?? 'active') === 'suspended') return null;
-  const lastSeen = int(row.last_seen_at_ms) ?? 0;
-  // Renouvellement glissant, écrit au maximum une fois par jour.
-  if (now - lastSeen > 24 * 60 * 60 * 1000) {
-    await db.execute({ sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?', args: [now, now + 30 * 24 * 60 * 60 * 1000, tokenHash] });
-    return { ...mapUser(row), sessionExpiresAtMs: now + 30 * 24 * 60 * 60 * 1000 };
-  }
-  return { ...mapUser(row), sessionExpiresAtMs: expiresAtMs };
+
+  // Renouvellement glissant à chaque requête authentifiée. La session reste
+  // inactive au plus trente minutes, sans transformer un cookie en preuve
+  // permanente. La base reste l'autorité même si le cookie local survit.
+  const renewedExpiresAtMs = now + SESSION_IDLE_TIMEOUT_MS;
+  await db.execute({
+    sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?',
+    args: [now, renewedExpiresAtMs, tokenHash],
+  });
+  return { ...mapUser(row), sessionExpiresAtMs: renewedExpiresAtMs };
 }
 
 export async function revokeSession(db: Db, token: string): Promise<void> {
@@ -762,8 +807,9 @@ export async function revokeSession(db: Db, token: string): Promise<void> {
 /* ------------------------------------------- rattachement des achats vérifiés */
 
 /**
- * Attribue les formations déjà payées (ventes Chariow vérifiées par webhook) à un
- * compte dont l'e-mail est CONFIRMÉ. Idempotent : jamais de doublon d'inscription.
+ * Attribue les formations déjà payées (reçus vérifiés par FedaPay, ou
+ * historique Chariow conservé) à un compte dont l'e-mail est CONFIRMÉ.
+ * Idempotent : jamais de doublon d'inscription.
  */
 export async function claimPurchasesForVerifiedUser(db: Db, userId: string, now = Date.now()): Promise<number> {
   const result = await db.execute({

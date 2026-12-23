@@ -204,8 +204,9 @@ APPLIQUER DAVAR PRODUCTION
 > (c'est une base de recette, jamais la production) ou si l'URL ne commence pas
 > par `libsql://`. S'il refuse, c'est une protection qui fonctionne.
 
-> **Vous ne créez aucune table à la main** : les 16 migrations le font, dans
-> l'ordre, et chacune est vérifiée.
+> **Vous ne créez aucune table à la main** : le manifeste contrôlé porte les 38
+> migrations dans l'ordre, y compris les reçus historiques v36/v37 et la v38
+> descriptive ; chacune est vérifiée avant toute écriture.
 
 ---
 

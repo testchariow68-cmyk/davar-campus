@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ParametresEcran } from '@/components/campus/ParametresEcran';
+import { GestionSessions } from '@/components/campus/GestionSessions';
 import { currentSession } from '@/lib/server/auth';
 import { lireProfil } from '@/lib/server/profil';
 import { lireReglages } from '@/lib/server/settings';
@@ -35,11 +36,12 @@ export default async function ParametresPage() {
         }}
         echelleInitiale={profil.preferences.echelle}
         notificationsInitiales={profil.preferences.notifications}
-        telephoneInitial={profil.telephone}
         paysInitial={profil.pays}
+        telephoneInitial={profil.telephone}
         empreinteActive={empreinte.active}
         utilisateurId={session.reel.id}
       />
+      <GestionSessions />
     </>
   );
 }

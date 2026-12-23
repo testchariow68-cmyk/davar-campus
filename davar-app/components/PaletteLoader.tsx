@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   COULEURS_DEFAUT,
   PALETTE_DEFAUT,
@@ -12,6 +13,20 @@ import {
 
 export const CLE_PALETTE_NAVIGATEUR = 'davar_palette';
 export const CLE_COULEURS_NAVIGATEUR = 'davar_palette_couleurs';
+
+/** Les routes publiques gardent l’identité visuelle unique de l’ancien prototype. */
+export function estPagePublique(pathname: string | null): boolean {
+  if (!pathname || pathname === '/') return true;
+  return /^\/(?:connexion|inscription|transfert|reinitialiser|verification|verifier-email|auth|securite)(?:\/|$)/.test(pathname);
+}
+
+function retirerHabillageCampus(): void {
+  if (typeof document === 'undefined') return;
+  const racine = document.documentElement;
+  racine.removeAttribute('data-theme');
+  racine.removeAttribute('data-palette');
+  for (const nom of VARIABLES_PERSONNALISEES) racine.style.removeProperty(nom);
+}
 
 /**
  * Applique la palette du propriétaire à toute la page, dans le navigateur.
@@ -36,8 +51,28 @@ export function appliquerPalette(palette: string, couleurs?: CouleursPersonnalis
 }
 
 export function PaletteLoader() {
+  const pathname = usePathname();
+
   useEffect(() => {
     let annule = false;
+
+    // Le thème et la palette du Campus ne franchissent jamais la frontière des
+    // pages publiques, y compris lors d’une navigation client sans rechargement.
+    if (estPagePublique(pathname)) {
+      retirerHabillageCampus();
+      return () => {
+        annule = true;
+      };
+    }
+
+    // Après une navigation client depuis une page publique, l’amorce inline ne
+    // se rejoue pas : le Campus reprend donc explicitement le thème mémorisé.
+    try {
+      const theme = localStorage.getItem('davar_theme');
+      document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
 
     function relireLeCache(): boolean {
       try {
@@ -94,7 +129,7 @@ export function PaletteLoader() {
       annule = true;
       observateur.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

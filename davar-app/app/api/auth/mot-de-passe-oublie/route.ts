@@ -10,6 +10,7 @@ import { clientIp, isSameOrigin, jsonNoStore, linkOrigin, readJsonBody } from '@
 import { mailerConfigured, sendEmail } from '@/lib/server/mailer';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   if (!origin) return jsonNoStore({ error: 'origin_not_configured' }, 503);
 
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.password-reset-request');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
     const bucket = await rateLimitKey('reset.demande', clientIp(request));
     const verdict = await consumeRateLimit(db, bucket, { limit: 5, windowMs: 60 * 60 * 1000 });

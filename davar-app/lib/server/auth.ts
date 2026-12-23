@@ -5,7 +5,8 @@
  */
 import { cookies } from 'next/headers';
 import { openDb } from './turso';
-import { resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
+import { newToken, resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
+import { deviceCookieIsUsable } from './session-device';
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
 import { resoudreVueTest } from './vue-test-cookie';
@@ -13,6 +14,29 @@ import { resoudreVueTest } from './vue-test-cookie';
 export { isDevelopment };
 
 export const SESSION_COOKIE = 'davar_session';
+export const DEVICE_COOKIE = 'davar_device';
+const DEVICE_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+/** Garantit un identifiant opaque de contexte navigateur sans exposer de secret. */
+export async function ensureDeviceCookie(): Promise<string> {
+  const jar = await cookies();
+  const existing = jar.get(DEVICE_COOKIE)?.value;
+  if (deviceCookieIsUsable(existing)) return existing;
+  const value = newToken(32);
+  try {
+    jar.set(DEVICE_COOKIE, value, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: !isDevelopment(),
+      path: '/',
+      maxAge: DEVICE_COOKIE_MAX_AGE_SECONDS,
+    });
+  } catch {
+    // Certains appels internes lisent les routes hors d'une réponse mutable.
+    // Le contexte sera tout de même haché pour la session courante.
+  }
+  return value;
+}
 
 /**
  * Secret servant de sel factice déterministe : il rend une adresse inconnue
@@ -25,21 +49,19 @@ export function paramsSecret(): string | null {
   if (isDevelopment()) return 'secret-de-developpement-pour-le-sel-factice-non-secret';
   return null;
 }
-const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-
 /**
  * Cookie de session : HttpOnly, SameSite=Lax, Secure hors développement.
  * Le jeton stocké en base est son SHA-256 : le cookie est la seule copie brute.
+ * Il reste un cookie de session côté navigateur ; la base le rend inutilisable
+ * après trente minutes d'inactivité et renouvelle cette fenêtre à chaque accès.
  */
-export async function setSessionCookie(token: string, expiresAtMs: number): Promise<void> {
+export async function setSessionCookie(token: string, _expiresAtMs: number): Promise<void> {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: !isDevelopment(),
     path: '/',
-    expires: new Date(expiresAtMs),
-    maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 

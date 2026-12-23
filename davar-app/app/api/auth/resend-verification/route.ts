@@ -9,6 +9,7 @@ import { clientIp, isDevelopment, isSameOrigin, jsonNoStore, linkOrigin, readJso
 import { mailerConfigured, sendVerificationEmail } from '@/lib/server/mailer';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,10 @@ export async function POST(request: Request) {
   if (!mailerConfigured() && !development)
     return jsonNoStore({ error: 'email_delivery_not_configured' }, 503);
 
+  const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.resend-verification');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
+
   let email: string;
   try {
     email = normalizeEmail(body.email);
@@ -33,7 +38,6 @@ export async function POST(request: Request) {
     return jsonNoStore({ ok: true });
   }
 
-  const db = await openDb();
   try {
     const keys = [await rateLimitKey('resend.email', email), await rateLimitKey('resend.ip', clientIp(request))];
     for (const bucket of keys) {

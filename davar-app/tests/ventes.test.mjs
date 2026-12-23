@@ -110,6 +110,33 @@ test('la chaîne d’un achat : webhook, compte, formation', async () => {
   await db.close();
 });
 
+test('une vente FedaPay est distinguée de l’historique Chariow', async () => {
+  const db = await baseVide();
+  await db.execute({
+    sql: `INSERT INTO trainings(id,title,price_cfa,published) VALUES ('trn_feda','FedaPay',45000,1)`,
+  });
+  await db.execute({
+    sql: `INSERT INTO payment_intents(id,training_id,provider,provider_ref,amount_cfa,currency,status,created_at_ms)
+          VALUES ('pay_feda','trn_feda','fedapay','987654',45000,'XOF','verified',?)`,
+    args: [MAINTENANT - 2000],
+  });
+  await db.execute({
+    sql: `INSERT INTO verified_purchases(sale_id,buyer_email_normalized,training_id,amount_value_text,currency,verified_at_ms)
+          VALUES ('pay_feda','fedapay@exemple.com','trn_feda','45000','XOF',?)`,
+    args: [MAINTENANT - 1000],
+  });
+  await db.execute({
+    sql: `INSERT INTO payment_events(provider,event_id,intent_id,received_at_ms)
+          VALUES ('fedapay','transaction.approved:987654','pay_feda',?)`,
+    args: [MAINTENANT - 900],
+  });
+
+  const analyse = await analyseVentes(db, MAINTENANT);
+  assert.equal(analyse.lignes[0].fournisseur, 'fedapay');
+  assert.equal(analyse.lignes[0].webhookMs, MAINTENANT - 900);
+  await db.close();
+});
+
 test('un compte non confirmé est annoncé comme tel', async () => {
   const db = await baseVide();
   await db.execute({

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from './campus/Icon';
+import { routeApresConnexion } from '@/lib/role-route';
 import {
   base64urlVersOctets,
   capacite,
@@ -79,14 +80,21 @@ export function EmpreinteConnexion() {
           },
         }),
       });
+      const details = (await envoi.json().catch(() => ({}))) as { error?: string; role?: string };
       if (!envoi.ok) {
-        if (!silencieux) setMessage('Empreinte non reconnue ou lecture annulée.');
+        if (!silencieux) {
+          setMessage(
+            details.error === 'origin_not_configured'
+              ? 'La connexion biométrique n’est pas configurée sur ce domaine.'
+              : 'Vérification biométrique non reconnue ou annulée.'
+          );
+        }
         return;
       }
-      router.replace('/campus');
+      router.replace(routeApresConnexion(details.role));
       router.refresh();
     } catch {
-      if (!silencieux) setMessage('Empreinte non reconnue ou lecture annulée.');
+      if (!silencieux) setMessage('Vérification biométrique non reconnue ou annulée.');
     } finally {
       setEnCours(false);
     }
@@ -97,7 +105,7 @@ export function EmpreinteConnexion() {
   return (
     <>
       <button type="button" className="gl-fp" onClick={() => connecter()} disabled={enCours}>
-        <Icon nom="fingerprint" taille={15} /> Se connecter avec l’empreinte digitale
+        <Icon nom="fingerprint" taille={15} /> Se connecter avec l’empreinte ou le visage
       </button>
       {message && (
         <div className="xs faint mt8" role="status" style={{ textAlign: 'center' }}>

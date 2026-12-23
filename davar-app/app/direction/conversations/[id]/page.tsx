@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import ConversationDetail from '@/components/direction/ConversationDetail';
 import { sessionSection } from '@/lib/server/direction-access';
 import { ficheConversation, messagesDeConversation } from '@/lib/server/echanges';
+import { lireRoles } from '@/lib/server/equipe';
 import { lireConfig, nomAssistant } from '@/lib/server/assistant';
 
 export const dynamic = 'force-dynamic';
@@ -13,12 +14,19 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   if (!proprietaire) redirect('/direction');
 
   const { id } = await params;
-  const [fil, messages, config] = await Promise.all([
-    ficheConversation(proprietaire.db, id),
+  const roles = proprietaire.reel.role === 'staff' ? await lireRoles(proprietaire.db, proprietaire.reel.id) : [];
+  const support = roles.includes('support');
+  const supportUniquement = support && roles.length === 1;
+  const fil = await ficheConversation(proprietaire.db, id, {
+    supportStaffId: support ? proprietaire.reel.id : undefined,
+    supportUniquement,
+    exclureSupport: proprietaire.reel.role === 'staff' && !support && !roles.includes('manager'),
+  });
+  if (!fil) notFound();
+  const [messages, config] = await Promise.all([
     messagesDeConversation(proprietaire.db, id),
     lireConfig(proprietaire.db),
   ]);
-  if (!fil) notFound();
 
   return (
     <ConversationDetail

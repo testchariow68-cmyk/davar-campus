@@ -18,8 +18,9 @@ npm run start:vinext        # exécute l'app dans le VRAI runtime Cloudflare (wo
 APP_ENV=development TURSO_DATABASE_URL="file:$PWD/dev-data/davar-dev.db" npm run dev
 ```
 
-Tests : `npm test` (50 tests Node) · `npm run test:sql` (25 tests SQLite) ·
-`npm run typecheck` · `npm run build -- --webpack` · `npm run build:vinext`.
+Tests : `npm test` (306 tests Node) · `npm run test:sql` (26 tests SQLite) ·
+`npm run typecheck` · `npm run build` · `npm run rehearsal:staging` (38 migrations,
+65 tables, aucun réseau).
 
 Mot de passe : la dérivation (PBKDF2 600 000 itérations) se fait **dans le
 navigateur** ; le serveur ne revérifie qu'une clé dérivée. Aucun hébergement

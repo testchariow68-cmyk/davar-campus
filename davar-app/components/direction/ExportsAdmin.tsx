@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
 import { Icon } from '@/components/campus/Icon';
 
 type Facture = {
@@ -31,8 +32,9 @@ const TYPES: Array<{ cle: string; libelle: string; detail: string }> = [
  * c'est le geste qui protège les données de ses étudiants. Chaque sortie est notée
  * dans un journal qu'il peut relire ici même.
  */
-export function ExportsAdmin({ journalInitial }: { journalInitial: LigneJournal[] }) {
+export function ExportsAdmin({ journalInitial, email }: { journalInitial: LigneJournal[]; email: string }) {
   const [motDePasse, setMotDePasse] = useState('');
+  const [ouvert, setOuvert] = useState(false);
   const [journal, setJournal] = useState(journalInitial);
   const [note, setNote] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -52,13 +54,49 @@ export function ExportsAdmin({ journalInitial }: { journalInitial: LigneJournal[
     journal?: LigneJournal[];
   };
 
+  async function preuveProprietaire(): Promise<string> {
+    const parametres = await fetchDerivationParameters(email);
+    if (!parametres.ok) throw new Error('Les paramètres de sécurité sont indisponibles.');
+    if (parametres.parameters.scheme === 'client-v1') {
+      return deriveClientKey(motDePasse, parametres.parameters);
+    }
+    return motDePasse;
+  }
+
   async function appeler(corps: Record<string, unknown>): Promise<ReponseApi> {
-    const reponse = await fetch('/api/direction/export', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...corps, motDePasse }),
-    });
-    return (await reponse.json().catch(() => ({}))) as ReponseApi;
+    try {
+      // La preuve n'est nécessaire qu'à l'entrée. Une fois le cookie HttpOnly
+      // posé, les actions suivantes n'envoient ni le mot de passe ni sa dérivée.
+      const preuve = ouvert ? '' : await preuveProprietaire();
+      const reponse = await fetch('/api/direction/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...corps, motDePasse: preuve }),
+      });
+      return (await reponse.json().catch(() => ({}))) as ReponseApi;
+    } catch (cause) {
+      return { ok: false, message: cause instanceof Error ? cause.message : 'Vérification impossible.' };
+    }
+  }
+
+  async function ouvrir() {
+    setErreur(null);
+    setNote(null);
+    setEnCours('ouvrir');
+    try {
+      const donnees = await appeler({ action: 'ouvrir' });
+      if (!donnees.ok) {
+        setErreur(donnees.message ?? 'Mot de passe incorrect.');
+        return;
+      }
+      setOuvert(true);
+      setMotDePasse('');
+      setNote('Espace Exports déverrouillé pour cette session.');
+    } catch {
+      setErreur('Le réseau n’a pas répondu.');
+    } finally {
+      setEnCours(null);
+    }
   }
 
   async function rafraichirJournal() {
@@ -114,27 +152,44 @@ export function ExportsAdmin({ journalInitial }: { journalInitial: LigneJournal[
     setFactureTexte(donnees.texte);
   }
 
+  if (!ouvert) {
+    return (
+      <div className="card card-pad exports-entry-card">
+        <div className="exports-entry-icon" aria-hidden="true"><Icon nom="lock" taille={18} /></div>
+        <div className="eyebrow mb8">Accès protégé</div>
+        <h2 className="mb8">Déverrouiller les exports</h2>
+        <p className="small muted mb16">
+          Confirmez votre mot de passe Super Admin avant d’entrer. Une fois validé, l’ensemble de la page reste ouvert
+          pour cette session : aucun bouton ne vous le redemandera.
+        </p>
+        <form className="exports-entry-form" onSubmit={(evenement) => { evenement.preventDefault(); void ouvrir(); }}>
+          <label className="field">
+            <span>Mot de passe du propriétaire</span>
+            <input
+              className="input"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Votre mot de passe"
+              value={motDePasse}
+              onChange={(evenement) => setMotDePasse(evenement.target.value)}
+              autoFocus
+            />
+          </label>
+          <button className="btn btn-primary" type="submit" disabled={enCours === 'ouvrir' || motDePasse.trim().length === 0}>
+            {enCours === 'ouvrir' ? 'Vérification…' : 'Entrer dans les exports'}
+          </button>
+        </form>
+        {erreur && <p className="small exports-entry-error" role="alert">{erreur}</p>}
+      </div>
+    );
+  }
+
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="card card-pad">
-        <div className="eyebrow mb8">Votre mot de passe</div>
-        <p className="small muted mb8">
-          Exigé pour toute sortie de données. Il n’est ni conservé ni transmis : il sert uniquement à confirmer que c’est
-          bien vous.
-        </p>
-        <input
-          className="input"
-          type="password"
-          autoComplete="current-password"
-          placeholder="Mot de passe du propriétaire"
-          value={motDePasse}
-          onChange={(evenement) => setMotDePasse(evenement.target.value)}
-        />
-        {(note || erreur) && (
-          <p className={erreur ? 'small mt8' : 'small muted mt8'} style={erreur ? { color: 'var(--red, #c0392b)' } : undefined}>
-            {erreur ?? note}
-          </p>
-        )}
+      <div className="exports-unlocked-bar" role="status">
+        <Icon nom="checkCircle" taille={15} />
+        <span><b>Exports déverrouillés.</b> Votre validation reste active pour cette session.</span>
+        {note && <span className="xs">{note}</span>}
       </div>
 
       <div className="card card-pad">

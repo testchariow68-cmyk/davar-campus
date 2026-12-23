@@ -42,7 +42,12 @@ export type OptionsCreation = {
   rp: { id: string; name: string };
   user: { id: string; name: string; displayName: string };
   pubKeyCredParams: Array<{ type: 'public-key'; alg: number }>;
-  authenticatorSelection: { authenticatorAttachment: 'platform'; userVerification: 'required'; residentKey: 'preferred' };
+  authenticatorSelection: {
+    authenticatorAttachment: 'platform';
+    userVerification: 'required';
+    residentKey: 'required';
+    requireResidentKey: true;
+  };
   timeout: number;
   excludeCredentials: Array<{ type: 'public-key'; id: string }>;
 };
@@ -154,7 +159,8 @@ export async function preparerEnregistrement(
       authenticatorSelection: {
         authenticatorAttachment: 'platform',
         userVerification: 'required',
-        residentKey: 'preferred',
+        residentKey: 'required',
+        requireResidentKey: true,
       },
       timeout: 60000,
       excludeCredentials: (await identifiantsConnus(db, utilisateur.id)).map((id) => ({

@@ -37,6 +37,7 @@ export default function ConversationDetail({
   nomAssistant: string;
 }) {
   const router = useRouter();
+  const estSupport = fil.mode === 'support';
   const [texte, setTexte] = useState('');
   const [occupe, setOccupe] = useState(false);
   const [notePiece, setNotePiece] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export default function ConversationDetail({
       const reponse = await fetch('/api/direction/piece', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cle }),
+        body: JSON.stringify({ cle, conversationId: fil.id }),
       });
       const donnees = (await reponse.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
       if (!donnees.ok || !donnees.url) {
@@ -173,7 +174,7 @@ export default function ConversationDetail({
                       ? `${fil.etudiant} · ${heure(message.atMs)}`
                       : message.auteur === 'ai'
                         ? `${nomAssistant}${message.valide ? ' · validée' : ''} · ${heure(message.atMs)}`
-                        : `Coach · ${heure(message.atMs)}`}
+                        : `${estSupport ? 'Support' : 'Coach'} · ${heure(message.atMs)}`}
                   </span>
                 )}
                 <span className="bubble" style={{ whiteSpace: 'pre-wrap' }}>
@@ -202,7 +203,7 @@ export default function ConversationDetail({
                 ref={champ}
                 className="inp"
                 value={texte}
-                placeholder="Répondre en tant que coach…"
+                placeholder={estSupport ? 'Répondre en tant que support…' : 'Répondre en tant que coach…'}
                 onChange={(evenement) => setTexte(evenement.target.value)}
                 onKeyDown={(evenement) => {
                   if (evenement.key === 'Enter') void envoyer();
