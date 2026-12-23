@@ -4058,9 +4058,9 @@ img, video, iframe, object { max-width: 100%; }
 .pairing-qr-image { display: inline-flex; padding: 14px; background: #fff; border: 1px solid var(--line2); border-radius: 10px; }
 .pairing-qr-image svg { display: block; max-width: 100%; height: auto; }
 .pairing-expired-note { color: var(--muted); }
-.pairing-refresh { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line2); border-radius: 50%; background: transparent; color: var(--txt); cursor: pointer; }
+.pairing-refresh { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--txt); cursor: pointer; }
 .pairing-refresh .ic { width: 22px; height: 22px; stroke-width: 2.2; }
-.pairing-refresh:hover { border-color: var(--violet-line); color: var(--violet-deep); background: var(--violet-soft); }
+.pairing-refresh:hover { color: var(--violet-deep); background: var(--violet-soft); }
 .pairing-refresh:focus-visible { outline: 3px solid var(--violet-line); outline-offset: 3px; }
 .pairing-refresh:disabled { opacity: .6; cursor: wait; }
 @media (prefers-reduced-motion: no-preference) { .pairing-refresh:disabled .ic { animation: pairing-refresh-spin .8s linear infinite; } }
