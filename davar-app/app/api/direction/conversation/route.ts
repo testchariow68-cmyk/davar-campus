@@ -2,7 +2,7 @@ import { verrouEcriture, verrouSupervision } from '@/lib/server/direction-access
 import { jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import { assurerAffectationSupport, marquerResolue, repondreCommeCoach, validerReponseIA } from '@/lib/server/echanges';
-import { etudiantAutorisePourStaff, lireRoles } from '@/lib/server/equipe';
+import { lireRoles } from '@/lib/server/equipe';
 import { notifier } from '@/lib/server/notifications';
 import { enregistrerEvenement } from '@/lib/server/journal';
 
@@ -43,11 +43,6 @@ export async function POST(request: Request) {
     const estManager = roles.includes('manager');
     const estSupportStaff = roles.includes('support');
 
-    if (reel.role === 'staff' && !estManager && !estSupport) {
-      const autorise = await etudiantAutorisePourStaff(db, reel.id, etudiantId, roles);
-      if (!autorise) return jsonNoStore({ error: 'etudiant_hors_perimetre' }, 403);
-    }
-
     if (estSupport && action === 'valider') {
       return jsonNoStore({ error: 'action_incompatible' }, 403);
     }
@@ -55,7 +50,7 @@ export async function POST(request: Request) {
       // Le propriétaire et le manager supervisent tout. Un membre Support,
       // lui, ne peut toucher qu'au fil que la rotation lui a attribué.
       const affectation = await assurerAffectationSupport(db, conversationId, maintenant);
-      const superviseToutLeSupport = estManager;
+      const superviseToutLeSupport = estManager && !estSupportStaff;
       if (reel.role !== 'admin' && !superviseToutLeSupport && (!estSupportStaff || affectation !== reel.id)) {
         return jsonNoStore({ error: 'conversation_non_affectee' }, 403);
       }

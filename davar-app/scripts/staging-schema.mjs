@@ -277,18 +277,25 @@ const MIGRATIONS = [
     version: 36,
     file: '036_limite_appareils.sqlite.sql',
     sha256: 'dc6eda214cc933190ea75e928b874b03aa8d9991d5a78592fa6cad85c0feed68',
-    ddl: 2, // colonne additive et index : empreinte opaque du navigateur pour la limite globale
+    ddl: 2, // reçu historique de production : empreinte opaque et index de contexte
     creates: [],
   },
   {
     version: 37,
     file: '037_affectations_staff.sqlite.sql',
     sha256: '0a62e8b0cea92be7f863de723a2082aa8cf1aab2a6fff42e1a660f62adaaa99f',
-    ddl: 2, // table d'affectation nominative et index de lecture par étudiant
+    ddl: 2, // table d’affectation nominative et index de lecture par étudiant
     creates: ['staff_student_assignments'],
   },
+  {
+    version: 38,
+    file: '038_sessions_contexte_navigation.sqlite.sql',
+    sha256: '4cd2ca77b31bbe6c60b371ff69a2c24f21c94f7a7ab6bf2f4a7de22125aaafea',
+    ddl: 4, // quatre métadonnées descriptives, sans nouvelle table
+    creates: [],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 65; // 037 ajoute le périmètre nominatif des étudiants du staff
+const EXPECTED_TABLE_COUNT = 65; // 037 ajoute le périmètre nominatif du staff
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

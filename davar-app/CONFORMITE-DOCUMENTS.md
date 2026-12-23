@@ -26,13 +26,9 @@ Un seul domaine : l'application privée. La vente se fait sur la page officielle
 5. **Pièges de quota identifiés par vos soins** : ne jamais mettre Cloudflare Access devant les étudiants (limite 50 utilisateurs) ; jamais d'IA ni de Durable Object par requête ; vidéos = risque de stockage n°1.
 6. **Priorité décidée** : rendre réels les cours et l'authentification/permissions avec e-mail vérifié, puis l'accès automatique après achat Chariow **externe** ; les paiements intégrés (Flutterwave/MoneyFusion) viennent **après**.
 7. **V4 côté étudiant : en attente** de votre exemple de navigation/dashboard avant de coder (consigne explicite dans `SPEC-V4-NOTES.md`).
-8. **Limitation globale des appareils : deux appareils actifs par compte.** Le serveur identifie un navigateur par un cookie opaque dont seule l’empreinte SHA-256 est stockée ; une troisième connexion est refusée jusqu’à la déconnexion explicite d’un appareil existant. Les sessions historiques sans empreinte comptent comme un appareil de transition. Le profil/les paramètres permettent de lister les appareils actifs et de révoquer toutes les sessions d’un ancien appareil. Cette décision est portée par la migration additive 036.
-
-La migration additive 037 porte le périmètre nominatif des étudiants affectés aux membres du staff : les rôles pédagogiques ne reçoivent aucune fiche par défaut.
-9. **Identité et rôle : une adresse e-mail représente une personne et un seul compte dans le campus actuel.** La connexion ne déduit jamais la fonction à partir du texte de l'adresse : elle lit le rôle persistant du compte. `admin` et `staff` entrent dans l'Espace Direction, tandis que `student` entre dans le Campus ; un rôle absent ou inconnu est refusé, jamais traité comme étudiant par défaut. Un compte ne cumule donc pas apprenant et équipe dans cette structure mono-organisation.
-10. **Décision multi-entreprises pour l'ouverture future.** Diallo Formation et Koné Cuisine devront être deux organisations/workspaces distincts, avec un identifiant d'organisation obligatoire dans les formations, inscriptions, progressions, messages, certificats, ressources, affectations staff et écritures de direction. Un étudiant de Diallo ne verra jamais les cours de Koné, même si les deux catalogues utilisent le même compte. Une même personne pourra appartenir aux deux organisations avec des adhésions explicites et des fonctions différentes.
-11. **Réutilisation d'une adresse e-mail : condition de sécurité stricte.** Le modèle retenu pour le multi-entreprises est une identité globale unique par adresse normalisée, reliée à plusieurs adhésions (`organization_members`) et à une organisation active choisie explicitement puis vérifiée côté serveur. La même adresse pourra donc servir dans deux organisations uniquement quand chaque requête, session, cookie de contexte et accès de formation sera borné par l'organisation active et l'adhésion ; l'adresse seule ne donnera jamais un accès. Tant que ce modèle n'est pas entièrement implémenté, testé et audité, il ne faut pas ouvrir d'autres entreprises ni créer deux comptes concurrents avec la même adresse. Si une séparation indépendante est nécessaire avant cette évolution, utiliser temporairement des adresses différentes plutôt que prendre un risque inférieur à 99 %.
-12. **Espaces et données séparés.** Le dashboard Direction est calculé selon les fonctions d'équipe réelles du membre (`coach`, `correcteur`, `assistant`, `contenu`, `support`, `analyste`, `manager`) ; les sections visibles et les écritures sont contrôlées côté serveur, pas seulement masquées dans le menu. Le Campus étudiant utilise systématiquement l'identifiant de la personne connectée (`user_id`) et, lors du multi-entreprises, l'identifiant d'organisation pour ses formations, sa progression, ses messages, ses certificats, ses ressources et ses préférences. L'interface affiche le périmètre courant : fonctions dans l'Espace Direction et « Mon espace étudiant » dans le Campus.
+8. **Limitation globale des appareils : deux appareils est la cible métier, pas une preuve disponible par défaut sur le Web.** Les migrations additives 036 et 038 associent à chaque session un cookie opaque haché et un libellé navigateur/système ; la migration 037 historique reste suivie dans le manifeste ; les paramètres listent et révoquent les sessions. Une troisième connexion n’est pas refusée sur la seule base d’un cookie, d’un User-Agent ou d’un fingerprint probabiliste : cela bloquerait à tort plusieurs navigateurs d’un même matériel. Un plafond dur ne pourra être activé qu’avec un mécanisme de rattachement explicite, par exemple une passkey ou un appairage, documenté et révocable.
+9. **Identité et rôle : une adresse e-mail représente une personne et un seul compte.** Dans l'organisation actuelle, `admin` et `staff` entrent dans l'Espace Direction, tandis que `student` entre dans le Campus ; un compte ne cumule donc pas apprenant et équipe dans la même structure. Les rôles d'équipe internes peuvent se cumuler pour un membre du staff. Pour le futur multi-organisation, l'identité restera globale mais les fonctions seront portées par une adhésion (`organization_members`) et une organisation active : la même personne pourra être coach dans une organisation et apprenante dans une autre, sans mélange de données ni de sessions.
+10. **Espaces et données séparés.** Le dashboard Direction est calculé selon les fonctions d'équipe réelles du membre (`coach`, `correcteur`, `assistant`, `contenu`, `support`, `analyste`, `manager`) ; les sections visibles et les écritures sont contrôlées côté serveur, pas seulement masquées dans le menu. Le Campus étudiant utilise systématiquement l'identifiant de la personne connectée (`user_id`) pour ses formations, sa progression, ses messages, ses certificats, ses ressources et ses préférences. L'interface affiche le périmètre courant : fonctions dans l'Espace Direction et « Mon espace étudiant » dans le Campus.
 
 ## 3. Règles produit à ne pas enfreindre (vos documents)
 
@@ -50,14 +46,10 @@ La migration additive 037 porte le périmètre nominatif des étudiants affecté
 
 ## 4. État réel vérifié le 6 octobre 2026
 
-**Côté hébergement (état vérifié par les reçus disponibles)**
-- Base Turso staging `davar-campus-staging` : l'état documenté reste **migration 001** — 9 tables, 3 index, zéro ligne ; cette information est distincte de la preuve de production ci-dessous.
-- Base Turso de production : les versions **1 à 36** étaient présentes, puis le
-  script contrôlé a appliqué `037_affectations_staff.sqlite.sql` (**v37, 2 DDL**).
-  La vérification finale compte **65 tables**, dont `staff_student_assignments`.
-  Le reçu confirme qu'aucune donnée étudiante, formation, paiement ou droit n'a
-  été écrite.
-- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, mais **il n'héberge pas DAVAR**. L'authentification Cloudflare opérateur est valide et le dry-run de production est réussi, sans upload. Le reçu indique toutefois que Turnstile n'est pas encore configuré (`TURNSTILE_SITE_KEY` et hôtes autorisés vides) ; aucun déploiement Cloudflare réel de l'application n'est encore prouvé et aucun domaine personnalisé n'est ouvert.
+**Côté hébergement (vos documents, non modifié par moi)**
+- Base Turso staging `davar-campus-staging` : **migration 001 appliquée** — 9 tables, 3 index, reçu version 1, **zéro ligne**.
+- Worker Cloudflare `davar-campus-next-staging-2026` : existe, **Access « tout le trafic »**, secrets `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` ajoutés — mais **il n'héberge pas DAVAR** : `npx cf deploy` de l'application n'a jamais été exécuté.
+- Aucun domaine personnalisé, aucune base de production touchée.
 
 **Côté application (`davar-app/`, ce dépôt)**
 - Authentification applicative Turso réelle : comptes, e-mail vérifié obligatoire, sessions, rôles, suspension.
@@ -65,7 +57,7 @@ La migration additive 037 porte le périmètre nominatif des étudiants affecté
 - Campus étudiant : catalogue réel depuis Turso, formations, modules, leçons, progression enregistrée.
 - Achat Chariow externe → accès automatique au compte dont l'e-mail est **confirmé** (journal des ventes, livraisons uniques, achats pré-inscription réclamables). Webhook **fermé par défaut**.
 - Compteurs de quotas, envoi d'e-mails (Brevo/Apps Script), journal d'exploitation.
-- Qualité : le checkout synchronisé valide **325/325 tests Node**, **25 tests SQLite** et le typecheck ; l'archive Windows fournie précédemment avait validé 322 tests (319 réussis, 3 ignorés) avant synchronisation.
+- Qualité locale actuelle : **306 tests Node**, **26 tests SQLite**, typage et build Next verts ; le build/runtime Workers et les services privés restent à vérifier hors de ce checkout.
 
 ## 5. Points de réconciliation (là où il faut votre arbitrage)
 
@@ -82,7 +74,7 @@ Ce que j'ai mis en place **lève ce blocage sans payer et sans affaiblir la séc
 Les deux tiennent dans le gratuit. Dites-moi si vous voulez B.
 
 ### 5.2 Migrations 002 / 003 / 004 non appliquées à staging
-La base staging n'a que la migration 001. Le code actuel a besoin des quatre. Votre protocole exige une présentation avant toute écriture : elle est faite dans **`REVUE-MIGRATIONS-STAGING-002-004.md`** — empreintes, effet exact, mécanisme, retour arrière. **Aucune écriture staging n'a été faite ; j'attends votre accord explicite.** La production est distincte : le reçu opérateur prouve maintenant v37, sans donnée métier.
+La base staging n'a que la migration 001. Le code actuel a besoin des quatre. Votre protocole exige une présentation avant toute écriture : elle est faite dans **`REVUE-MIGRATIONS-STAGING-002-004.md`** — empreintes, effet exact, mécanisme, retour arrière. **Aucune écriture n'a été faite ; j'attends votre accord explicite.**
 
 ### 5.3 V4 étudiant toujours bloquée par votre exemple
 `SPEC-V4-NOTES.md` : *« NE RIEN CODER avant réception de l'exemple de navigation/dashboard étudiant »*. L'interface étudiante actuelle reste donc volontairement une coquille sobre, pas la V4.

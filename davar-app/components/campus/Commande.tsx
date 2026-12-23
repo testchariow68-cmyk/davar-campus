@@ -341,11 +341,10 @@ export function Commande({
           {etape === 2 && (
             <>
               <div className="eyebrow">Paiement sécurisé FedaPay</div>
-              <h3 style={{ fontSize: 15, marginTop: 6 }}>Moyens de paiement disponibles</h3>
+              <h3 style={{ fontSize: 15, marginTop: 6 }}>Mobile money ou carte bancaire</h3>
               <p className="xs muted mt4">
-                FedaPay vous présente les moyens activés sur le compte marchand dans son checkout sécurisé : Mobile
-                Money, cartes ou autres moyens disponibles. DAVAR ne demande ni carte ni numéro mobile et ne reçoit pas
-                ces données.
+                FedaPay vous présente les moyens disponibles dans son checkout sécurisé. DAVAR ne demande ni carte ni
+                numéro mobile et ne reçoit pas ces données.
               </p>
               <input
                 className="security-honeypot"

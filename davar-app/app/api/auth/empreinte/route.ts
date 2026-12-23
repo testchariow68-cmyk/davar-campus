@@ -1,7 +1,7 @@
 /**
  * EMPREINTE DIGITALE — les quatre portes de la connexion sans mot de passe.
  *
- *   etat                 → l'interrupteur est-il activé, et sur combien d'appareils
+ *   etat                 → l'interrupteur est-il activé, et combien de clés sont enregistrées
  *   defi-enregistrement  → tire un défi et dit à l'appareil quoi enregistrer
  *   enregistrer          → vérifie la réponse et garde la clé publique
  *   defi-connexion       → tire un défi, sans dire qui l'on est
@@ -11,8 +11,9 @@
  * Aucune de ces portes ne reçoit une donnée biométrique : elles ne voient
  * jamais qu'une signature et une clé publique.
  */
-import { AuthError, createSession, httpStatusForAuthError, type Db } from '@/lib/server/auth-core';
-import { currentSession, deviceHashForRequest, setSessionCookie } from '@/lib/server/auth';
+import { createSession, type Db } from '@/lib/server/auth-core';
+import { currentSession, ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
+import { describeSessionDevice } from '@/lib/server/session-device';
 import { isSameOrigin, jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
@@ -66,16 +67,18 @@ export async function POST(request: Request) {
     const reponse = (body.reponse ?? {}) as Parameters<typeof verifierConnexion>[2];
     const userId = await verifierConnexion(db, defiId, reponse, identiteSite!, originePublique!);
     if (!userId) return jsonNoStore({ error: 'empreinte_refusee' }, 401);
-    try {
-      const session = await createSession(db, userId, Date.now(), undefined, await deviceHashForRequest());
-      await setSessionCookie(session.token, session.expiresAtMs);
-      const compte = await db.execute({ sql: 'SELECT role FROM users WHERE id = ? LIMIT 1', args: [userId] });
-      return jsonNoStore({ ok: true, role: String(compte.rows[0]?.role ?? 'student') });
-    } catch (error) {
-      if (error instanceof AuthError)
-        return jsonNoStore({ error: error.code }, httpStatusForAuthError(error.code));
-      return jsonNoStore({ error: 'unavailable' }, 503);
-    }
+    const device = await ensureDeviceCookie();
+    const description = describeSessionDevice(request.headers.get('user-agent') ?? '');
+    const session = await createSession(db, userId, Date.now(), undefined, {
+      deviceKey: device,
+      deviceName: description.name,
+      browserName: description.browser,
+      operatingSystem: description.operatingSystem,
+      contextKind: description.kind,
+    });
+    await setSessionCookie(session.token, session.expiresAtMs);
+    const compte = await db.execute({ sql: 'SELECT role FROM users WHERE id = ? LIMIT 1', args: [userId] });
+    return jsonNoStore({ ok: true, role: String(compte.rows[0]?.role ?? 'student') });
   }
 
   // Tout le reste demande une session : on ne touche qu'à SA propre empreinte.

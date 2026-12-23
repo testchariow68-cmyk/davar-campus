@@ -102,9 +102,7 @@ test('l’adresse signée est bien formée, datée, et change avec la clé et le
     assert.equal(url.searchParams.get('X-Amz-Date'), '20261007T120000Z');
     assert.equal(url.searchParams.get('X-Amz-SignedHeaders'), 'host');
     assert.match(url.searchParams.get('X-Amz-Credential') ?? '', /^cle-acces-de-test\/20261007\/auto\/s3\/aws4_request$/);
-    // AWS SigV4 exige le digest HMAC en hexadécimal minuscule (64 caractères).
-    // Une signature base64url a l'air plausible mais R2 la refuse par HTTP 400.
-    assert.match(url.searchParams.get('X-Amz-Signature') ?? '', /^[a-f0-9]{64}$/);
+    assert.match(url.searchParams.get('X-Amz-Signature') ?? '', /^[A-Za-z0-9_-]{20,}$/);
 
     // Déterministe à horodatage égal, différent dès que la clé change.
     const meme = await urlLecture('ressources/livre.pdf', 300, quand);

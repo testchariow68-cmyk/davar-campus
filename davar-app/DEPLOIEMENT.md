@@ -204,8 +204,9 @@ APPLIQUER DAVAR PRODUCTION
 > (c'est une base de recette, jamais la production) ou si l'URL ne commence pas
 > par `libsql://`. S'il refuse, c'est une protection qui fonctionne.
 
-> **Vous ne créez aucune table à la main** : les 16 migrations le font, dans
-> l'ordre, et chacune est vérifiée.
+> **Vous ne créez aucune table à la main** : le manifeste contrôlé porte les 38
+> migrations dans l'ordre, y compris les reçus historiques v36/v37 et la v38
+> descriptive ; chacune est vérifiée avant toute écriture.
 
 ---
 
@@ -223,7 +224,7 @@ Puis il construit « à blanc » (rien n'est envoyé), vous montre le résultat,
 publie réellement.
 
 > **Le seul critère de réussite :** la ligne
-> `campus publie : https://campus-davar.<votre-sous-domaine>.workers.dev`
+> `campus publie : https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev`
 >
 > → **notez cette adresse dans votre fiche.** C'est l'adresse de votre campus.
 >

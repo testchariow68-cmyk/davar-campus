@@ -3,7 +3,6 @@ import { notFound, redirect } from 'next/navigation';
 import { Icon } from '@/components/campus/Icon';
 import { sessionSection } from '@/lib/server/direction-access';
 import { ficheEtudiant } from '@/lib/server/direction';
-import { lireRoles } from '@/lib/server/equipe';
 import { depuis } from '@/lib/server/campus-recents';
 
 export const dynamic = 'force-dynamic';
@@ -25,12 +24,7 @@ export default async function FicheEtudiantPage({ params }: { params: Promise<{ 
   if (!session) redirect('/connexion');
 
   const { id } = await params;
-  const roles = session.reel.role === 'staff' ? await lireRoles(session.db, session.reel.id) : [];
-  const fiche = await ficheEtudiant(
-    session.db,
-    id,
-    session.reel.role === 'staff' ? { staffId: session.reel.id, staffRoles: roles } : undefined
-  );
+  const fiche = await ficheEtudiant(session.db, id);
   if (!fiche) notFound();
 
   return (

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import {
   AuthError,
+  SESSION_IDLE_TIMEOUT_MS,
   assertPasswordPolicy,
   claimPurchasesForVerifiedUser,
   consumeEmailToken,
@@ -22,19 +23,14 @@ import {
   reinitialiserMotDePasseClient,
   hashPassword,
   loginUser,
-  listActiveDevices,
   normalizeEmail,
   registerUser,
   resolveSession,
-  revokeDevice,
   revokeSession,
-  SESSION_ABSOLUTE_TTL_MS,
-  MAX_ACTIVE_DEVICES,
   verifyPassword,
 } from '../lib/server/auth-core.ts';
 import { pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import { sessionCookieTiming } from '../lib/session-policy.ts';
 
 // Itérations réduites : ici on teste la logique, pas le coût du hachage.
 process.env.APP_ENV = 'development';
@@ -93,12 +89,12 @@ test('inscription : compte non vérifié, connexion refusée, puis session aprè
   assert.equal(storedToken.rows[0].token_hash.length, 64);
 
   await assert.rejects(
-    () => loginUser(db, { deviceHash: 'test-device', email: 'etudiant@exemple.com', password: STRONG_PASSWORD }),
+    () => loginUser(db, { email: 'etudiant@exemple.com', password: STRONG_PASSWORD }),
     (error) => error instanceof AuthError && error.code === 'email_not_verified'
   );
 
   await assert.rejects(
-    () => loginUser(db, { deviceHash: 'test-device', email: 'etudiant@exemple.com', password: 'mauvais-mot-de-passe' }),
+    () => loginUser(db, { email: 'etudiant@exemple.com', password: 'mauvais-mot-de-passe' }),
     (error) => error instanceof AuthError && error.code === 'invalid_credentials'
   );
 
@@ -109,7 +105,7 @@ test('inscription : compte non vérifié, connexion refusée, puis session aprè
     (error) => error instanceof AuthError && error.code === 'invalid_token'
   );
 
-  const session = await loginUser(db, { deviceHash: 'test-device', email: 'etudiant@exemple.com', password: STRONG_PASSWORD, ipHash: 'ip-de-test' });
+  const session = await loginUser(db, { email: 'etudiant@exemple.com', password: STRONG_PASSWORD, ipHash: 'ip-de-test' });
   assert.equal(session.user.emailVerified, true);
   assert.equal(session.user.role, 'student');
 
@@ -119,161 +115,6 @@ test('inscription : compte non vérifié, connexion refusée, puis session aprè
 
   await revokeSession(db, session.token);
   assert.equal(await resolveSession(db, session.token), null);
-});
-
-test('une session glissante expire malgré tout après sa durée absolue', async () => {
-  const db = await freshDb();
-  const inscription = await registerUser(db, {
-    email: 'session@exemple.com',
-    displayName: 'Session Absolue',
-    password: STRONG_PASSWORD,
-    now: 1_000,
-  });
-  await consumeEmailToken(db, inscription.verificationToken, 'verify_email', 1_000);
-  const session = await createSession(db, inscription.userId, 1_000, SESSION_ABSOLUTE_TTL_MS * 2, 'device-test');
-
-  const encoreValide = await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS - 1);
-  assert.equal(encoreValide?.id, inscription.userId);
-  assert.equal(await resolveSession(db, session.token, 1_000 + SESSION_ABSOLUTE_TTL_MS), null);
-});
-
-test('le cookie suit exactement l’échéance de session renvoyée par la base', () => {
-  const now = 1_000;
-  assert.deepEqual(sessionCookieTiming(now + 30 * 24 * 60 * 60 * 1000, now), {
-    expiresAtMs: now + 30 * 24 * 60 * 60 * 1000,
-    maxAgeSeconds: 30 * 24 * 60 * 60,
-  });
-  assert.equal(sessionCookieTiming(now - 1, now).maxAgeSeconds, 0);
-  assert.throws(() => sessionCookieTiming(Number.NaN, now), TypeError);
-});
-
-test('une session utilisée reste ouverte après plusieurs jours sans reconnexion', async () => {
-  const db = await freshDb();
-  const inscription = await registerUser(db, {
-    email: 'persistante@exemple.com',
-    displayName: 'Session Persistante',
-    password: STRONG_PASSWORD,
-    now: 1_000,
-  });
-  await consumeEmailToken(db, inscription.verificationToken, 'verify_email', 1_000);
-  const session = await createSession(db, inscription.userId, 1_000, undefined, 'device-persistant');
-
-  const apresDeuxJours = 1_000 + 2 * 24 * 60 * 60 * 1000;
-  const encoreValide = await resolveSession(db, session.token, apresDeuxJours);
-  assert.equal(encoreValide?.id, inscription.userId);
-  assert.ok((encoreValide?.sessionExpiresAtMs ?? 0) > apresDeuxJours);
-});
-
-test('la limite globale conserve au plus deux appareils actifs, sans compter deux connexions du même appareil', async () => {
-  const db = await freshDb();
-  const inscription = await registerUser(db, {
-    email: 'appareils@exemple.com',
-    displayName: 'Deux Appareils',
-    password: STRONG_PASSWORD,
-  });
-  await consumeEmailToken(db, inscription.verificationToken, 'verify_email');
-
-  const premier = await loginUser(db, {
-    email: 'appareils@exemple.com',
-    password: STRONG_PASSWORD,
-    deviceHash: 'device-a',
-  });
-  const memeAppareil = await loginUser(db, {
-    email: 'appareils@exemple.com',
-    password: STRONG_PASSWORD,
-    deviceHash: 'device-a',
-  });
-  const secondAppareil = await loginUser(db, {
-    email: 'appareils@exemple.com',
-    password: STRONG_PASSWORD,
-    deviceHash: 'device-b',
-  });
-
-  await assert.rejects(
-    () => loginUser(db, { email: 'appareils@exemple.com', password: STRONG_PASSWORD, deviceHash: 'device-c' }),
-    (error) => error instanceof AuthError && error.code === 'device_limit_reached'
-  );
-
-  const appareils = await db.execute(
-    `SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__')) AS n
-     FROM sessions WHERE user_id = ? AND expires_at_ms > ?`,
-    [inscription.userId, Date.now()]
-  );
-  assert.equal(Number(appareils.rows[0].n), MAX_ACTIVE_DEVICES);
-
-  // Déconnecter une session du premier appareil ne libère pas le device tant
-  // qu'une autre session de ce même appareil existe.
-  await revokeSession(db, premier.token);
-  await assert.rejects(
-    () => loginUser(db, { email: 'appareils@exemple.com', password: STRONG_PASSWORD, deviceHash: 'device-c' }),
-    (error) => error instanceof AuthError && error.code === 'device_limit_reached'
-  );
-
-  const actifs = await listActiveDevices(db, inscription.userId, memeAppareil.token);
-  assert.equal(actifs.length, MAX_ACTIVE_DEVICES);
-  assert.equal(actifs.filter((appareil) => appareil.current).length, 1);
-  assert.equal(actifs.some((appareil) => appareil.id === 'device-b' && !appareil.current), true);
-  await assert.rejects(
-    () => revokeDevice(db, inscription.userId, 'device-a', memeAppareil.token),
-    (error) => error instanceof AuthError && error.code === 'current_device'
-  );
-
-  // Le propriétaire déconnecte explicitement l'ancien appareil B : toutes ses
-  // sessions sont retirées, puis le troisième appareil peut être accepté.
-  assert.equal(await revokeDevice(db, inscription.userId, 'device-b', memeAppareil.token), 1);
-  assert.equal(await resolveSession(db, secondAppareil.token), null);
-  const troisième = await loginUser(db, {
-    email: 'appareils@exemple.com',
-    password: STRONG_PASSWORD,
-    deviceHash: 'device-c',
-  });
-  assert.ok(troisième.token);
-});
-
-test('une création de session sans identité d’appareil est refusée explicitement', async () => {
-  const db = await freshDb();
-  const inscription = await registerUser(db, {
-    email: 'sans-appareil@exemple.com',
-    displayName: 'Sans Appareil',
-    password: STRONG_PASSWORD,
-  });
-  await consumeEmailToken(db, inscription.verificationToken, 'verify_email');
-
-  await assert.rejects(
-    () => loginUser(db, { email: 'sans-appareil@exemple.com', password: STRONG_PASSWORD }),
-    (error) => error instanceof AuthError && error.code === 'invalid_input'
-  );
-  await assert.rejects(
-    () => createSession(db, inscription.userId),
-    (error) => error instanceof AuthError && error.code === 'invalid_input'
-  );
-  const sessions = await db.execute('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?', [inscription.userId]);
-  assert.equal(Number(sessions.rows[0].n), 0);
-});
-
-test('les connexions concurrentes ne créent jamais un troisième appareil', async () => {
-  const db = await freshDb();
-  const inscription = await registerUser(db, {
-    email: 'concurrence@exemple.com',
-    displayName: 'Concurrence',
-    password: STRONG_PASSWORD,
-  });
-  const tentatives = await Promise.allSettled(
-    ['device-1', 'device-2', 'device-3'].map((deviceHash) =>
-      createSession(db, inscription.userId, Date.now(), undefined, deviceHash)
-    )
-  );
-  assert.equal(tentatives.filter((resultat) => resultat.status === 'fulfilled').length, MAX_ACTIVE_DEVICES);
-  const refusees = tentatives.filter((resultat) => resultat.status === 'rejected');
-  assert.equal(refusees.length, 1);
-  assert.equal(refusees[0].reason instanceof AuthError, true);
-  assert.equal(refusees[0].reason.code, 'device_limit_reached');
-  const sessions = await db.execute(
-    `SELECT COUNT(DISTINCT device_hash) AS devices
-     FROM sessions WHERE user_id = ? AND expires_at_ms > ?`,
-    [inscription.userId, Date.now()]
-  );
-  assert.equal(Number(sessions.rows[0].devices), MAX_ACTIVE_DEVICES);
 });
 
 test('inscription : adresse déjà utilisée refusée sans révéler le mot de passe', async () => {
@@ -334,6 +175,43 @@ test('limitation de débit : troisième tentative bloquée dans la fenêtre', as
   assert.equal(later.allowed, true);
 });
 
+test('une session est groupée par contexte navigateur sans stocker le cookie en clair', async () => {
+  const db = await freshDb();
+  const registration = await registerUser(db, {
+    email: 'contexte@exemple.com',
+    displayName: 'Contexte Test',
+    password: STRONG_PASSWORD,
+  });
+  const now = 1_700_000_000_000;
+  const session = await createSession(db, registration.userId, now, undefined, {
+    deviceKey: 'cookie-de-contexte-test-12345678901234567890',
+    deviceName: 'Edge sur Windows',
+    browserName: 'Edge',
+    operatingSystem: 'Windows',
+  });
+  const stored = await db.execute(
+    'SELECT device_hash, device_name, browser_name, os_name, context_kind FROM sessions WHERE user_id = ?',
+    [registration.userId]
+  );
+  assert.equal(stored.rows[0].device_hash.length, 64);
+  assert.notEqual(stored.rows[0].device_hash, 'cookie-de-contexte-test-12345678901234567890');
+  assert.equal(stored.rows[0].device_name, 'Edge sur Windows');
+  assert.equal(stored.rows[0].browser_name, 'Edge');
+  assert.equal(stored.rows[0].os_name, 'Windows');
+  assert.equal(stored.rows[0].context_kind, 'browser');
+
+  assert.ok(await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS - 1));
+  assert.ok(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 2 - 2),
+    'une requête active renouvelle la fenêtre glissante'
+  );
+  assert.equal(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 3),
+    null,
+    'une session inactive dépasse la fenêtre depuis sa dernière activité'
+  );
+});
+
 test('session expirée refusée et supprimée', async () => {
   const db = await freshDb();
   const registration = await registerUser(db, {
@@ -343,7 +221,7 @@ test('session expirée refusée et supprimée', async () => {
   });
   await consumeEmailToken(db, registration.verificationToken, 'verify_email');
   const past = Date.now() - 40 * 24 * 60 * 60 * 1000;
-  const { token } = await createSession(db, registration.userId, past, 30 * 24 * 60 * 60 * 1000, 'device-test');
+  const { token } = await createSession(db, registration.userId, past, 30 * 24 * 60 * 60 * 1000);
   assert.equal(await resolveSession(db, token), null);
   const remaining = await db.execute('SELECT COUNT(*) AS c FROM sessions WHERE user_id = ?', [registration.userId]);
   assert.equal(Number(remaining.rows[0].c), 0);
@@ -357,11 +235,11 @@ test('suspension : un compte suspendu ne peut ni se connecter ni garder sa sessi
     password: STRONG_PASSWORD,
   });
   await consumeEmailToken(db, registration.verificationToken, 'verify_email');
-  const session = await loginUser(db, { deviceHash: 'test-device', email: 'suspendu@exemple.com', password: STRONG_PASSWORD });
+  const session = await loginUser(db, { email: 'suspendu@exemple.com', password: STRONG_PASSWORD });
   await db.execute({ sql: "UPDATE users SET status = 'suspended' WHERE id = ?", args: [registration.userId] });
   assert.equal(await resolveSession(db, session.token), null);
   await assert.rejects(
-    () => loginUser(db, { deviceHash: 'test-device', email: 'suspendu@exemple.com', password: STRONG_PASSWORD }),
+    () => loginUser(db, { email: 'suspendu@exemple.com', password: STRONG_PASSWORD }),
     (error) => error instanceof AuthError && error.code === 'account_suspended'
   );
 });
@@ -375,7 +253,7 @@ test('mot de passe oublié : lien à usage unique, anciennes sessions fermées, 
     password: STRONG_PASSWORD,
   });
   await consumeEmailToken(db, inscription.verificationToken, 'verify_email');
-  const session = await loginUser(db, { deviceHash: 'test-device', email, password: STRONG_PASSWORD });
+  const session = await loginUser(db, { email, password: STRONG_PASSWORD });
   assert.ok(await resolveSession(db, session.token));
 
   // Le lien est lu sans être consommé : la page doit connaître l'adresse et les
@@ -411,8 +289,8 @@ test('mot de passe oublié : lien à usage unique, anciennes sessions fermées, 
   await assert.rejects(() => consumeEmailToken(db, jeton, 'reset_password'));
 
   // L'ancien mot de passe ne passe plus ; la nouvelle clé dérivée, si.
-  await assert.rejects(() => loginUser(db, { deviceHash: 'test-device', email, password: STRONG_PASSWORD }));
-  const reconnecte = await loginUser(db, { deviceHash: 'test-device', email, verifier: nouveauVerifier });
+  await assert.rejects(() => loginUser(db, { email, password: STRONG_PASSWORD }));
+  const reconnecte = await loginUser(db, { email, verifier: nouveauVerifier });
   assert.equal(reconnecte.user.id, inscription.userId);
 });
 

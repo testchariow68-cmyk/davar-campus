@@ -27,10 +27,6 @@ if (mailerKind !== 'brevo' && mailerKind !== 'apps_script')
 const STAGING_HOST = 'davar-campus-staging-davar-academie.aws-eu-west-1.turso.io';
 const productionHost = (process.env.DAVAR_PRODUCTION_DB_HOST ?? '').trim();
 const STAGING_ORIGIN = 'https://davar-campus-next-staging-2026.davaracademie.workers.dev';
-// Nom public neutre du campus : le suffixe `davaracademie.workers.dev` reste
-// une adresse technique temporaire du compte Cloudflare, jamais la marque de
-// la plateforme globale. Il sera remplace par un domaine personnalise plus tard.
-const PRODUCTION_WORKER = 'campus-davar';
 
 /**
  * Origine publique, OBLIGATOIRE en production : c'est elle qui construit les
@@ -42,7 +38,7 @@ const PRODUCTION_WORKER = 'campus-davar';
 const publicOrigin = (process.env.DAVAR_PUBLIC_ORIGIN ?? '').trim();
 if (production && !/^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(publicOrigin))
   throw new Error(
-    `DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://${PRODUCTION_WORKER}.<votre-sous-domaine>.workers.dev).`
+    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev).'
   );
 
 if (target === 'production') {
@@ -59,7 +55,7 @@ if (target === 'production') {
 export default defineConfig({
   worker: defineWorker({
     // Un Worker DISTINCT par environnement : la production ne peut pas écraser la recette.
-    name: production ? PRODUCTION_WORKER : 'davar-campus-next-staging-2026',
+    name: production ? 'davar-campus-production-2026' : 'davar-campus-next-staging-2026',
     // Notre entrée : elle reprend le gestionnaire du cadre et y ajoute
     // `scheduled`, la fonction que Cloudflare appelle seule à l'heure dite.
     entrypoint: 'worker/entree.ts',
@@ -79,6 +75,11 @@ export default defineConfig({
       // Valeur non secrète et vérifiable : elle conditionne les refus de sécurité
       // (inscription sans e-mail, hôte Turso attendu, cookies sécurisés).
       APP_ENV: bindings.text(production ? 'production' : 'staging'),
+      // Même la limite edge non secrète doit être une liaison explicite : sinon
+      // le Worker retomberait silencieusement sur une valeur différente du code.
+      EDGE_SENSITIVE_REQUESTS_PER_MINUTE: bindings.text(
+        (process.env.DAVAR_EDGE_SENSITIVE_REQUESTS_PER_MINUTE ?? '60').trim() || '60'
+      ),
       TURSO_EXPECTED_HOST: bindings.text(production ? productionHost : STAGING_HOST),
       // Dérivation côté client : le navigateur paie le coût CPU (PBKDF2 600 000
       // itérations) et le Worker ne fait qu'une vérification bon marché (~2,6 ms),
@@ -110,18 +111,6 @@ export default defineConfig({
       FEDAPAY_API_KEY: bindings.secret(),
       FEDAPAY_PUBLIC_KEY: bindings.secret(),
       FEDAPAY_WEBHOOK_SECRET: bindings.secret(),
-      // Rate limits mémoire avant Turso/fournisseur : aucun Durable Object,
-      // aucune écriture de compteur. Les seuils sont des réglages non secrets.
-      EDGE_AUTH_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_AUTH_REQUESTS_PER_MINUTE ?? '60').trim() || '60'),
-      EDGE_PAYMENT_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_PAYMENT_REQUESTS_PER_MINUTE ?? '30').trim() || '30'),
-      EDGE_AI_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_AI_REQUESTS_PER_MINUTE ?? '20').trim() || '20'),
-      EDGE_STAFF_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_STAFF_REQUESTS_PER_MINUTE ?? '120').trim() || '120'),
-      EDGE_WEBHOOK_REQUESTS_PER_MINUTE: bindings.text((process.env.EDGE_WEBHOOK_REQUESTS_PER_MINUTE ?? '30').trim() || '30'),
-      // Optionnel : assertion Cloudflare Access sur le seul périmètre staff.
-      // Valeurs vides = aucun Access applicatif requis ; les étudiants ne sont
-      // jamais concernés. Si une seule valeur est posée, le proxy refuse fermé.
-      CF_ACCESS_TEAM_DOMAIN: bindings.text((process.env.CF_ACCESS_TEAM_DOMAIN ?? '').trim()),
-      CF_ACCESS_AUD: bindings.text((process.env.CF_ACCESS_AUD ?? '').trim()),
       // Coût de la vérification serveur, rendu explicite (défaut du code : 10 000).
       AUTH_VERIFIER_ITERATIONS: bindings.text('10000'),
       // Chariow : identifiants du Pulse et de la boutique. Sans eux, le webhook

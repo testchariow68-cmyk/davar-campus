@@ -332,10 +332,8 @@ export async function toutesConversations(
     supportStaffId?: string;
     /** Un staff qui n'a pas le rôle Support ne voit pas les fils Support. */
     exclureSupport?: boolean;
-    /** Un staff Support sans rôle de conversation étudiante ne voit pas l'IA/Coach. */
+    /** Un staff Support pur ne voit pas les conversations IA/Coach. */
     supportUniquement?: boolean;
-    /** Périmètre nominatif d'un coach, correcteur ou assistant. */
-    studentIds?: string[];
   } = {}
 ): Promise<ConversationAvecContexte[]> {
   await affecterConversationsSupportSansAffectation(db);
@@ -356,16 +354,8 @@ export async function toutesConversations(
       : options.exclureSupport
         ? `AND c.mode <> 'support'`
         : '';
-  const studentFilter = options.studentIds === undefined
-    ? ''
-    : options.studentIds.length
-      ? options.supportStaffId && !options.supportUniquement
-        ? `AND (c.mode = 'support' OR c.user_id IN (${options.studentIds.map(() => '?').join(',')}))`
-        : `AND c.user_id IN (${options.studentIds.map(() => '?').join(',')})`
-      : 'AND 1 = 0';
   const args: unknown[] = [];
   if (options.supportStaffId && (options.supportUniquement || !options.exclureSupport)) args.push(options.supportStaffId);
-  if (options.studentIds?.length) args.push(...options.studentIds);
   args.push(Math.min(Math.max(options.limite ?? 80, 1), 300));
   const lignes = await db.execute({
     sql: `SELECT c.id, c.user_id, c.training_id, c.module_id, c.mode, c.resolved, c.ai_validated,
@@ -381,7 +371,7 @@ export async function toutesConversations(
           LEFT JOIN users su ON su.id = c.support_staff_id
           LEFT JOIN trainings t ON t.id = c.training_id
           LEFT JOIN course_modules m ON m.id = c.module_id
-          WHERE 1 = 1 ${filtre} ${supportFilter} ${studentFilter}
+          WHERE 1 = 1 ${filtre} ${supportFilter}
           ORDER BY c.updated_at_ms DESC LIMIT ?`,
     args,
   });
@@ -416,19 +406,10 @@ export async function ficheConversation(
     supportStaffId?: string;
     /** Les autres rôles ne voient pas les discussions directes. */
     exclureSupport?: boolean;
-    /** Un Support sans rôle de conversation étudiante ne voit que ses fils directs. */
+    /** Un Support sans autre rôle ne voit que ses fils directs. */
     supportUniquement?: boolean;
-    /** Périmètre nominatif d'un coach, correcteur ou assistant. */
-    studentIds?: string[];
   } = {}
 ): Promise<ConversationAvecContexte | null> {
-  const studentFilter = options.studentIds === undefined
-    ? ''
-    : options.studentIds.length
-      ? options.supportStaffId && !options.supportUniquement
-        ? `AND (c.mode = 'support' OR c.user_id IN (${options.studentIds.map(() => '?').join(',')}))`
-        : `AND c.user_id IN (${options.studentIds.map(() => '?').join(',')})`
-      : 'AND 1 = 0';
   const supportFilter = options.supportUniquement
     ? options.supportStaffId
       ? 'AND c.mode = \'support\' AND c.support_staff_id = ?'
@@ -440,7 +421,6 @@ export async function ficheConversation(
         : '';
   const args: unknown[] = [conversationId];
   if (options.supportStaffId && (options.supportUniquement || !options.exclureSupport)) args.push(options.supportStaffId);
-  if (options.studentIds?.length) args.push(...options.studentIds);
 
   await affecterConversationsSupportSansAffectation(db);
   const lignes = await db.execute({
@@ -456,7 +436,7 @@ export async function ficheConversation(
           LEFT JOIN users su ON su.id = c.support_staff_id
           LEFT JOIN trainings t ON t.id = c.training_id
           LEFT JOIN course_modules m ON m.id = c.module_id
-          WHERE c.id = ? ${supportFilter} ${studentFilter}
+          WHERE c.id = ? ${supportFilter}
           LIMIT 1`,
     args,
   });
@@ -512,29 +492,18 @@ export async function marquerResolue(db: Db, conversationId: string, maintenant 
 }
 
 /** Combien de conversations attendent une intervention humaine ? */
-export async function compterEnAttente(
-  db: Db,
-  options: { studentIds?: string[] } = {}
-): Promise<{ coach: number; iaNonValidee: number }> {
-  const studentFilter = options.studentIds === undefined
-    ? ''
-    : options.studentIds.length
-      ? `AND c.user_id IN (${options.studentIds.map(() => '?').join(',')})`
-      : 'AND 1 = 0';
-  const args = options.studentIds ?? [];
-  const coach = await db.execute({
-    sql: `SELECT COUNT(*) AS n FROM conversations c
-     WHERE c.mode = 'coach' AND c.resolved = 0 ${studentFilter}
+export async function compterEnAttente(db: Db): Promise<{ coach: number; iaNonValidee: number }> {
+  const coach = await db.execute(
+    `SELECT COUNT(*) AS n FROM conversations c
+     WHERE c.mode = 'coach' AND c.resolved = 0
        AND EXISTS (SELECT 1 FROM conversation_messages cm WHERE cm.conversation_id = c.id AND cm.author = 'student')
-       AND NOT EXISTS (SELECT 1 FROM conversation_messages cm WHERE cm.conversation_id = c.id AND cm.author = 'coach')`,
-    args,
-  });
-  const ia = await db.execute({
-    sql: `SELECT COUNT(*) AS n FROM conversations c
-     WHERE c.mode = 'ai' AND c.resolved = 0 AND c.ai_validated = 0 ${studentFilter}
-       AND EXISTS (SELECT 1 FROM conversation_messages cm WHERE cm.conversation_id = c.id AND cm.author = 'ai')`,
-    args,
-  });
+       AND NOT EXISTS (SELECT 1 FROM conversation_messages cm WHERE cm.conversation_id = c.id AND cm.author = 'coach')`
+  );
+  const ia = await db.execute(
+    `SELECT COUNT(*) AS n FROM conversations c
+     WHERE c.mode = 'ai' AND c.resolved = 0 AND c.ai_validated = 0
+       AND EXISTS (SELECT 1 FROM conversation_messages cm WHERE cm.conversation_id = c.id AND cm.author = 'ai')`
+  );
   return { coach: entier(coach.rows[0]?.n) ?? 0, iaNonValidee: entier(ia.rows[0]?.n) ?? 0 };
 }
 

@@ -47,15 +47,19 @@ Points à préciser au moment de l'implémentation :
 
 ### Limiter un compte à deux appareils
 
-**Statut : exigence immédiate, dès maintenant.**
+**Statut : cible métier maintenue, mécanisme de rattachement à confirmer.**
 
-Le Campus doit limiter à **deux appareils maximum par compte**. Cette règle ne doit pas
-être classée parmi les idées reportées.
+Le Campus peut viser **deux appareils de confiance maximum par compte**, mais un navigateur
+Web ne sait pas prouver qu'Edge, Chrome et une PWA appartiennent au même matériel. La
+Les migrations 036 et 038, ainsi que l'écran Paramètres, listent donc les contextes
+navigateur/profil et permettent leur révocation sans bloquer un étudiant sur un
+comptage incertain. La migration 037 historique est conservée dans le manifeste pour
+ne jamais réécrire un schéma de production déjà vérifié.
 
-La future fonction d'ajout par QR devra respecter cette limite : elle ne pourra pas créer
-un troisième appareil actif. La politique exacte de remplacement/révocation sera définie
-avec le parcours de gestion des appareils, mais le plafond de deux appareils s'applique
-dès maintenant.
+La future fonction d'ajout par QR ou de passkey devra fournir le rattachement explicite,
+la durée du code, la révocation et une règle de remplacement avant qu'un plafond dur soit
+activé. Aucun cookie, User-Agent ou fingerprint probabiliste ne doit être présenté comme
+une preuve matérielle.
 
 ## Journal d'ajout
 

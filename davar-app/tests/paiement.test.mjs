@@ -3,7 +3,7 @@
  * Aucun appel réseau ni secret marchand réel : les assertions portent sur
  * l'intention serveur, le compte invité et l'idempotence du webhook.
  */
-import test, { after } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
@@ -40,23 +40,15 @@ async function baseFraiche() {
 }
 
 const MONTANT = 45_000;
-const FEDAPAY_ENV_KEYS = ['FEDAPAY_ENVIRONMENT', 'FEDAPAY_API_KEY', 'FEDAPAY_PUBLIC_KEY', 'FEDAPAY_WEBHOOK_SECRET'];
-const FEDAPAY_ENV_ORIGINALS = Object.fromEntries(FEDAPAY_ENV_KEYS.map((key) => [key, process.env[key]]));
-for (const key of FEDAPAY_ENV_KEYS) delete process.env[key];
-
-after(() => {
-  for (const key of FEDAPAY_ENV_KEYS) {
-    if (FEDAPAY_ENV_ORIGINALS[key] === undefined) delete process.env[key];
-    else process.env[key] = FEDAPAY_ENV_ORIGINALS[key];
-  }
-});
 
 async function configurerPaiement(db) {
-  process.env.FEDAPAY_ENVIRONMENT = 'sandbox';
-  process.env.FEDAPAY_API_KEY = 'sk_sandbox_test';
-  process.env.FEDAPAY_PUBLIC_KEY = 'pk_sandbox_test';
-  process.env.FEDAPAY_WEBHOOK_SECRET = 'wh_test_secret';
-  await ecrireReglages(db, { 'paiement.fedapay.actif': '1' });
+  await ecrireReglages(db, {
+    'paiement.fedapay.actif': '1',
+    'paiement.fedapay.environnement': 'sandbox',
+    'paiement.fedapay.cle': 'sk_sandbox_test',
+    'paiement.fedapay.publique': 'pk_sandbox_test',
+    'paiement.fedapay.webhook': 'wh_test_secret',
+  });
 }
 
 test('paiement FedaPay confirmé : la formation est attribuée et annoncée', async () => {
@@ -207,25 +199,26 @@ test('la voie FedaPay exige activation, API, clé publique et secret webhook', a
   assert.equal(await voiePaiement(db), 'fedapay');
 });
 
-test('les secrets FedaPay ne sont ni écrits dans Turso ni renvoyés aux réglages client', async () => {
-  for (const key of FEDAPAY_ENV_KEYS) delete process.env[key];
+test('les secrets FedaPay ne ressortent jamais dans les réglages client et un blanc ne les efface pas', async () => {
   const { db } = await baseFraiche();
-  const ecrites = await ecrireReglages(db, {
-    'paiement.fedapay.actif': '1',
+  await ecrireReglages(db, {
     'paiement.fedapay.cle': 'sk_sandbox_test',
     'paiement.fedapay.publique': 'pk_sandbox_test',
     'paiement.fedapay.webhook': 'wh_test_secret',
   });
-  assert.equal(ecrites, 1, 'seul le drapeau d’activation est un réglage applicatif');
-  assert.equal(await voiePaiement(db), null, 'les valeurs éventuellement anciennes de Turso ne branchent pas FedaPay');
-  const reglages = await lireReglages(db);
-  assert.equal(reglages['paiement.fedapay.cle'], '');
-  assert.equal(reglages['paiement.fedapay.publique'], '');
-  assert.equal(reglages['paiement.fedapay.webhook'], '');
-  const publics = reglagesSansSecrets(reglages);
+  const publics = reglagesSansSecrets(await lireReglages(db));
   assert.equal(publics['paiement.fedapay.cle'], undefined);
   assert.equal(publics['paiement.fedapay.publique'], undefined);
   assert.equal(publics['paiement.fedapay.webhook'], undefined);
+  await ecrireReglages(db, {
+    'paiement.fedapay.cle': '',
+    'paiement.fedapay.publique': '',
+    'paiement.fedapay.webhook': '',
+  });
+  const conserves = await lireReglages(db);
+  assert.equal(conserves['paiement.fedapay.cle'], 'sk_sandbox_test');
+  assert.equal(conserves['paiement.fedapay.publique'], 'pk_sandbox_test');
+  assert.equal(conserves['paiement.fedapay.webhook'], 'wh_test_secret');
 });
 
 test('la signature FedaPay vérifie le corps brut et la fenêtre de temps', async () => {

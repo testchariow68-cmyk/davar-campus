@@ -1,4 +1,4 @@
-import { verrouEcriture, verrouProprietaire } from '@/lib/server/direction-access';
+import { verrouProprietaire } from '@/lib/server/direction-access';
 import { jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import { enregistrerEvenement, type ActionJournal } from '@/lib/server/journal';
@@ -15,27 +15,20 @@ import {
 } from '@/lib/server/direction';
 import { creerInvitation, listerInvitations, revoquerInvitation } from '@/lib/server/invitations';
 import { annulerTransfert, initierTransfert, transfertEnAttente } from '@/lib/server/transfert';
-import { affecterEtudiantAStaff, retirerEtudiantDeStaff } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 
 /** Équipe, invitations, transfert de propriété, et purge du contenu d'essai. */
 export async function POST(request: Request) {
   await trackApiRequest();
+  const verrou = await verrouProprietaire(request);
+  if (!verrou.ok) return verrou.reponse;
+  const { db, reel } = verrou.session;
+
   const body = await readJsonBody(request);
   const action = typeof body?.action === 'string' ? body.action : '';
   const email = typeof body?.email === 'string' ? body.email : '';
   const formation = typeof body?.formation === 'string' ? body.formation : '';
-
-  // Le Manager a un droit d’exploitation limité sur les étudiants : il peut
-  // suspendre/réactiver un compte et retirer un accès offert par la direction.
-  // Le Super Administrateur peut retirer n’importe quel accès d’apprentissage,
-  // sans effacer la vente vérifiée qui reste la pièce comptable.
-  const verrou = action === 'revoke-access' || action === 'set-status'
-    ? await verrouEcriture(request, 'gerer-etudiants')
-    : await verrouProprietaire(request);
-  if (!verrou.ok) return verrou.reponse;
-  const { db, reel } = verrou.session;
 
   try {
     let resultat: Resultat;
@@ -47,7 +40,7 @@ export async function POST(request: Request) {
         resultat = await accorderAcces(db, email, formation);
         break;
       case 'revoke-access':
-        resultat = await retirerAcces(db, email, formation, { autoriserAchat: reel.role === 'admin' });
+        resultat = await retirerAcces(db, email, formation);
         break;
       case 'roles-equipe': {
         const attribution = await definirRolesEquipe(db, email, String(body?.roles ?? ''));
@@ -87,33 +80,6 @@ export async function POST(request: Request) {
       case 'purge-content':
         resultat = await purgerContenu(db, String(body?.confirmation ?? ''));
         break;
-      case 'affecter-etudiant': {
-        const affectation = await affecterEtudiantAStaff(
-          db,
-          typeof body?.staffId === 'string' ? body.staffId : '',
-          typeof body?.studentId === 'string' ? body.studentId : '',
-          reel.id,
-        );
-        if (!affectation.ok) return jsonNoStore({ ok: false, erreur: affectation.erreur }, 400);
-        await enregistrerEvenement(db, {
-          actorId: reel.id,
-          action: 'affectation-etudiant',
-          detail: `${String(body?.staffId ?? '')} · ${String(body?.studentId ?? '')}`,
-        });
-        return jsonNoStore({ ok: true, message: 'Étudiant affecté à ce membre du staff.' });
-      }
-      case 'retirer-affectation': {
-        const staffId = typeof body?.staffId === 'string' ? body.staffId : '';
-        const studentId = typeof body?.studentId === 'string' ? body.studentId : '';
-        if (!staffId || !studentId) return jsonNoStore({ ok: false, erreur: 'affectation_invalide' }, 400);
-        await retirerEtudiantDeStaff(db, staffId, studentId);
-        await enregistrerEvenement(db, {
-          actorId: reel.id,
-          action: 'affectation-etudiant',
-          detail: `${staffId} · ${studentId} · retrait`,
-        });
-        return jsonNoStore({ ok: true, message: 'Affectation retirée.' });
-      }
 
       case 'inviter': {
         const kind = body?.kind === 'student_grace' ? 'student_grace' : 'staff';

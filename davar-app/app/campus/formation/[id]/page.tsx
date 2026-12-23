@@ -234,13 +234,11 @@ export default async function FormationPage({
           );
         })()}
 
-        {coursOuvert && (
-          <SupportFab
-            whatsapp={reglages['support.whatsapp']}
-            telephone={reglages['support.phone']}
-            courriel={reglages['support.email']}
-          />
-        )}
+        <SupportFab
+          whatsapp={reglages['support.whatsapp']}
+          telephone={reglages['support.phone']}
+          courriel={reglages['support.email']}
+        />
       </div>
     );
   }
@@ -374,6 +372,7 @@ export default async function FormationPage({
           <Icon nom="chevR" taille={14} />
         </Link>
       ))}
+
     </div>
   );
 }

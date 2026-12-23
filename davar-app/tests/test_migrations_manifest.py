@@ -50,6 +50,16 @@ class MigrationsManifestTest(unittest.TestCase):
         files = sorted(p.name for p in (ROOT / 'turso' / 'migrations').glob('*.sqlite.sql'))
         self.assertEqual([entry['file'] for entry in manifest_entries()], files)
 
+    def test_historical_production_versions_are_preserved_before_new_context_fields(self):
+        entries = manifest_entries()
+        self.assertEqual(entries[35]['version'], 36)
+        self.assertEqual(entries[35]['file'], '036_limite_appareils.sqlite.sql')
+        self.assertEqual(entries[35]['sha256'], 'dc6eda214cc933190ea75e928b874b03aa8d9991d5a78592fa6cad85c0feed68')
+        self.assertEqual(entries[36]['version'], 37)
+        self.assertEqual(entries[36]['file'], '037_affectations_staff.sqlite.sql')
+        self.assertEqual(entries[37]['version'], 38)
+        self.assertEqual(entries[37]['file'], '038_sessions_contexte_navigation.sqlite.sql')
+
     def test_manifest_hashes_and_ddl_counts_match_files(self):
         for entry in manifest_entries():
             path = ROOT / 'turso' / 'migrations' / entry['file']

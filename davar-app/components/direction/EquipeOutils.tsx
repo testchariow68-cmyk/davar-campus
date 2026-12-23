@@ -16,9 +16,6 @@ type MembreVue = {
   derniereConnexionMs: number | null;
 };
 
-type EtudiantVue = { id: string; nom: string; email: string };
-type AffectationVue = { staffId: string; staffNom: string; studentId: string; studentNom: string };
-
 const LIBELLES: Record<string, string> = { admin: 'Propriétaire', staff: 'Membre du staff', student: 'Étudiant' };
 
 /** Les sept rôles du prototype, et ce que chacun ouvre — écrit noir sur blanc. */
@@ -47,33 +44,12 @@ function rolesDe(valeur: string): string[] {
  * Nommer son équipe. Règle du projet : le propriétaire est unique.
  * Élever un second administrateur est refusé ; rétrograder le dernier est refusé aussi.
  */
-export function EquipeOutils({
-  equipe,
-  suggestions,
-  etudiants,
-  affectations,
-  estProprietaire,
-}: {
-  equipe: MembreVue[];
-  suggestions: { email: string; nom: string }[];
-  etudiants: EtudiantVue[];
-  affectations: AffectationVue[];
-  estProprietaire: boolean;
-}) {
+export function EquipeOutils({ equipe, suggestions }: { equipe: MembreVue[]; suggestions: { email: string; nom: string }[] }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('staff');
   const [bilan, setBilan] = useState<{ ok: boolean; texte: string } | null>(null);
   const [enCours, setEnCours] = useState(false);
-  const staffDisponibles = equipe.filter(
-    (membre) =>
-      membre.role === 'staff' &&
-      membre.statut === 'active' &&
-      !membre.estTest &&
-      rolesDe(membre.roles).some((role) => role === 'coach' || role === 'correcteur' || role === 'assistant')
-  );
-  const [staffAffecte, setStaffAffecte] = useState(staffDisponibles[0]?.id ?? '');
-  const [etudiantAffecte, setEtudiantAffecte] = useState('');
 
   async function agir(corps: Record<string, unknown>) {
     setEnCours(true);
@@ -193,66 +169,6 @@ export function EquipeOutils({
           Chaque membre du staff ne voit que les écrans de ses rôles — c&apos;est la règle du projet. Sans aucun rôle, une
           personne ne voit que sa vue d&apos;ensemble. Les rôles se posent et se retirent d&apos;un clic ci-dessus.
         </span>
-      </div>
-
-      <div className="card card-pad mb16">
-        <h4 className="mb8">Périmètres étudiants</h4>
-        <p className="small muted mb16">
-          Un coach, un assistant pédagogique ou un correcteur ne reçoit aucune fiche par défaut : affectez ici les
-          étudiants dont il est responsable. Le serveur applique cette liste aux pages, aux conversations et aux décisions.
-          {!estProprietaire && ' Seul le Super Administrateur peut modifier ces affectations.'}
-        </p>
-        {staffDisponibles.length === 0 || etudiants.length === 0 ? (
-          <p className="small muted">Créez d&apos;abord un membre du staff pédagogique actif et un compte étudiant réel.</p>
-        ) : (
-          <>
-            <div className="grid g3" style={{ gap: 12 }}>
-              <label className="field" style={{ marginBottom: 8 }}>
-                <span>Membre</span>
-                <select className="inp" value={staffAffecte} onChange={(e) => setStaffAffecte(e.target.value)}>
-                  {staffDisponibles.map((membre) => <option key={membre.id} value={membre.id}>{membre.nom} · {membre.email}</option>)}
-                </select>
-              </label>
-              <label className="field" style={{ marginBottom: 8 }}>
-                <span>Étudiant</span>
-                <select className="inp" value={etudiantAffecte} onChange={(e) => setEtudiantAffecte(e.target.value)}>
-                  <option value="">Choisir un étudiant</option>
-                  {etudiants.map((etudiant) => <option key={etudiant.id} value={etudiant.id}>{etudiant.nom} · {etudiant.email}</option>)}
-                </select>
-              </label>
-              <div className="field" style={{ justifyContent: 'end' }}>
-                <span aria-hidden="true">&nbsp;</span>
-                <button
-                  className="btn btn-primary"
-                  disabled={!estProprietaire || enCours || !staffAffecte || !etudiantAffecte}
-                  onClick={() => agir({ action: 'affecter-etudiant', staffId: staffAffecte, studentId: etudiantAffecte })}
-                >
-                  Affecter l&apos;étudiant
-                </button>
-              </div>
-            </div>
-            {affectations.length > 0 && (
-              <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                {affectations.map((affectation) => (
-                  <span className="badge b-violet" key={`${affectation.staffId}-${affectation.studentId}`}>
-                    {affectation.staffNom} → {affectation.studentNom}
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Retirer ${affectation.studentNom}`}
-                      title="Retirer l’affectation"
-                      disabled={!estProprietaire || enCours}
-                      onClick={() => agir({ action: 'retirer-affectation', staffId: affectation.staffId, studentId: affectation.studentId })}
-                      style={{ marginLeft: 5 }}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </>
-        )}
       </div>
 
       <div className="card card-pad">

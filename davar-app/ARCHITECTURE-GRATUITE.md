@@ -82,7 +82,7 @@ sont statiques : **gratuits et illimités**, hors décompte.
 | Requêtes dynamiques Cloudflare | 3 000 × 12 = **36 000** | ~1,08 M | 100 000/jour | **36 %** |
 | Lignes **écrites** Turso | progression 24 000 + compteurs ~1 800 + sessions ~3 000 ≈ **29 000** | ~0,87 M | 10 M/mois | **9 %** |
 | Lignes **lues** Turso | 3 000 × 12 × 10 ≈ **360 000** | ~10,8 M | 500 M/mois | **2 %** |
-| Opérations de hachage | ~1 500 (connexions réparties, sessions persistantes renouvelées à l’usage) | ~45 000 | plafond 3 000/jour = 90 000/mois | **50 %** |
+| Opérations de hachage | ~1 500 (connexions réparties, sessions de 30 jours) | ~45 000 | plafond 3 000/jour = 90 000/mois | **50 %** |
 | E-mails transactionnels | vérifications et réinitialisations seulement : ~150 | ~4 500 | 300/jour ≈ 9 000/mois | **50 %** |
 
 **Lecture :** à 3 000 étudiants actifs, la base et le site tournent à moins de

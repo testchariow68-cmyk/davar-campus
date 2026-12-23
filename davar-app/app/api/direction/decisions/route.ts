@@ -6,7 +6,6 @@ import { deciderDevoir } from '@/lib/server/pedagogie';
 import { deciderCertificat } from '@/lib/server/certificats';
 import { mettreEnAvant } from '@/lib/server/avis';
 import { notifier } from '@/lib/server/notifications';
-import { etudiantAutorisePourStaff, lireRoles } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,14 +44,6 @@ export async function POST(request: Request) {
 
   try {
     if (action === 'devoir') {
-      const devoir = await db.execute({ sql: 'SELECT user_id FROM submissions WHERE id = ?', args: [id] });
-      const etudiant = typeof devoir.rows[0]?.user_id === 'string' ? devoir.rows[0].user_id : '';
-      if (!etudiant) return jsonNoStore({ error: 'introuvable' }, 404);
-      if (reel.role === 'staff') {
-        const roles = await lireRoles(db, reel.id);
-        const autorise = await etudiantAutorisePourStaff(db, reel.id, etudiant, roles);
-        if (!autorise) return jsonNoStore({ error: 'etudiant_hors_perimetre' }, 403);
-      }
       const decision = body?.decision === 'approved' ? 'approved' : 'refused';
       const resultat = await deciderDevoir(db, { submissionId: id, decision, feedback: motif, decideur: reel.id }, maintenant);
       if (!resultat.ok) {
@@ -61,6 +52,8 @@ export async function POST(request: Request) {
           400
         );
       }
+      const devoir = await db.execute({ sql: 'SELECT user_id FROM submissions WHERE id = ?', args: [id] });
+      const etudiant = typeof devoir.rows[0]?.user_id === 'string' ? devoir.rows[0].user_id : '';
       if (etudiant) {
         await notifier(
           db,

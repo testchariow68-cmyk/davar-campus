@@ -12,24 +12,18 @@ Ce document tient en deux scripts. Tout se fait dans la fenêtre PowerShell,
 
 ## 1. Le bouton « Maj » — `MAJ.ps1`
 
-Télécharge la dernière version depuis GitHub et ajoute ou actualise les fichiers
-du projet, **sans remettre le dossier à zéro** :
+Télécharge la dernière version depuis GitHub et remplace les fichiers,
+**en préservant ce qui est à vous** :
 
 | Préservé | Pourquoi |
 |---|---|
 | `.env.local` | toutes vos valeurs — le fichier le plus précieux |
 | `dev-data\` | votre base locale de travail |
 | `node_modules\` | pour ne pas tout retélécharger |
-| fichiers locaux supplémentaires | ils ne sont pas supprimés par la mise à jour |
 
 Une copie de secours de votre `.env.local` est faite à chaque fois
-(`.env.local.sauvegarde-<date>`). Les fichiers du projet qui portent le même
-nom que ceux publiés sont actualisés ; les fichiers locaux absents de la
-nouvelle archive restent en place. Les tests tournent à la fin : s'ils
+(`.env.local.sauvegarde-<date>`). Les tests tournent à la fin : s'ils
 échouent, le script s'arrête et vous dit de ne pas déployer.
-
-**Cette commande ne touche jamais Turso, Cloudflare, les paiements ni les
-secrets. Elle met uniquement à jour le dossier local.**
 
 ```powershell
 .\scripts\MAJ.ps1
@@ -74,7 +68,7 @@ droite). Il est mémorisé dans `.deploy-local.json`, qui n'est jamais publié.
 1. Verification   →  doit être vert
 2. Schema         →  inspection d'abord
    Schema -Appliquer  →  tapez : APPLIQUER DAVAR PRODUCTION
-3. Deploiement    →  publié sur https://campus-davar.<sous-domaine>.workers.dev
+3. Deploiement    →  publié sur https://davar-campus-production-2026.<sous-domaine>.workers.dev
 4. Secrets        →  vos clés partent, chiffrées
 5. Recette        →  copiez-moi la sortie
 ```
@@ -115,7 +109,7 @@ Le Worker publié, il reste **une seule chose à brancher** : le Pulse Chariow.
 Son URL devient connue :
 
 ```
-https://campus-davar.<votre-sous-domaine>.workers.dev/api/chariow/pulse
+https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev/api/chariow/pulse
 ```
 
 À coller dans Chariow → Automatisations → Pulses. Puis les quatre valeurs

@@ -13,7 +13,7 @@ import { currentSession } from '@/lib/server/auth';
 import { libellesDesRoles, lireRoles, sectionsPour } from '@/lib/server/equipe';
 import { listerComptesTest, peutTesterUneVue } from '@/lib/server/vue-test';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
-import { vuePilotage, vuePilotageStaff } from '@/lib/server/direction';
+import { vuePilotage } from '@/lib/server/direction';
 import { annoncesDepuisReglages, annonceViseLUtilisateur, plateformesNonSuivies } from '@/lib/server/social';
 import { lireReglages } from '@/lib/server/settings';
 
@@ -92,14 +92,10 @@ function groupesPour(sections: string[], copies: number, questions: number): Sid
 export default async function DirectionLayout({ children }: { children: React.ReactNode }) {
   const session = await currentSession();
   if (!session) redirect('/connexion');
-  // Une personne étudiante ne doit pas pouvoir rester dans la coquille
-  // Direction par simple accès direct à l'URL. La vue test du propriétaire est
-  // la seule exception explicite : elle permet de regarder un campus étudiant.
-  if (session.reel.role === 'student' && !session.vueTest) redirect('/campus');
 
   const affiche = session.user;
-  const estProprietaire = session.reel.role === 'admin';
-  const estMembre = session.reel.role === 'staff';
+  const estProprietaire = affiche.role === 'admin';
+  const estMembre = affiche.role === 'staff';
   if (!estProprietaire && !estMembre && !session.vueTest) {
     return (
       <div className="container" style={{ paddingTop: 40, paddingBottom: 56, maxWidth: 720 }}>
@@ -118,13 +114,11 @@ export default async function DirectionLayout({ children }: { children: React.Re
     );
   }
 
-  const roles = estProprietaire ? [] : await lireRoles(session.db, session.reel.id);
+  const roles = estProprietaire ? [] : await lireRoles(session.db, affiche.id);
   const sections = estProprietaire
     ? GROUPES.flatMap(([, items]) => items.map(([section]) => section))
     : sectionsPour(roles);
-  const vue = estProprietaire
-    ? await vuePilotage(session.db)
-    : await vuePilotageStaff(session.db, session.reel.id, roles);
+  const vue = await vuePilotage(session.db);
   const groupes = groupesPour(sections, vue.copiesEnAttente, vue.questionsCoach);
 
   const vuesTest =

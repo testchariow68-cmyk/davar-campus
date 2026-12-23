@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { ConversationsSupervision } from '@/components/direction/ConversationsSupervision';
 import { sessionSection } from '@/lib/server/direction-access';
 import { compterEnAttente, toutesConversations } from '@/lib/server/echanges';
-import { etudiantsAutorisesPourStaff, lireRoles } from '@/lib/server/equipe';
+import { lireRoles } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conversations — Direction' };
@@ -14,21 +14,15 @@ export default async function ConversationsPage() {
 
   const roles = proprietaire.reel.role === 'staff' ? await lireRoles(proprietaire.db, proprietaire.reel.id) : [];
   const support = roles.includes('support');
-  const conversationEtudiante = roles.some((role) => role === 'coach' || role === 'correcteur');
-  const supportUniquement = support && !roles.includes('manager') && !conversationEtudiante;
-  const studentIds = proprietaire.reel.role === 'staff' && !roles.includes('manager') && conversationEtudiante
-    ? await etudiantsAutorisesPourStaff(proprietaire.db, proprietaire.reel.id, roles)
-    : undefined;
-  const options = {
-    limite: 80,
-    supportStaffId: support && !roles.includes('manager') ? proprietaire.reel.id : undefined,
-    supportUniquement,
-    exclureSupport: proprietaire.reel.role === 'staff' && !support && !roles.includes('manager'),
-    studentIds,
-  };
+  const supportUniquement = support && roles.length === 1;
   const [fils, attente] = await Promise.all([
-    toutesConversations(proprietaire.db, options),
-    compterEnAttente(proprietaire.db, { studentIds: supportUniquement ? [] : studentIds }),
+    toutesConversations(proprietaire.db, {
+      limite: 80,
+      supportStaffId: support ? proprietaire.reel.id : undefined,
+      supportUniquement,
+      exclureSupport: proprietaire.reel.role === 'staff' && !support && !roles.includes('manager'),
+    }),
+    compterEnAttente(proprietaire.db),
   ]);
 
   return (

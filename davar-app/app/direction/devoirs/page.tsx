@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 import { DecisionsListe } from '@/components/direction/DecisionsListe';
 import { sessionSection } from '@/lib/server/direction-access';
 import { devoirsEnAttente } from '@/lib/server/pedagogie';
-import { etudiantsAutorisesPourStaff, lireRoles } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Évaluations — Direction' };
@@ -15,11 +14,7 @@ function quand(atMs: number): string {
 export default async function DevoirsPage() {
   const proprietaire = await sessionSection('devoirs');
   if (!proprietaire) redirect('/direction');
-  const roles = proprietaire.reel.role === 'staff' ? await lireRoles(proprietaire.db, proprietaire.reel.id) : [];
-  const studentIds = proprietaire.reel.role === 'staff'
-    ? await etudiantsAutorisesPourStaff(proprietaire.db, proprietaire.reel.id, roles)
-    : undefined;
-  const devoirs = await devoirsEnAttente(proprietaire.db, 60, { studentIds });
+  const devoirs = await devoirsEnAttente(proprietaire.db);
 
   return (
     <>

@@ -108,17 +108,13 @@ export const SECTIONS_PAR_ROLE: Record<RoleEquipe, SectionDirection[]> = {
   ],
 };
 
-/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture).
- * `gerer-etudiants` couvre uniquement la suspension/réactivation et le retrait
- * d'un accès offert par la direction ; les achats vérifiés restent intouchables.
- */
+/** Ce qu'un rôle peut ÉCRIRE (le reste de son périmètre est en lecture). */
 export type Ecriture =
   | 'repondre-conversation'
   | 'resoudre-conversation'
   | 'valider-conversation'
   | 'decider-devoir'
-  | 'attribuer-distinction'
-  | 'gerer-etudiants';
+  | 'attribuer-distinction';
 
 export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   coach: ['repondre-conversation'],
@@ -127,7 +123,7 @@ export const ECRITURES_PAR_ROLE: Record<RoleEquipe, Ecriture[]> = {
   contenu: [],
   support: ['repondre-conversation', 'resoudre-conversation'],
   analyste: [],
-  manager: ['repondre-conversation', 'resoudre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction', 'gerer-etudiants'],
+  manager: ['repondre-conversation', 'resoudre-conversation', 'valider-conversation', 'decider-devoir', 'attribuer-distinction'],
 };
 
 /**
@@ -176,106 +172,6 @@ export async function lireRoles(db: Db, userId: string): Promise<RoleEquipe[]> {
   const resultat = await db.execute({ sql: 'SELECT staff_roles FROM users WHERE id = ?', args: [userId] });
   const valeur = resultat.rows[0]?.staff_roles;
   return normaliserRoles(typeof valeur === 'string' ? valeur : '');
-}
-
-/**
- * Périmètre nominatif des rôles qui travaillent avec des étudiants.
- *
- * Le manager est autorisé à superviser tous les étudiants réels. Les autres
- * rôles pédagogiques ne reçoivent rien par défaut : ils ne voient que les IDs
- * explicitement affectés dans `staff_student_assignments`. Une liste vide est
- * donc un refus de données, pas une permission implicite sur toute la base.
- */
-export async function etudiantsAutorisesPourStaff(
-  db: Db,
-  staffId: string,
-  roles: RoleEquipe[]
-): Promise<string[]> {
-  if (roles.includes('manager')) {
-    const tous = await db.execute({
-      sql: "SELECT id FROM users WHERE role = 'student' AND is_test = 0 ORDER BY id",
-    });
-    return tous.rows.flatMap((row) => (typeof row.id === 'string' ? [row.id] : []));
-  }
-  if (!roles.some((role) => ['coach', 'assistant', 'correcteur'].includes(role))) return [];
-  const resultat = await db.execute({
-    sql: `SELECT a.student_id
-          FROM staff_student_assignments a
-          JOIN users u ON u.id = a.student_id
-         WHERE a.staff_id = ? AND u.role = 'student' AND u.is_test = 0 AND u.status = 'active'
-         ORDER BY a.student_id`,
-    args: [staffId],
-  });
-  return resultat.rows.flatMap((row) => (typeof row.student_id === 'string' ? [row.student_id] : []));
-}
-
-export async function etudiantAutorisePourStaff(
-  db: Db,
-  staffId: string,
-  studentId: string,
-  roles: RoleEquipe[]
-): Promise<boolean> {
-  const autorises = await etudiantsAutorisesPourStaff(db, staffId, roles);
-  return autorises.includes(studentId);
-}
-
-/** Affecte un étudiant réel à un membre pédagogique, sans ouvrir un accès global. */
-export async function affecterEtudiantAStaff(
-  db: Db,
-  staffId: string,
-  studentId: string,
-  assignedBy: string,
-  now = Date.now()
-): Promise<ResultatAffectation> {
-  if (!staffId || !studentId || staffId === studentId) return { ok: false, erreur: 'affectation_invalide' };
-  const staff = await db.execute({
-    sql: "SELECT staff_roles FROM users WHERE id = ? AND role = 'staff' AND status = 'active' AND is_test = 0",
-    args: [staffId],
-  });
-  const etudiant = await db.execute({
-    sql: "SELECT 1 AS ok FROM users WHERE id = ? AND role = 'student' AND status = 'active' AND is_test = 0",
-    args: [studentId],
-  });
-  const rolesStaff = normaliserRoles(typeof staff.rows[0]?.staff_roles === 'string' ? staff.rows[0].staff_roles : '');
-  if (!staff.rows.length || !etudiant.rows.length) return { ok: false, erreur: 'compte_incompatible' };
-  if (!rolesStaff.some((role) => role === 'coach' || role === 'correcteur' || role === 'assistant')) {
-    return { ok: false, erreur: 'role_incompatible' };
-  }
-  await db.execute({
-    sql: `INSERT INTO staff_student_assignments(staff_id, student_id, assigned_by, assigned_at_ms)
-          VALUES (?, ?, ?, ?)
-          ON CONFLICT(staff_id, student_id) DO UPDATE SET assigned_by = excluded.assigned_by, assigned_at_ms = excluded.assigned_at_ms`,
-    args: [staffId, studentId, assignedBy, now],
-  });
-  return { ok: true };
-}
-
-export async function retirerEtudiantDeStaff(db: Db, staffId: string, studentId: string): Promise<ResultatAffectation> {
-  await db.execute({ sql: 'DELETE FROM staff_student_assignments WHERE staff_id = ? AND student_id = ?', args: [staffId, studentId] });
-  return { ok: true };
-}
-
-export type ResultatAffectation = { ok: true } | { ok: false; erreur: string };
-export type AffectationEquipe = { staffId: string; staffNom: string; studentId: string; studentNom: string };
-
-export async function listerAffectationsEquipe(db: Db): Promise<AffectationEquipe[]> {
-  const resultat = await db.execute({
-    sql: `SELECT a.staff_id, su.display_name AS staff_nom, a.student_id, et.display_name AS student_nom
-            FROM staff_student_assignments a
-            JOIN users su ON su.id = a.staff_id AND su.role = 'staff'
-            JOIN users et ON et.id = a.student_id AND et.role = 'student'
-           WHERE su.status = 'active' AND su.is_test = 0 AND et.status = 'active' AND et.is_test = 0
-           ORDER BY su.display_name COLLATE NOCASE, et.display_name COLLATE NOCASE`,
-  });
-  return resultat.rows.flatMap((row) => {
-    if (typeof row.staff_id !== 'string' || typeof row.student_id !== 'string') return [];
-    return [{
-      staffId: row.staff_id,
-      staffNom: typeof row.staff_nom === 'string' ? row.staff_nom : 'Staff',
-      studentId: row.student_id,
-      studentNom: typeof row.student_nom === 'string' ? row.student_nom : 'Étudiant',
-    }];
-  });
 }
 
 /** Un membre Support qui peut recevoir une discussion directe. */

@@ -40,10 +40,6 @@ export default async function CampusLayout({ children }: { children: React.React
   const session = await currentSession();
   if (!session) redirect('/connexion');
   const { user, reel, vueTest } = session;
-  // Le rôle réel décide aussi lors d'un accès direct à /campus : un membre
-  // Direction ne doit pas être traité comme un étudiant par défaut. La vue test
-  // du propriétaire reste l'unique exception explicitement autorisée.
-  if (reel.role !== 'student' && !vueTest) redirect('/direction');
 
   /**
    * Vue test : pendant la visite, le bandeau « Vue test : … » avec Quitter.

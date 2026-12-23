@@ -1,263 +1,383 @@
-# DAVAR Campus — mise en service
+# DAVAR Campus — mise en service (tranche « authentification + campus réel »)
 
-**Date de référence : 6 octobre 2026 · branche de travail : FedaPay**
+**Date : 6 octobre 2026.** Ce document décrit ce qui fonctionne *réellement*
+aujourd'hui, comment le lancer, et ce qui reste interdit tant que ce n'est pas
+prouvé. Il complète `REAL-LAUNCH-STATUS.md` (état d'ensemble) et
+`DEPLOIEMENT-PRIVE-STAGING.md` (barrières de déploiement).
 
-Ce document décrit le parcours actuellement retenu, les preuves locales disponibles
-et les opérations qui restent obligatoires avant une ouverture publique. Il ne
-remplace pas les secrets du propriétaire et ne prétend pas qu'un paiement réel a
-été effectué.
+> **Résumé honnête :** l'application est désormais un vrai parcours
+> compte → confirmation d'e-mail → campus → progression, et **FedaPay est la
+> voie de paiement active**. La page `/achat/<identifiant>` accepte un invité ou
+> un compte connecté ; le serveur décide du montant et vérifie la transaction
+> avant d'ouvrir la formation.
+>
+> Le code est prouvé **en local** (voir « Vérifications exécutées »). **Rien
+> n'est encore déployé ni branché sur un compte FedaPay sandbox réel dans cette
+> session** : les bindings privés, l'envoi d'e-mails réel et la base hébergée
+> restent à configurer hors Git. Chariow est conservé pour l'historique et n'est
+> pas requis ; Flutterwave, MoneyFusion et CinetPay sont exclus du chemin actif.
 
-## Résumé honnête
+## Mise à jour paiement — FedaPay
 
-- La vente active passe par la page publique **`/achat/<identifiant>`**.
-- Le prestataire actif est **FedaPay** : création de transaction côté serveur,
-  Checkout.js côté navigateur, webhook signé et relecture serveur avant toute
-  attribution.
-- Un visiteur peut acheter sans compte préalable. Après confirmation, DAVAR
-  retrouve ou crée le compte lié à l'adresse e-mail et envoie un lien d'activation
-  pour choisir le code secret ; aucun mot de passe n'est envoyé.
-- Chariow est conservé uniquement pour l'historique et la compatibilité de
-  données. Il n'est pas requis pour publier ou vendre une nouvelle formation.
-- Flutterwave, MoneyFusion et CinetPay ne sont pas des voies opérationnelles.
-  Leurs modules historiques ne doivent pas être réactivés implicitement.
-- Les tests et la compilation restent locaux, mais la migration de schéma
-  **v37 de production est maintenant prouvée** par un reçu opérateur séparé :
-  versions 1–36 déjà présentes, `037_affectations_staff.sqlite.sql` appliquée
-  (2 DDL), `staff_student_assignments` et 65 tables vérifiées, sans écriture de
-  compte, étudiant, formation, paiement ou droit.
-- **Aucun binding FedaPay réel, aucune transaction sandbox, aucun contrôle Apps
-  Script réel et aucun déploiement Cloudflare n'ont été réalisés dans cette
-  session.** La preuve v37 ne vaut pas recette applicative.
+1. Poser hors dépôt `FEDAPAY_ENVIRONMENT` (`sandbox` d'abord),
+   `FEDAPAY_API_KEY`, `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET` dans les
+   bindings Cloudflare ou l'environnement local protégé.
+2. Appliquer la migration 035 après l'inventaire staging, puis activer
+   FedaPay dans Direction. Le secret API, la clé publique et le secret webhook
+   ne sont jamais renvoyés à la page externe ; l'écran Direction n'en conserve
+   pas de copie dans ses props client.
+3. Déclarer `https://<domaine>/api/fedapay/webhook` chez FedaPay et autoriser
+   le domaine pour Checkout.js.
+4. Réaliser une transaction sandbox complète : intention serveur, Checkout.js,
+   callback non suffisant à lui seul, relecture serveur, webhook signé, rejeu
+   idempotent, compte guest et lien d'activation. Ne passer en `live` qu'après
+   cette preuve.
 
-## Preuve opérateur récente
+## Protection ajoutée dans la tranche du 6 octobre 2026
 
-Depuis une archive Windows fraîche extraite dans un chemin court :
+Le choix de protection progressive est désormais branché dans `davar-app` :
 
-- `npm ci --no-audit --no-fund` a réussi et l'import `ws` est fonctionnel ;
-- `npm run typecheck` a terminé avec le code 0 ;
-- `npm test` a terminé avec le code 0 : **322 tests, 319 réussis, 3 ignorés** ;
-- `scripts/run-production-schema.ps1 -Apply` a appliqué v37 après la
-  confirmation manuelle exacte et a vérifié 65 tables.
+- honeypot déterministe et Turnstile vérifié côté serveur sur les routes
+  d'authentification sensibles ;
+- `security_events` avec chaîne SHA-256, migration additive 034 et contrôle
+  `verifySecurityChain` ;
+- preuve d'appareil WebAuthn déjà existante et conservée, sans empreinte
+  biométrique ou silicium envoyée au serveur.
 
-La suite du checkout synchronisé valide `npm test` **325/325**, `npm run test:sql`
-**25/25** et le test dédié `admin`/`staff`/`student`/rôle inconnu. La
-connexion Cloudflare opérateur est valide et le `dry-run` de production s'est
-terminé par `Dry run complete` après un build vinext complet. Le reçu affiche
-cependant `TURNSTILE_SITE_KEY` et `TURNSTILE_ALLOWED_HOSTNAMES` vides ; les
-routes d'authentification restent donc fermées jusqu'à la configuration
-Turnstile et des bindings privés nécessaires. Aucun upload ni déploiement réel
-n'est encore prouvé.
+En staging/production, `TURNSTILE_REQUIRED=true` ferme l'action si les clés ne
+sont pas présentes. Renseigner les clés dans les bindings Cloudflare, jamais dans
+Git ; la recette locale ne les invente pas. Les couches Access étudiant, IA,
+Durable Objects, FHE et rotation automatique des secrets restent écartées selon
+`PROTECTIONS-ACTIVEES.md`.
 
-## 1. Preuves locales
+### Corrections auth de la tranche actuelle
 
-Depuis `davar-app` :
+- Connexion, renvoi de confirmation et demande de réinitialisation utilisent un
+  seul widget actif par action. La réussite Turnstile n'est pas effacée par une
+  réponse d'erreur ; un nouveau jeton n'est demandé qu'au démarrage explicite
+  d'une tentative distincte.
+- La fenêtre « Mot de passe oublié » contient son propre champ e-mail, réutilise
+  l'adresse déjà saisie, reste neutre quant à l'existence du compte et affiche
+  un toast sans emoji.
+- La session serveur expire après trente minutes d'inactivité. La migration 036
+  historique conserve le hash opaque et son index ; la migration 038 ajoute le
+  libellé navigateur / système. La migration 037 historique est conservée dans
+  le manifeste. Aucun plafond « deux appareils » n'est déduit d'un fingerprint.
+  Les sessions sont listées et révocables dans Paramètres.
+- Le diagnostic Edge et la différence entre l'ancien hôte `campus-davar` et le
+  Worker configuré sont consignés dans `AUTH-APPAREILS.md`.
+
+## 1. Ce qui fonctionne maintenant
+
+| Fonctionnalité | État | Preuve locale |
+|---|---|---|
+| Catalogue public (lecture Turso) | ✅ | 4 formations affichées avec prix et lien d'achat |
+| Inscription (nom, e-mail, mot de passe) | ✅ | `POST /api/auth/register` → 201 (dérivation dans le navigateur) |
+| Mot de passe jamais transmis | ✅ | PBKDF2 600 000 itérations côté client, clé seule envoyée |
+| Confirmation d'e-mail à usage unique (24 h) | ✅ | lien consommé une fois, rejeu refusé |
+| Connexion / déconnexion par session hachée | ✅ | cookie `HttpOnly`, jeton SHA-256 en base |
+| Campus protégé (cookie + validation base) | ✅ | `/campus` → 307 sans session, contenu avec session |
+| Accès aux formations achetées | ✅ | 404 pour une formation non achetée |
+| Achat FedaPay guest ou connecté | ✅ local | transaction relue serveur → compte retrouvé/créé → formation activée de façon idempotente |
+| Rattachement Chariow historique | ✅ conservé | compatible, mais facultatif et hors voie active |
+| Contenu par modules/leçons | ✅ | modules, leçons, ressource, durée |
+| Progression étudiant | ✅ | « 0 / 5 » → « 1 / 5 leçons terminées », leçon hors droit refusée (403) |
+| Anti-bruteforce (par e-mail et par IP) | ✅ | 3ᵉ tentative bloquée avec délai de reprise |
+| Protection CSRF (origine obligatoire) | ✅ | `POST` sans `Origin` → 403 ; origine étrangère → 403 |
+| FedaPay (Checkout.js + webhook signé) | ✅ code local · ⛔ bindings réels à poser | `/api/fedapay/webhook` vérifie, relit et dédoublonne |
+| Envoi d'e-mails de confirmation | ⛔ **non configuré** | hors développement : inscription refusée (503), aucun compte fantôme |
+| Paiements FedaPay dans l'application | ✅ code local · ⛔ sandbox réel à tester | aucune carte ni mobile money ne transite par DAVAR |
+| Réinitialisation de mot de passe | ✅ code local · ⛔ e-mail réel à vérifier | lien à usage unique, Turnstile et confidentialité |
+| Hachage délégué (mode gratuit) | ✅ | service `auth-kdf-service/` réel testé : signature, plafonds, refus |
+| Comptage et protection des quotas | ✅ | `/api/internal/quota` : `kdf.operations 3/3000`, `worker.requests 4/100000` |
+| E-mails gratuits par Brevo | ✅ | budget 300/jour reconnu, refus au-delà, aucune clé dans le corps |
+
+## 2. Lancer en local (3 commandes)
+
+Prérequis : Node.js 22.18+ (`node --version`). Aucun compte Turso, aucun secret.
 
 ```bash
+cd davar-app
 npm ci
-npm run typecheck
-npm test
-npm run test:sql
-npm run build
-npm run rehearsal:staging
+npm run db:seed          # migrations 001+002 + catalogue + compte de démonstration
+APP_ENV=development TURSO_DATABASE_URL="file:$PWD/dev-data/davar-dev.db" npm run dev
 ```
 
-État validé sur cette branche :
+Le script `db:seed` affiche **une seule fois** le mot de passe du compte de
+démonstration (`etudiant.demo@davar.local`), propriétaire d'une formation en
+`staff_grant`. Il refuse de tourner si `APP_ENV` vaut `staging`/`production`,
+et il ignore toute URL distante.
 
-| Contrôle | Résultat |
-|---|---:|
-| Suite Node | **316 tests réussis, 0 échec** |
-| Schéma SQLite / manifeste | **25 tests réussis** |
-| TypeScript | réussi |
-| Build Next.js | réussi |
-| Répétition staging locale | **37 migrations, 65 tables, idempotence validée** |
-| Schéma Turso production | **v37 appliquée, 65 tables vérifiées, aucune donnée métier écrite** |
-| Transaction FedaPay sandbox | non exécutée |
-| Webhook FedaPay marchand | non exécuté |
-| Déploiement `workers.dev` | non exécuté |
+Autres commandes utiles :
 
-La répétition staging utilise une base temporaire locale et ne réalise aucune
-écriture distante.
-
-## 2. Protection anti-robot Cloudflare
-
-En dehors du développement, DAVAR exige Turnstile pour la connexion, l'inscription et la
-réinitialisation. Le widget doit être créé dans le compte Cloudflare qui porte le Worker, avec
-l'hôte public exact (actuellement `campus-davar.davaracademie.workers.dev`) et le mode géré.
-
-Renseigner ensuite localement, sans jamais les transmettre dans le chat :
-
-```text
-TURNSTILE_SITE_KEY=...
-TURNSTILE_SECRET_KEY=...
-TURNSTILE_ALLOWED_HOSTNAMES=campus-davar.davaracademie.workers.dev
+```bash
+npm run db:reset                                    # repart d'une base locale neuve
+npm run db:dev                                      # applique seulement les migrations
+node --experimental-strip-types scripts/simulate-chariow-sale.mjs prd_6wx1czzp acheteur@exemple.com sal_0001
+npm test                                            # 18 tests Node (auth, ledger, signature)
+npm run test:sql                                    # 20 tests SQLite/schéma
+npm run typecheck                                   # tsc --noEmit
+npm run build -- --webpack                          # build Next de production
+npm run build:vinext                                # build de la cible Cloudflare Workers
 ```
 
-La clé publique est injectée dans le Worker comme binding texte ; le secret est envoyé comme
-secret chiffré. Une nouvelle publication est nécessaire après l'ajout des clés. Sans les deux,
-le serveur refuse fermé — il ne laisse pas passer une connexion sans contrôle.
+En développement, faute d'envoi d'e-mail, l'API renvoie le lien de
+confirmation dans la réponse (`devVerificationUrl`) : c'est **le seul endroit**
+où ce lien sort vers le navigateur, et cela disparaît hors `APP_ENV=development`.
 
-## 3. Parcours FedaPay
+## 3. Variables d'environnement
 
-1. Une page de vente externe ouvre `https://<domaine>/achat/<identifiant>`.
-   L'identifiant désigne seulement la formation ; le prix n'est jamais accepté
-   depuis le navigateur.
-2. DAVAR relit la formation publiée dans Turso, son contenu, son prix et la
-   devise `XOF`, puis crée une intention `pending`.
-3. DAVAR crée la transaction FedaPay. Le navigateur ne reçoit que l'identifiant
-   de transaction, la clé publique et l'environnement `sandbox` ou `live`.
-4. Checkout.js FedaPay recueille les moyens activés sur le compte marchand
-   (Mobile Money, cartes et autres moyens disponibles). DAVAR ne filtre pas le
-   moyen et ne recueille ni numéro de carte ni numéro mobile.
-5. Le callback navigateur renvoie vers `/achat/<identifiant>`, mais il n'est pas
-   une preuve suffisante. Le serveur relit la transaction FedaPay et compare le
-   statut, le montant, `XOF`, la référence métier et la formation.
-6. `/api/fedapay/webhook` vérifie la signature `t=…,s=…` sur le corps brut,
-   relit à nouveau la transaction puis applique l'attribution idempotente.
-7. L'accès est inscrit dans `enrollments` et le reçu dans
-   `verified_purchases`. Les événements traités sont conservés dans
-   `payment_events`.
+Voir `.env.example` (versionné, sans secret) : environnement, base Turso,
+itérations PBKDF2, envoi d'e-mail, diagnostic et FedaPay. Chariow n'est qu'une
+compatibilité historique facultative. Règles :
 
-Une réponse navigateur, une URL de retour ou une notification non signée ne peut
-jamais ouvrir seule un accès.
+- `APP_ENV` absent → production si `NODE_ENV=production`, sinon développement ;
+  toute autre valeur est refusée.
+- `staging` exige un hôte contenant `staging` ; `production` **refuse** un hôte
+  contenant `staging` ; le jeton et l'hôte attendu sont obligatoires.
+- Le mode fichier (`file:…`) est refusé hors développement.
 
-### Lien à placer sur la page de vente ou le site
+## 4. Base de données et migrations
 
-Le lien public à placer sur le bouton « Acheter » est toujours :
+- `turso/migrations/001_core.sqlite.sql` : cœur (comptes, sessions, formations,
+  achats vérifiés, livraisons Pulse, inscriptions, intentions de paiement).
+- `turso/migrations/002_auth_campus.sqlite.sql` : **additive** — jetons
+  d'e-mail, compteurs de débit, modules, leçons, progression, colonnes
+  descriptives. Aucune suppression, aucune donnée insérée, aucun compte fictif.
+- `scripts/dev-db.mjs` : applique les migrations à la base **locale** et
+  enregistre les empreintes dans `schema_migrations`.
+- `scripts/staging-schema.mjs` : manifeste fermé pour le staging hébergé
+  (empreinte SHA-256 et nombre de DDL revus par migration, refus de toute
+  instruction destructive, confirmation tapée à la main, une transaction par
+  migration). Il n'a **pas été exécuté** : aucun accès Turso staging ici.
+- `test_migrations_manifest.py` vérifie en continu que les fichiers de
+  migration correspondent exactement au manifeste revu.
+- `turso/schema.sql` (historique) reste **à ne pas appliquer**.
 
-```text
-https://<domaine-public-DAVAR>/achat/<training-id>
-```
+## 5. Parcours étudiant FedaPay, pas à pas
 
-`<training-id>` est l'identifiant de la formation publiée dans la table
-`trainings` (par exemple `t-orateur` dans le catalogue de référence), pas un
-identifiant produit Chariow comme `prd_…`. La page externe ne contient aucune
-clé FedaPay : elle ne fait que diriger vers cette page DAVAR. Le serveur crée
-ensuite la transaction et utilise la même page `/achat/<training-id>` comme URL
-de retour. Le webhook FedaPay reste une URL séparée :
-`https://<domaine-public-DAVAR>/api/fedapay/webhook`.
+1. La page de vente externe ouvre `https://<domaine>/achat/<identifiant>`.
+   L'identifiant est public ; aucun secret et aucun montant ne viennent de cette
+   page.
+2. Le serveur relit la formation publiée, son prix et `XOF`, crée une intention
+   et une transaction FedaPay. La réponse au navigateur ne contient que
+   l'identifiant de transaction, la clé publique et l'environnement.
+3. Checkout.js FedaPay présente les cartes et les moyens mobile money. DAVAR ne
+   collecte ni numéro de carte ni numéro mobile.
+4. Le callback navigateur peut demander une relecture, mais il ne constitue
+   jamais une preuve à lui seul. Le serveur vérifie le statut, le montant, la
+   devise, la référence métier et la transaction FedaPay.
+5. Le webhook `/api/fedapay/webhook` vérifie `t=…,s=…` sur le corps brut,
+   relit FedaPay et applique une attribution idempotente. Un guest crée ou
+   retrouve son compte par e-mail ; un compte connecté garde son rattachement.
+6. Le guest reçoit un lien de confirmation d'adresse puis choisit son code
+   secret. Aucun mot de passe n'est envoyé. Une formation ne s'ouvre qu'après la
+   preuve serveur.
 
-Il faudra remplacer `<domaine-public-DAVAR>` par le domaine HTTPS réellement
-publié avant de copier le lien dans la page de vente. Tant que la formation n'est
-pas publiée avec au moins une leçon sur la base ciblée, ce lien doit rester fermé.
+Cas « paiement avant activation du compte » : couvert par les tests et vérifié
+localement. Chariow peut encore relire les anciennes ventes, mais aucune
+formation FedaPay ne dépend d'un identifiant Chariow.
 
-## 4. Configuration privée FedaPay
+## 6. Tester puis activer FedaPay
 
-Ne jamais mettre une valeur réelle dans Git, dans une URL ou dans un composant
-client. Poser les bindings/secrets hors dépôt :
+À faire **uniquement** après migration staging, envoi d'e-mails opérationnel et
+vérification de l'origine publique. Ordre :
 
-```text
-FEDAPAY_ENVIRONMENT=sandbox
-FEDAPAY_API_KEY=...
-FEDAPAY_PUBLIC_KEY=...
-FEDAPAY_WEBHOOK_SECRET=...
-```
+1. Poser hors dépôt `FEDAPAY_ENVIRONMENT=sandbox`, `FEDAPAY_API_KEY`,
+   `FEDAPAY_PUBLIC_KEY` et `FEDAPAY_WEBHOOK_SECRET` dans les bindings privés.
+2. Ouvrir la configuration Direction, vérifier que les clés sont indiquées comme
+   posées sans être relues dans le navigateur, puis activer FedaPay.
+3. Déclarer `https://<domaine>/api/fedapay/webhook` dans le compte FedaPay et
+   autoriser l'origine de Checkout.js.
+4. Effectuer un achat sandbox de bout en bout : guest, compte connecté, retour
+   fermé, webhook signé, montant/devise incorrects, signature invalide et rejeu.
+5. Vérifier dans la base `payment_intents`, `payment_events`,
+   `verified_purchases` et `enrollments`. Tester ensuite le lien d'activation
+   Apps Script.
+6. Passer en `live` seulement après revue du journal, des frais/règlements et
+   d'une transaction sandbox complète. Aucun secret ne doit entrer dans Git.
 
-En Cloudflare, ces quatre valeurs sont déclarées dans les bindings/secrets
-serveur (ou dans l'environnement d'exécution local de recette). La clé publique
-est envoyée uniquement à Checkout.js après que la voie a été activée ; la clé API
-et le secret webhook restent côté serveur. L'Espace Direction n'accepte aucun de
-ces secrets : il affiche seulement leur présence et permet d'activer la voie.
+## 7. E-mails de confirmation
 
-La voie reste fermée tant que les éléments suivants ne sont pas tous réunis :
+Le seul mode supporté est `MAILER_KIND=apps_script`, avec
+`MAIL_APPS_SCRIPT_URL` (https) et `MAIL_APPS_SCRIPT_TOKEN` (16 caractères min).
+Le script Google doit **vérifier ce secret** avant d'envoyer ; il reçoit
+`{secret, to, subject, text}`. Sans configuration : hors développement,
+l'inscription est refusée (503) plutôt que de créer un compte invérifiable.
 
-- réglage Direction `paiement.fedapay.actif = 1` ;
-- environnement valide (`sandbox` ou `live`) ;
-- clé API, clé publique et secret webhook disponibles ;
-- migrations 035 (paiement), 036 (limite appareils) et 037 (affectations staff) appliquées sur la base ciblée.
+## 8. Gratuité : architecture retenue
 
-## 5. Migration et base
+Voir **[`ARCHITECTURE-GRATUITE.md`](ARCHITECTURE-GRATUITE.md)** : briques
+gratuites retenues (Cloudflare Workers Free, Turso Free, Brevo Free, R2,
+service de hachage auto-hébergé), budget de charge à 3 000 étudiants actifs,
+mécanismes de protection des quotas, ordre de mise en service et signaux de
+révision chiffrés. En résumé : à 3 000 étudiants actifs, le site consomme ~36 %
+des requêtes gratuites, la base ~9 % des écritures et ~2 % des lectures.
 
-La migration `turso/migrations/035_fedapay_checkout.sqlite.sql` :
+## 8bis. Déploiement (cible Cloudflare Workers) — point de blocage levé
 
-- conserve les anciennes tables sous `payment_intents_legacy` et
-  `payment_events_legacy` ;
-- recrée les tables opérationnelles avec FedaPay et les coordonnées minimales
-  de l'acheteur invité ;
-- ne crée ni paiement, ni compte, ni inscription ;
-- est décrite dans `scripts/staging-schema.mjs` avec empreinte SHA-256 et contrôle
-  du nombre de DDL.
+Les deux builds passent sur cette branche : `npm run build -- --webpack`
+(Next de production) et `npm run build:vinext` (cible Workers, toutes les
+routes présentes, aucune dépendance Node native embarquée — le client libSQL
+local est chargé par import dynamique non résolu, donc absent du paquet).
 
-Ordre staging obligatoire : inventaire en lecture seule, revue du manifeste,
-confirmation opérateur explicite, migration, puis nouvelle vérification de
-l'idempotence. Ne pas appliquer `turso/schema.sql` historique.
+**Le hachage ne bloque plus le plan gratuit** : il est délégué au service
+`auth-kdf-service` (voir §8). Mesures de référence sur cette machine
+(`pbkdf2-hmac-sha256`, 32 octets dérivés), qui justifient la délégation :
 
-## 6. Recette sandbox obligatoire
+| Itérations | Coût CPU mesuré | Compatible Workers Free (10 ms CPU/requête) |
+|---|---|---|
+| 100 000 | ~19 ms | ❌ |
+| 210 000 (plancher appliqué) | ~40 ms | ❌ |
+| 600 000 (défaut, recommandation OWASP) | ~121 ms | ❌ |
 
-À faire avec les bindings sandbox réels, sans secret dans le dépôt :
+Décision retenue (gratuite, sans compromis sur le hachage) : **Workers Free
+pour le site + service de hachage délégué sur une offre gratuite en CPU
+mensuel**. Alternatives conservées si un jour nécessaire : Workers Paid (5 $) ou
+un hôte Node unique. `AUTH_PBKDF2_ITERATIONS` refuse toute valeur < 210 000 hors
+développement, et `/api/internal/quota` affiche le mode de hachage actif.
 
-1. Vérifier `npm run recette:services` : les trois clés FedaPay et le mode sont
-   nommés sans que leurs valeurs soient affichées.
-2. Vérifier dans Direction que les trois indicateurs sont « en place » et que les
-   champs secrets restent vides dans le navigateur.
-3. Faire un achat **guest** sur `/achat/<id>` ; vérifier l'intention serveur et
-   le montant relu depuis le catalogue.
-4. Vérifier que le callback seul laisse l'accès en attente si le fournisseur ne
-   confirme pas.
-5. Livrer le webhook FedaPay signé ; vérifier la relecture serveur, le reçu,
-   l'inscription et le lien d'activation e-mail.
-6. Rejouer exactement le même webhook : aucune deuxième inscription, aucun
-   deuxième reçu et aucune double notification.
-7. Tester un montant, une devise, une référence, une signature et une formation
-   incorrects : aucun accès ne doit être créé.
-8. Répéter avec un compte connecté, puis vérifier l'écran Direction **Ventes** :
-   fournisseur FedaPay, preuve serveur, compte identifié et attribution.
-9. Contrôler la chaîne Apps Script séparément avant de permettre l'inscription
-   réelle hors développement.
+Étapes de déploiement (après accord) : `cloudflare.config.ts` (Worker
+`davar-campus-next-staging-2026`, secrets saisis dans le tableau de bord,
+`previewUrls:false`), protection Cloudflare Access *avant* ouverture, migration
+staging avec `scripts/staging-schema.mjs --inspect` puis `--apply`, puis
+recette complète. FedaPay reste fermé jusqu'à la pose des bindings privés et la réussite de la transaction sandbox.
 
-Après cette recette seulement, décider avec le propriétaire si l'environnement
-peut passer de `sandbox` à `live`.
+## 9. Sécurité — ce qui est en place, ce qui manque
 
-## 7. Sécurité et limites assumées
+En place : mot de passe haché PBKDF2-HMAC-SHA256 salé (jamais journalisé),
+jetons de session/e-mail stockés en SHA-256, comparaisons en temps constant,
+cookie `HttpOnly`/`SameSite=Lax`/`Secure` hors développement, contrôle
+d'origine obligatoire sur toute requête modifiante, limitation de débit en base
+(clé hachée : ni e-mail ni IP en clair), compte non vérifié = aucun accès
+cours, suspension = sessions invalidées, échec en mode fermé partout.
 
-- Les routes sensibles vérifient l'origine, le corps borné, le honeypot/Turnstile
-  selon la configuration et les limites de débit ; les webhooks FedaPay sont aussi
-  bornés avant la vérification de signature.
-- Les secrets de paiement sont exclus des réponses de réglages et des props
-  client.
-- Les pages privées et les réponses personnalisées sont `no-store` ; les médias
-  R2 restent protégés par des URLs courtes et signées.
-- La protection de bord est locale à l'instance Worker : elle ne remplace ni un
-  WAF ni une limite distribuée.
-- Cloudflare Access, s'il est posé, concerne le périmètre staff et ne doit jamais
-  bloquer les étudiants.
+Manque encore : vérification de session à la rotation d'appareil/2FA, politique
+de retrait en cas de remboursement, audit métier complet, purge/copie de
+sauvegarde et rétention, tests de charge, revue sécurité externe et validation
+réelle de l'e-mail / des bindings privés.
 
-## 8. Chariow historique et modules inactifs
+Argon2id n'est pas utilisé : il n'existe pas d'implémentation sûre et portable
+(Node + Workers) sans dépendance native. PBKDF2 à 600 000 itérations est la
+recommandation OWASP pour PBKDF2-HMAC-SHA256 ; le passage à Argon2id est à
+revoir avec l'hébergement retenu.
 
-Les anciennes livraisons Chariow, leurs reçus et leurs identifiants restent
-lisibles pour l'historique et le rapprochement. Ils ne sont pas nécessaires à une
-nouvelle page `/achat/<id>`. Les handlers et mappings historiques doivent rester
-fermés par défaut et ne doivent pas être activés en parallèle de FedaPay sans une
-nouvelle revue, une migration et une recette dédiées.
+## 10. Vérifications exécutées (6 octobre 2026)
 
-Les modules Flutterwave, MoneyFusion et CinetPay sont également archivés/inertes.
-La présence de leur code ou de colonnes historiques n'est pas une preuve de
-branchement marchand.
+- `npm test` → **306 tests réussis** : authentification, catalogue, migrations,
+  FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
+  sécurité, sessions de contexte et protection des secrets.
+- `npm run test:sql` → **26 tests réussis** : schéma, contraintes, absence de
+  données semées et manifeste de migration staging v38.
+- `npm run typecheck` → réussi. `npm run build` → réussi avec les routes
+  `/achat/[id]`, `/api/payments/checkout` et `/api/fedapay/webhook`.
+- `npm run rehearsal:staging` → **38 migrations et 65 tables**, clés étrangères,
+  idempotence et absence de migration en attente validées ; v36 et v37 historiques
+  sont reconnus avant la migration descriptive v38.
+- **Non testé ici** : bindings FedaPay réels, transaction sandbox, webhook sur
+  un compte marchand, envoi Apps Script réel, transactions Turso hébergées,
+  comportement à chaud sous Workers, frais/règlements et déploiement. Ces
+  contrôles nécessitent les accès privés du propriétaire et ne doivent pas
+  recevoir de secret dans ce dépôt.
 
-## 9. Déploiement : conditions de sortie
+## 11. Mise à jour du 7 octobre 2026 — tout brancher, écran par écran
 
-Depuis `davar-app`, la publication commandée passe par le script qui prépare le
-fichier temporaire de secrets et le supprime après l'envoi :
+Deuxième tranche, même branche `arena/09f3da07-davar-campus`. Elle répond à la
+consigne du propriétaire : **« tout brancher : assistants et absolument tout »**,
+en gardant la fidélité au prototype (95 vues) comme règle de conduite.
 
-```powershell
-.\scripts\DEPLOYER.ps1 -Etape Deploiement
-```
+### L'Espace Direction est complet (22 écrans, ceux du prototype)
 
-Ce script refait le dry-run puis publie uniquement si les contrôles Turnstile,
-Turso et les secrets locaux requis sont présents. Ne pas utiliser un `npx cf
-deploy` nu pour créer le Worker : les secrets déclarés doivent accompagner la
-première publication.
+| Écran | Ce qu'il fait réellement |
+|---|---|
+| Vue d'ensemble | état du campus, alarmes, et ce que la plateforme ne fait pas encore |
+| Analytics | leçons terminées, progression moyenne **par formation**, réussite aux évaluations, activité 14 jours |
+| Santé technique | chaque service dit s'il est relié ou en attente ; quotas du jour ; traces achats/webhooks/exports/purges |
+| Analyse des assistants | qui répond et pourquoi, requêtes par jour et par fournisseur, questions par formation, base de connaissances |
+| Badges & distinctions | qui a reçu quel badge, quel jour, par quelle règle ou quelle main ; ce que personne n'a encore reçu |
+| Activité des étudiants | connexions 30 j, dernière activité (toutes traces), questions posées |
+| Formations, Ressources, Devoirs | création, publication, structure, ressources, corrections |
+| Étudiants, Conversations, Avis, Certificats | accès, réponses, avis, demandes de certificat |
+| Récompenses | catalogue préconfiguré, attribution manuelle motivée, réglages du moteur d'assiduité |
+| Ventes | achats vérifiés, chiffre d'affaires **par devise**, chaîne paiement → preuve serveur → compte → formation |
+| Cycle de vie, Équipe, Assistant virtuel, Exports, E-mails, Intégrations, Réglages, Vue test | inchangés ou complétés |
+| Activités de l'équipe | journal fermé des actions du staff, actions importantes alertées, manager sans les gestes du propriétaire |
 
-Ne pas annoncer le lancement avant de disposer de toutes les preuves suivantes :
+### Les moteurs qui tournent maintenant
 
-- staging distinct de la production et hôte Turso attendu vérifié ;
-- migrations 035, 036 et 037 reçues et idempotentes ;
-- e-mail Apps Script opérationnel ;
-- transaction FedaPay sandbox complète, webhook signé et rejeu validés ;
-- secrets posés uniquement dans les bindings privés ;
-- build et recette de services réussis sur la cible ;
-- procédure de retour arrière et journal Direction vérifiés ;
-- protection Cloudflare revue, sans exposer l'interface Direction aux étudiants.
+- **Assiduité** : rappels après absence (textes du propriétaire, un cycle à la
+  fois) et distinctions du temps (Régularité, Persévérance, Retour en Force),
+  calculés sur l'historique réel des jours travaillés. Côté étudiant, le passage
+  se fait à la visite du campus (au plus une fois toutes les dix minutes) ;
+  côté Direction, le propriétaire peut vérifier le cycle à la demande.
+- **Journal de l'équipe** (migration 016) : vocabulaire **fermé**, action refusée
+  = action non écrite, alerte au propriétaire et aux managers pour les gestes
+  lourds — jamais chez leur auteur.
+- **Ventes** : chaque ligne vient d'un reçu vérifié par le webhook signé ; les
+  totaux ne mélangent jamais deux devises ; les acheteurs sans compte sont
+  annoncés comme une file à surveiller.
+- **Vue test** : réservée au propriétaire, huit comptes de test marqués
+  `is_test`, jamais connectables, exclus de **tous** les chiffres.
 
-Le déploiement et le passage en `live` sont des opérations séparées. Tant que
-l'une de ces cases manque, l'état correct est **prêt en code, fermé en paiement
-réel**.
+### Migrations ajoutées (aucune destructive)
+
+- **015** : `badge_awards.note` — le motif d'une attribution manuelle (le
+  prototype l'exige : « Motif (consigné dans l'historique) »).
+- **016** : `staff_events` — le journal de l'équipe (table + 2 index).
+- **034** : `security_events` — journal de défense à chaîne SHA-256 (table + 2
+  index), sans ligne semée ni donnée personnelle en clair.
+- Manifeste `staging-schema.mjs` : **38 migrations, 65 tables attendues**,
+  empreintes et nombre de DDL revus. Les reçus historiques v36/v37 sont
+  conservés ; v38 ajoute seulement les métadonnées descriptives des sessions.
+  `test_migrations_manifest.py` continue de refuser tout écart ; la migration
+  035 conserve les tables historiques sous `*_legacy`.
+
+### Vérifications exécutées (7 octobre 2026)
+
+- La suite actuelle (`npm test`) et les tests SQL sont décrits dans l'addendum
+  paiement ci-dessus ; ils couvrent désormais la voie FedaPay et la migration
+  035.
+- `npm run build` et `npm run rehearsal:staging` sont validés : manifeste v38,
+  65 tables, avec les reçus v36 et v37 historiques réconciliés.
+- **Recette de vue test** (`npm run recette:vue-test`, 27 contrôles verts) : un
+  VRAI serveur, une VRAIE connexion du propriétaire (PBKDF2 600 000 itérations
+  comme le navigateur), les huit comptes de test, les vues Coach et Analyste, et
+  l'ouverture des 22 écrans. Elle refuse de tourner sur une base hébergée
+  (`file:…dev-data/` exigé).
+
+### La dictée vocale des avis — les deux moteurs (7 octobre 2026)
+
+Les avis se donnent **écrits ou dictés**, et la dictée a deux moteurs, choisis dans
+Direction → Assistant virtuel :
+
+- **Whisper large-v3 via Groq** (défaut, « recommandé » comme dans le prototype) :
+  la voix est transcrite en ligne, l'étudiant n'a rien à télécharger ; 2 000
+  transcriptions et 28 800 secondes d'audio par jour au palier gratuit (même clé
+  `GROQ_API_KEY` que l'assistant, plafonds distincts).
+- **Whisper dans le navigateur** : le modèle (≈ 41 Mo) se télécharge une seule fois
+  puis la transcription se fait sur l'appareil — l'enregistrement ne quitte jamais
+  le téléphone.
+
+**Le second sert aussi de repli** : clé absente, plafond du jour atteint, moteur
+muet — l'étudiant se voit proposer la transcription sur son appareil. Un avis
+obligatoire n'est jamais bloqué. Dans les deux cas, **l'enregistrement n'est jamais
+conservé** ; seul le texte l'est, et la fiche indique son origine.
+
+### Toujours pas branché (et dit tel quel dans l'application)
+
+- **Envoi des e-mails** (Google Apps Script) — l'inscription est refusée plutôt
+  que de créer un compte invérifiable. Le lien d'invitation est montré au
+  propriétaire pour qu'il le transmette lui-même.
+- **Stockage des fichiers** (R2) — dépôt des livres, audios et photos de profil :
+  refus propre, message clair, aucun fichier perdu.
+- **Push navigateur** — la préférence est enregistrée et la cloche reçoit tout ;
+  l'envoi lui-même viendra avec le service d'envoi.
+- **FedaPay réel** — circuit codé et testé en local, bindings absents dans cette
+  session : à activer après la recette sandbox et le webhook signé.
+
+Ces quatre branchements se vérifient **sur la machine du propriétaire**, sans jamais
+transmettre un secret : `npm run recette:services` (voir `MISE-EN-PRODUCTION.md`, section 4).
+Le script interroge les quatre services réels et n'affiche que des verdicts — un service en
+attente n'est pas un échec, un service branché qui ne répond pas en est un. Les valeurs mal
+collées (identifiant de compte, nom du seau, adresse du relais, jeton) sont nommées avant tout
+appel réseau : ce sont elles qui produisent des pannes silencieuses.

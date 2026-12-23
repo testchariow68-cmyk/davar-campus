@@ -1,7 +1,6 @@
 import { currentSession } from '@/lib/server/auth';
-import { consumeRateLimit, rateLimitKey } from '@/lib/server/auth-core';
 import { lireConfig as lireConfigAssistant } from '@/lib/server/assistant';
-import { isSameOrigin, jsonNoStore, readBoundedBytes } from '@/lib/server/http';
+import { isSameOrigin, jsonNoStore } from '@/lib/server/http';
 import { recordOpEvent, trackApiRequest } from '@/lib/server/quota';
 import { PLAFOND_AUDIO_OCTETS, transcrireAudio } from '@/lib/server/transcription';
 
@@ -27,10 +26,15 @@ export const dynamic = 'force-dynamic';
  * réponse dit à l'étudiant de basculer sur son appareil : `repli: 'navigateur'`.
  */
 export async function POST(request: Request) {
-  // Origine et taille sont déterministes : on rejette avant session, Turso et
-  // tout appel de transcription. La taille est recontrôlée après lecture car
-  // certains clients envoient le corps en chunked.
+  await trackApiRequest();
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
+  const session = await currentSession();
+  if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
+  if (session.vueTest) return jsonNoStore({ error: 'vue_test_lecture_seule' }, 403);
+
+  const formationId = new URL(request.url).searchParams.get('formation')?.trim() ?? '';
+  if (!formationId) return jsonNoStore({ error: 'invalid_input' }, 400);
+
   const annonce = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(annonce) && annonce > PLAFOND_AUDIO_OCTETS)
     return jsonNoStore(
@@ -41,14 +45,6 @@ export async function POST(request: Request) {
       },
       413
     );
-
-  await trackApiRequest();
-  const session = await currentSession();
-  if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
-  if (session.vueTest) return jsonNoStore({ error: 'vue_test_lecture_seule' }, 403);
-
-  const formationId = new URL(request.url).searchParams.get('formation')?.trim() ?? '';
-  if (!formationId) return jsonNoStore({ error: 'invalid_input' }, 400);
 
   const { db, user } = session;
   let inscription;
@@ -62,15 +58,13 @@ export async function POST(request: Request) {
   }
   if (inscription.rows.length === 0) return jsonNoStore({ error: 'not_enrolled' }, 403);
 
-  const burst = await consumeRateLimit(
-    db,
-    await rateLimitKey('transcription.user', user.id),
-    { limit: 10, windowMs: 60 * 1000 }
-  );
-  if (!burst.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: burst.retryAfterSeconds }, 429);
-
-  const audio = await readBoundedBytes(request, PLAFOND_AUDIO_OCTETS);
-  if (audio === null)
+  let audio: Uint8Array;
+  try {
+    audio = new Uint8Array(await request.arrayBuffer());
+  } catch {
+    return jsonNoStore({ error: 'invalid_input' }, 400);
+  }
+  if (audio.byteLength > PLAFOND_AUDIO_OCTETS)
     return jsonNoStore(
       {
         error: 'trop_lourd',

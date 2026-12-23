@@ -84,8 +84,8 @@ export function EmpreinteConnexion() {
       if (!envoi.ok) {
         if (!silencieux) {
           setMessage(
-            details.error === 'device_limit_reached'
-              ? 'Deux appareils sont déjà connectés à ce compte. Déconnectez un ancien appareil, puis réessayez.'
+            details.error === 'origin_not_configured'
+              ? 'La connexion biométrique n’est pas configurée sur ce domaine.'
               : 'Vérification biométrique non reconnue ou annulée.'
           );
         }

@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import ConversationDetail from '@/components/direction/ConversationDetail';
 import { sessionSection } from '@/lib/server/direction-access';
 import { ficheConversation, messagesDeConversation } from '@/lib/server/echanges';
-import { etudiantsAutorisesPourStaff, lireRoles } from '@/lib/server/equipe';
+import { lireRoles } from '@/lib/server/equipe';
 import { lireConfig, nomAssistant } from '@/lib/server/assistant';
 
 export const dynamic = 'force-dynamic';
@@ -16,16 +16,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const roles = proprietaire.reel.role === 'staff' ? await lireRoles(proprietaire.db, proprietaire.reel.id) : [];
   const support = roles.includes('support');
-  const conversationEtudiante = roles.some((role) => role === 'coach' || role === 'correcteur');
-  const supportUniquement = support && !roles.includes('manager') && !conversationEtudiante;
-  const studentIds = proprietaire.reel.role === 'staff' && !roles.includes('manager') && conversationEtudiante
-    ? await etudiantsAutorisesPourStaff(proprietaire.db, proprietaire.reel.id, roles)
-    : undefined;
+  const supportUniquement = support && roles.length === 1;
   const fil = await ficheConversation(proprietaire.db, id, {
-    supportStaffId: support && !roles.includes('manager') ? proprietaire.reel.id : undefined,
+    supportStaffId: support ? proprietaire.reel.id : undefined,
     supportUniquement,
     exclureSupport: proprietaire.reel.role === 'staff' && !support && !roles.includes('manager'),
-    studentIds,
   });
   if (!fil) notFound();
   const [messages, config] = await Promise.all([

@@ -31,7 +31,6 @@ export const ACTIONS = {
   'acces-retire': { libelle: 'a retiré un accès à une formation', importante: true },
   'role-change': { libelle: 'a changé le rôle d’une personne', importante: true },
   'roles-equipe': { libelle: 'a changé les rôles d’un membre du staff', importante: true },
-  'affectation-etudiant': { libelle: 'a changé le périmètre étudiant d’un membre du staff', importante: true },
   'statut-compte': { libelle: 'a suspendu ou réactivé un compte', importante: true },
   'compte-test': { libelle: 'a touché aux comptes de test', importante: true },
   'invitation-creee': { libelle: 'a invité quelqu’un', importante: true },

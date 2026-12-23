@@ -308,19 +308,9 @@ export async function deciderDevoir(
   return { ok: true };
 }
 
-export async function devoirsEnAttente(
-  db: Db,
-  limite = 60,
-  options: { studentIds?: string[] } = {}
-): Promise<
+export async function devoirsEnAttente(db: Db, limite = 60): Promise<
   Array<{ id: string; etudiant: string; courriel: string; formation: string; evaluation: string; note: string | null; fileKey: string | null; atMs: number; statut: string }>
 > {
-  const studentIds = options.studentIds;
-  const scopeSql = studentIds === undefined
-    ? ''
-    : studentIds.length
-      ? ` AND s.user_id IN (${studentIds.map(() => '?').join(',')})`
-      : ' AND 1 = 0';
   const lignes = await db.execute({
     sql: `SELECT s.id, s.note, s.file_key, s.at_ms, s.status, u.display_name, u.email_normalized,
                  t.title AS formation, a.title AS evaluation
@@ -328,9 +318,9 @@ export async function devoirsEnAttente(
           JOIN users u ON u.id = s.user_id
           JOIN trainings t ON t.id = s.training_id
           JOIN lesson_assessments a ON a.id = s.assessment_id
-          WHERE s.status IN ('pending','refused')${scopeSql}
+          WHERE s.status IN ('pending','refused')
           ORDER BY s.status DESC, s.at_ms LIMIT ?`,
-    args: [...(studentIds ?? []), Math.min(Math.max(limite, 1), 200)],
+    args: [Math.min(Math.max(limite, 1), 200)],
   });
   return lignes.rows.map((row) => ({
     id: texte(row.id),

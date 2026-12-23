@@ -47,6 +47,7 @@ export function SignupForm({
   const [website, setWebsite] = useState('');
   const [formations, setFormations] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileTokenUsed, setTurnstileTokenUsed] = useState(false);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -62,28 +63,41 @@ export function SignupForm({
     event.preventDefault();
     setBusy('checking');
     setError(null);
+    if (turnstileRequired && turnstileTokenUsed) {
+      setTurnstileToken('');
+      setTurnstileTokenUsed(false);
+      setTurnstileResetKey((value) => value + 1);
+      setError('Nouvelle tentative : validez à nouveau la vérification anti-robot.');
+      setBusy(null);
+      return;
+    }
     if (turnstileRequired && !turnstileToken) {
       setError(MESSAGES.security_required);
       setBusy(null);
       return;
     }
     try {
+      if (turnstileRequired) setTurnstileTokenUsed(true);
       const response = await fetch('/api/auth/verifier-achat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email, website, turnstileToken: turnstileToken || undefined }),
       });
-      setTurnstileToken('');
-      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         formations?: number;
       };
       if (!response.ok || !payload.ok) {
+        // Le jeton reste marqué consommé, mais aucun widget ne se réinitialise
+        // automatiquement. Le prochain essai demandera explicitement un nouveau jeton.
         setError(MESSAGES[payload.error ?? 'unavailable'] ?? 'Adresse non reconnue.');
         return;
       }
+      // La seconde étape est une action distincte et reçoit son propre jeton.
+      setTurnstileToken('');
+      setTurnstileTokenUsed(false);
+      setTurnstileResetKey((value) => value + 1);
       setFormations(payload.formations ?? 0);
       setStep(2);
     } catch {
@@ -123,6 +137,13 @@ export function SignupForm({
       setError('Mots de passe invalides ou différents.');
       return;
     }
+    if (turnstileRequired && turnstileTokenUsed) {
+      setTurnstileToken('');
+      setTurnstileTokenUsed(false);
+      setTurnstileResetKey((value) => value + 1);
+      setError('Nouvelle tentative : validez à nouveau la vérification anti-robot.');
+      return;
+    }
     if (turnstileRequired && !turnstileToken) {
       setError(MESSAGES.security_required);
       return;
@@ -147,6 +168,7 @@ export function SignupForm({
       const verifier = await deriveClientKey(password, parameters.parameters);
 
       setBusy('sending');
+      if (turnstileRequired) setTurnstileTokenUsed(true);
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -162,8 +184,6 @@ export function SignupForm({
           turnstileToken: turnstileToken || undefined,
         }),
       });
-      setTurnstileToken('');
-      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;
         emailSent?: boolean;
@@ -274,7 +294,7 @@ export function SignupForm({
       <h1>Configurer mon compte</h1>
       <div className="banner ok" role="status">
         <span>
-          E-mail reconnu ✓{' '}
+          E-mail reconnu.{' '}
           {formations > 0
             ? 'Vos formations seront ajoutées automatiquement à votre compte.'
             : 'Invitation valide — configurez votre accès.'}

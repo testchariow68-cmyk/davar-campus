@@ -18,7 +18,7 @@
  * le rend éprouvable directement (`npm test`).
  */
 import { newId, normalizeEmail, type Db } from './auth-core.ts';
-import { etudiantsAutorisesPourStaff, etudiantAutorisePourStaff, normaliserRoles, rolesEnLigne, type RoleEquipe } from './equipe.ts';
+import { normaliserRoles, rolesEnLigne, type RoleEquipe } from './equipe.ts';
 import { envoyerScenario } from './courriels.ts';
 
 const texte = (valeur: unknown) => (valeur == null ? '' : String(valeur));
@@ -353,160 +353,6 @@ export async function vuePilotage(db: Db, maintenant = Date.now()): Promise<VueP
     // active par défaut.
     passerelles: 0,
     noteMoyenne,
-  };
-}
-
-/**
- * Tableau de bord d'un membre du staff.
- *
- * Cette fonction n'est pas une variante de présentation de `vuePilotage` :
- * toutes les requêtes individuelles portent le périmètre SQL du membre. Un
- * coach sans affectation reçoit donc une file vide, et ne reçoit jamais la
- * file globale simplement parce qu'il connaît l'URL de la page.
- */
-export async function vuePilotageStaff(
-  db: Db,
-  staffId: string,
-  roles: RoleEquipe[],
-  maintenant = Date.now()
-): Promise<VuePilotage> {
-  if (roles.includes('manager')) return vuePilotage(db, maintenant);
-
-  const ids = await etudiantsAutorisesPourStaff(db, staffId, roles);
-  const placeholders = ids.map(() => '?').join(',');
-  const studentFilter = ids.length ? ` IN (${placeholders})` : ' IN (NULL)';
-  const ilYa30Jours = maintenant - 30 * 24 * 3600 * 1000;
-  const compter = async (sql: string, args: unknown[] = []): Promise<number> => {
-    const resultat = await db.execute({ sql, args });
-    return nombre(resultat.rows[0]?.n);
-  };
-
-  const [etudiants, etudiantsCeMois, formations, formationsPubliees] = await Promise.all([
-    Promise.resolve(ids.length),
-    ids.length
-      ? compter(`SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND is_test = 0 AND id${studentFilter} AND created_at_ms >= ?`, [...ids, ilYa30Jours])
-      : Promise.resolve(0),
-    roles.includes('contenu') ? compter('SELECT COUNT(*) AS n FROM trainings') : Promise.resolve(0),
-    roles.includes('contenu') ? compter('SELECT COUNT(*) AS n FROM trainings WHERE published = 1') : Promise.resolve(0),
-  ]);
-
-  const submissions = roles.some((role) => role === 'correcteur' || role === 'assistant') && ids.length
-    ? await db.execute({
-        sql: `SELECT s.id, s.at_ms, s.file_key, u.display_name, t.title
-                FROM submissions s
-                JOIN users u ON u.id = s.user_id
-                JOIN trainings t ON t.id = s.training_id
-               WHERE s.status = 'pending' AND s.user_id${studentFilter}
-               ORDER BY s.at_ms DESC LIMIT 40`,
-        args: ids,
-      })
-    : { rows: [] };
-  const copiesEnAttente = roles.some((role) => role === 'correcteur' || role === 'assistant') && ids.length
-    ? await compter(`SELECT COUNT(*) AS n FROM submissions WHERE status = 'pending' AND user_id${studentFilter}`, ids)
-    : 0;
-  const copiesCorrigees = roles.some((role) => role === 'correcteur' || role === 'assistant') && ids.length
-    ? await compter(`SELECT COUNT(*) AS n FROM submissions WHERE status = 'approved' AND user_id${studentFilter}`, ids)
-    : 0;
-
-  const lireConversations = (where: string, args: unknown[]) =>
-    db.execute({
-      sql: `SELECT c.id, c.mode, c.updated_at_ms, c.ai_validated, u.display_name,
-                   (SELECT m.text FROM conversation_messages m WHERE m.conversation_id = c.id ORDER BY m.at_ms DESC LIMIT 1) AS dernier,
-                   (SELECT m.author FROM conversation_messages m WHERE m.conversation_id = c.id ORDER BY m.at_ms DESC LIMIT 1) AS auteur
-              FROM conversations c JOIN users u ON u.id = c.user_id
-             WHERE ${where} AND c.resolved = 0
-             ORDER BY c.updated_at_ms DESC LIMIT 40`,
-      args,
-    });
-  const [supportConversations, coachConversations] = await Promise.all([
-    roles.includes('support')
-      ? lireConversations("c.mode = 'support' AND c.support_staff_id = ?", [staffId])
-      : Promise.resolve({ rows: [] }),
-    roles.includes('coach') && ids.length
-      ? lireConversations(`c.mode = 'coach' AND c.user_id${studentFilter}`, ids)
-      : Promise.resolve({ rows: [] }),
-  ]);
-  const conversations = { rows: [...supportConversations.rows, ...coachConversations.rows] };
-  const [supportOuvertes, coachOuvertes, supportResolues, coachResolues] = await Promise.all([
-    roles.includes('support')
-      ? compter("SELECT COUNT(*) AS n FROM conversations WHERE mode = 'support' AND support_staff_id = ? AND resolved = 0", [staffId])
-      : Promise.resolve(0),
-    roles.includes('coach') && ids.length
-      ? compter(`SELECT COUNT(*) AS n FROM conversations WHERE mode = 'coach' AND user_id${studentFilter} AND resolved = 0`, ids)
-      : Promise.resolve(0),
-    roles.includes('support')
-      ? compter("SELECT COUNT(*) AS n FROM conversations WHERE mode = 'support' AND support_staff_id = ? AND resolved = 1", [staffId])
-      : Promise.resolve(0),
-    roles.includes('coach') && ids.length
-      ? compter(`SELECT COUNT(*) AS n FROM conversations WHERE mode = 'coach' AND user_id${studentFilter} AND resolved = 1`, ids)
-      : Promise.resolve(0),
-  ]);
-  const conversationsOuvertes = supportOuvertes + coachOuvertes;
-  const conversationsResolues = supportResolues + coachResolues;
-
-  const aTraiter: Tache[] = [];
-  for (const ligne of submissions.rows) {
-    aTraiter.push({
-      genre: 'corriger',
-      titre: `Corriger : ${texte(ligne.file_key) || 'travail rendu'}`,
-      sousTitre: `${texte(ligne.display_name) || 'Étudiant'} · ${tempsEcoule(nombre(ligne.at_ms), maintenant)}`,
-      lien: '/direction/devoirs',
-      atMs: nombre(ligne.at_ms),
-    });
-  }
-  for (const ligne of conversations.rows) {
-    const auteur = texte(ligne.auteur);
-    const nom = texte(ligne.display_name) || 'Étudiant';
-    if (ligne.mode === 'support' || auteur === 'student') {
-      aTraiter.push({
-        genre: 'coach',
-        titre: `Répondre : ${nom}`,
-        sousTitre: (texte(ligne.dernier) || '').slice(0, 80),
-        details: texte(ligne.dernier) || undefined,
-        lien: `/direction/conversations/${texte(ligne.id) || ''}`,
-        atMs: nombre(ligne.updated_at_ms),
-      });
-    }
-  }
-
-  const brouillons = roles.includes('contenu')
-    ? await db.execute({
-        sql: `SELECT id, title, (SELECT COUNT(*) FROM course_chapters c WHERE c.training_id = t.id) AS modules
-                FROM trainings t WHERE published = 0 ORDER BY title ASC LIMIT 20`,
-      })
-    : { rows: [] };
-  const brouillonsATraiter: Tache[] = brouillons.rows.map((ligne) => ({
-    genre: 'brouillon',
-    titre: `Finaliser : ${texte(ligne.title) || 'formation'}`,
-    sousTitre: `Brouillon — ${nombre(ligne.modules)} chapitre(s)`,
-    lien: '/direction/formations',
-    atMs: 0,
-  }));
-
-  // L'analyste reçoit des agrégats globaux autorisés, mais jamais la file
-  // nominative ni l'activité détaillée des autres rôles.
-  const analyse = roles.includes('analyste') ? await vuePilotage(db, maintenant) : null;
-  const activite = roles.includes('analyste') ? [] : [];
-  return {
-    etudiants: roles.includes('analyste') ? (analyse?.etudiants ?? etudiants) : etudiants,
-    etudiantsCeMois: roles.includes('analyste') ? (analyse?.etudiantsCeMois ?? etudiantsCeMois) : etudiantsCeMois,
-    formationsPubliees,
-    formations,
-    ventesTrenteJours: 0,
-    aTraiter: aTraiter.sort((a, b) => b.atMs - a.atMs),
-    activite,
-    copiesEnAttente,
-    copiesCorrigees,
-    conversationsOuvertes,
-    conversationsResolues,
-    sansReponse: aTraiter.filter((tache) => tache.genre === 'coach').length,
-    questionsCoach: roles.includes('coach') ? aTraiter.filter((tache) => tache.genre === 'coach').length : 0,
-    certificatsEnAttente: 0,
-    brouillons: brouillonsATraiter,
-    tauxCompletion: analyse?.tauxCompletion ?? 0,
-    badgesEmis: analyse?.badgesEmis ?? 0,
-    passerelles: 0,
-    noteMoyenne: analyse?.noteMoyenne ?? '—',
   };
 }
 
@@ -1444,24 +1290,15 @@ export type Etudiant = {
  * réelles (décision du propriétaire, 6 octobre 2026).
  * `inclureTests` n'est utilisé que par la page Vue test.
  */
-export async function listerEtudiants(
-  db: Db,
-  recherche = '',
-  limite = 100,
-  inclureTests = false,
-  options: { idsAutorises?: string[] } = {}
-): Promise<Etudiant[]> {
+export async function listerEtudiants(db: Db, recherche = '', limite = 100, inclureTests = false): Promise<Etudiant[]> {
   const terme = `%${recherche.trim().toLowerCase()}%`;
-  const idsAutorises = options.idsAutorises;
-  const scopeSql = idsAutorises === undefined ? '' : idsAutorises.length ? ` AND id IN (${idsAutorises.map(() => '?').join(',')})` : ' AND 1=0';
   const resultat = await db.execute({
     sql: `SELECT id,email_normalized,display_name,status,email_verified_at_ms,created_at_ms,is_test
           FROM users
           WHERE role='student' AND ${inclureTests ? '1=1' : 'is_test=0'}
-            ${scopeSql}
             AND (?='%%' OR email_normalized LIKE ? OR LOWER(display_name) LIKE ?)
           ORDER BY is_test, created_at_ms DESC LIMIT ?`,
-    args: [...(idsAutorises ?? []), terme, terme, terme, Math.min(Math.max(limite, 1), 500)],
+    args: [terme, terme, terme, Math.min(Math.max(limite, 1), 500)],
   });
   const ids = resultat.rows.map((ligne) => texte(ligne.id));
   if (!ids.length) return [];
@@ -1530,12 +1367,7 @@ export async function accorderAcces(db: Db, email: string, formationId: string):
   return { ok: true, message: `Accès ouvert à ${texte(utilisateur.rows[0].display_name)} pour « ${texte(formation.rows[0].title)} ».` };
 }
 
-export async function retirerAcces(
-  db: Db,
-  email: string,
-  formationId: string,
-  options: { autoriserAchat?: boolean } = {}
-): Promise<Resultat> {
+export async function retirerAcces(db: Db, email: string, formationId: string): Promise<Resultat> {
   const normalise = normalizeEmail(email);
   const utilisateur = await db.execute({
     sql: 'SELECT id FROM users WHERE email_normalized=?',
@@ -1547,8 +1379,8 @@ export async function retirerAcces(
     args: [texte(utilisateur.rows[0].id), formationId],
   });
   if (!acces.rows.length) return echec('aucun_acces');
-  if (texte(acces.rows[0].source) === 'verified_purchase' && !options.autoriserAchat)
-    return echec('achat_verifie : cet accès vient d’un achat réel. Seul le Super Administrateur peut retirer l’accès sans effacer la vente.');
+  if (texte(acces.rows[0].source) === 'verified_purchase')
+    return echec('achat_verifie : cet accès vient d’un achat réel. Le retirer effacerait une vente — la plateforme ne le fait pas.');
   await db.execute({
     sql: 'DELETE FROM enrollments WHERE user_id=? AND training_id=?',
     args: [texte(utilisateur.rows[0].id), formationId],
@@ -1675,15 +1507,7 @@ export type FicheEtudiant = {
  * ses formations et leur progression, ses soumissions, ses conversations,
  * ses certificats. Rien de plus : pas de note inventée, pas de jugement.
  */
-export async function ficheEtudiant(
-  db: Db,
-  userId: string,
-  options: { staffId?: string; staffRoles?: RoleEquipe[] } = {}
-): Promise<FicheEtudiant | null> {
-  if (options.staffId) {
-    const autorise = await etudiantAutorisePourStaff(db, options.staffId, userId, options.staffRoles ?? []);
-    if (!autorise) return null;
-  }
+export async function ficheEtudiant(db: Db, userId: string): Promise<FicheEtudiant | null> {
   const compte = await db.execute({
     sql: `SELECT id, email_normalized, display_name, phone, created_at_ms
           FROM users WHERE id = ? AND role = 'student' LIMIT 1`,

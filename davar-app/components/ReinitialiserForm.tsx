@@ -36,6 +36,7 @@ export function ReinitialiserForm({
   const [confirmation, setConfirmation] = useState('');
   const [website, setWebsite] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileTokenUsed, setTurnstileTokenUsed] = useState(false);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +52,13 @@ export function ReinitialiserForm({
       setError(MESSAGES.invalid_input);
       return;
     }
+    if (turnstileRequired && turnstileTokenUsed) {
+      setTurnstileToken('');
+      setTurnstileTokenUsed(false);
+      setTurnstileResetKey((value) => value + 1);
+      setError('Nouvelle tentative : validez à nouveau la vérification anti-robot.');
+      return;
+    }
     if (turnstileRequired && !turnstileToken) {
       setError(MESSAGES.security_required);
       return;
@@ -61,6 +69,7 @@ export function ReinitialiserForm({
       // Le mot de passe est transformé ici, dans le navigateur : il n'est jamais
       // transmis tel quel, et le serveur ne reçoit que la clé dérivée.
       const verifier = await deriveClientKey(password, { salt: sel, iterations });
+      if (turnstileRequired) setTurnstileTokenUsed(true);
       const response = await fetch('/api/auth/reinitialiser', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -73,8 +82,6 @@ export function ReinitialiserForm({
           turnstileToken: turnstileToken || undefined,
         }),
       });
-      setTurnstileToken('');
-      setTurnstileResetKey((value) => value + 1);
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         setError(MESSAGES[payload.error ?? 'unavailable'] ?? MESSAGES.unavailable);
