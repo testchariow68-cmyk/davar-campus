@@ -11,7 +11,7 @@
  * Aucune de ces portes ne reçoit une donnée biométrique : elles ne voient
  * jamais qu'une signature et une clé publique.
  */
-import { createSession, type Db } from '@/lib/server/auth-core';
+import { AuthError, createSession, httpStatusForAuthError, type Db } from '@/lib/server/auth-core';
 import { currentSession, ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
 import { describeSessionDevice } from '@/lib/server/session-device';
 import { isSameOrigin, jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
@@ -69,16 +69,23 @@ export async function POST(request: Request) {
     if (!userId) return jsonNoStore({ error: 'empreinte_refusee' }, 401);
     const device = await ensureDeviceCookie();
     const description = describeSessionDevice(request.headers.get('user-agent') ?? '');
-    const session = await createSession(db, userId, Date.now(), undefined, {
-      deviceKey: device,
-      deviceName: description.name,
-      browserName: description.browser,
-      operatingSystem: description.operatingSystem,
-      contextKind: description.kind,
-    });
-    await setSessionCookie(session.token, session.expiresAtMs);
-    const compte = await db.execute({ sql: 'SELECT role FROM users WHERE id = ? LIMIT 1', args: [userId] });
-    return jsonNoStore({ ok: true, role: String(compte.rows[0]?.role ?? 'student') });
+    try {
+      const session = await createSession(db, userId, Date.now(), undefined, {
+        deviceKey: device,
+        deviceName: description.name,
+        browserName: description.browser,
+        operatingSystem: description.operatingSystem,
+        contextKind: description.kind,
+        mode: 'login',
+      });
+      await setSessionCookie(session.token, session.expiresAtMs);
+      const compte = await db.execute({ sql: 'SELECT role FROM users WHERE id = ? LIMIT 1', args: [userId] });
+      return jsonNoStore({ ok: true, role: String(compte.rows[0]?.role ?? 'student') });
+    } catch (error) {
+      if (error instanceof AuthError)
+        return jsonNoStore({ error: error.code, retryAfterSeconds: error.retryAfterSeconds }, httpStatusForAuthError(error.code));
+      return jsonNoStore({ error: 'unavailable' }, 503);
+    }
   }
 
   // Tout le reste demande une session : on ne touche qu'à SA propre empreinte.

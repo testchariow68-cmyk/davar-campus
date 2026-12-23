@@ -5,7 +5,7 @@
  */
 import { cookies } from 'next/headers';
 import { openDb } from './turso';
-import { newToken, resolveSession, revokeSession, type Db, type SessionUser } from './auth-core';
+import { hashToken, newToken, resolveSession, type Db, type SessionUser } from './auth-core';
 import { deviceCookieIsUsable } from './session-device';
 import { isDevelopment } from './http';
 import { flushCounters } from './quota.ts';
@@ -117,7 +117,23 @@ export async function logoutCurrentSession(): Promise<void> {
     const token = jar.get(SESSION_COOKIE)?.value;
     if (token) {
       const db = await openDb();
-      await revokeSession(db, token);
+      const tokenHash = await hashToken(token);
+      const current = await db.execute({
+        sql: 'SELECT user_id, device_hash FROM sessions WHERE token_hash = ? LIMIT 1',
+        args: [tokenHash],
+      });
+      const row = current.rows[0];
+      if (typeof row?.user_id === 'string' && typeof row?.device_hash === 'string' && row.device_hash) {
+        // Une déconnexion globale retire tout le contexte de l'appareil courant,
+        // y compris d'anciennes sessions ouvertes dans ses autres onglets.
+        await db.execute({
+          sql: 'DELETE FROM sessions WHERE user_id = ? AND device_hash = ?',
+          args: [row.user_id, row.device_hash],
+        });
+      } else {
+        // Compatibilité avec une ligne historique sans empreinte de contexte.
+        await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [tokenHash] });
+      }
     }
   } finally {
     await clearSessionCookie();

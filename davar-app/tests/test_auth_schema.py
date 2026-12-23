@@ -12,6 +12,7 @@ MIGRATIONS = [
     ROOT / 'turso' / 'migrations' / '036_limite_appareils.sqlite.sql',
     ROOT / 'turso' / 'migrations' / '037_affectations_staff.sqlite.sql',
     ROOT / 'turso' / 'migrations' / '038_sessions_contexte_navigation.sqlite.sql',
+    ROOT / 'turso' / 'migrations' / '039_appairage_appareils.sqlite.sql',
 ]
 
 
@@ -48,7 +49,8 @@ class AuthSchemaTest(unittest.TestCase):
         for table in ('users', 'sessions', 'email_tokens', 'rate_limits', 'trainings',
                       'course_modules', 'course_lessons', 'lesson_completions',
                       'verified_purchases', 'pulse_deliveries', 'enrollments',
-                      'ops_counters', 'ops_events', 'staff_student_assignments'):
+                      'ops_counters', 'ops_events', 'staff_student_assignments',
+                      'device_pairing_challenges'):
             self.assertEqual(
                 self.db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0], 0,
                 f'{table} ne doit contenir aucune donnée après migration',
@@ -62,6 +64,9 @@ class AuthSchemaTest(unittest.TestCase):
         self.assertIn('last_seen_at_ms', session_columns)
         for column in ('device_hash', 'device_name', 'browser_name', 'os_name', 'context_kind'):
             self.assertIn(column, session_columns)
+        pairing_columns = [r[1] for r in self.db.execute('PRAGMA table_info(device_pairing_challenges)')]
+        for column in ('token_hash', 'user_id', 'source_session_hash', 'created_at_ms', 'expires_at_ms', 'used_at_ms', 'claimed_session_hash'):
+            self.assertIn(column, pairing_columns)
         user_columns = [r[1] for r in self.db.execute('PRAGMA table_info(users)')]
         for column in ('kdf_scheme', 'client_salt', 'client_iterations'):
             self.assertIn(column, user_columns)

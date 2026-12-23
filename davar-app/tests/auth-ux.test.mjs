@@ -33,12 +33,25 @@ test('le champ du modal est lisible sur la carte vitrée et les slogans ciblés 
   assert.match(read('app/(auth)/transfert/page.tsx'), /lg-slogan/);
 });
 
-test('la limite historique ne promet plus deux appareils physiques', () => {
+test('la limite des appareils est expliquée sans jargon de confiance', () => {
   const login = read('components/LoginForm.tsx');
   const empreinte = read('components/EmpreinteConnexion.tsx');
+  const inventory = read('components/campus/GestionSessions.tsx');
+  const logout = read('components/LogoutButton.tsx');
+  const menu = read('components/campus/MenuCampus.tsx');
   const policy = read('AUTH-APPAREILS.md');
-  assert.doesNotMatch(login, /Deux appareils/);
-  assert.doesNotMatch(empreinte, /Deux appareils/);
+  assert.match(login, /votre premier appareil déjà connecté/);
+  assert.match(empreinte, /votre premier appareil déjà connecté/);
+  assert.match(inventory, /Appareils/);
+  assert.match(inventory, /Appareil actuel/);
+  assert.match(inventory, /Déconnecter/);
+  assert.match(logout, /\/api\/auth\/logout/);
+  assert.match(logout, /router\.replace\('\/connexion'\)/);
+  assert.match(menu, /<LogoutButton/);
+  assert.doesNotMatch(login, /appareil de confiance/i);
+  assert.doesNotMatch(empreinte, /appareil de confiance/i);
+  assert.doesNotMatch(inventory, /appareil de confiance/i);
+  assert.match(policy, /deux appareils enregistrés/);
+  assert.match(policy, /QR est temporaire et à usage unique/);
   assert.match(policy, /contexte de navigation/);
-  assert.match(policy, /ne bloque donc pas/);
 });

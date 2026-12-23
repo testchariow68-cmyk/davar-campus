@@ -294,8 +294,15 @@ const MIGRATIONS = [
     ddl: 4, // quatre métadonnées descriptives, sans nouvelle table
     creates: [],
   },
+  {
+    version: 39,
+    file: '039_appairage_appareils.sqlite.sql',
+    sha256: '5f713ff73d2c74a30ca1daed87615c65e97c5f310a4bfedcc2dd9b90e71162bf',
+    ddl: 3, // défi QR à usage unique et deux index de purge/lecture
+    creates: ['device_pairing_challenges'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 65; // 037 ajoute le périmètre nominatif du staff
+const EXPECTED_TABLE_COUNT = 66; // 039 ajoute le registre des défis d'appairage
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];

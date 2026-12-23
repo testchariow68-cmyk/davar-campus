@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { LogoutButton } from '../LogoutButton';
 
 /**
  * MENU DU COMPTE — le compte, la photo réellement affichée et les accès
@@ -205,11 +206,9 @@ export function UserMenu({
             <Icon nom="settings" taille={15} /> Paramètres
           </a>
           <div className="dd-sep" />
-          <form action="/api/auth/logout" method="post">
-            <button className="dd-item" type="submit" style={{ width: '100%', textAlign: 'left' }}>
-              <Icon nom="logout" taille={15} /> Se déconnecter
-            </button>
-          </form>
+          <LogoutButton className="dd-item" style={{ width: '100%', textAlign: 'left' }}>
+            <Icon nom="logout" taille={15} /> Se déconnecter
+          </LogoutButton>
         </div>
       )}
 

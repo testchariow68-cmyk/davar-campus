@@ -24,6 +24,8 @@ const MESSAGES: Record<string, string> = {
   security_required: 'Validez la vérification anti-robot avant de continuer.',
   email_delivery_not_configured: 'L’envoi d’e-mails n’est pas encore configuré sur ce serveur.',
   origin_not_configured: 'Le lien public du campus n’est pas encore configuré sur ce serveur.',
+  device_pairing_required: 'Pour ajouter cet appareil, utilisez votre premier appareil déjà connecté afin de scanner le code QR.',
+  device_limit_reached: 'Deux appareils sont déjà enregistrés. Déconnectez l’autre appareil dans Paramètres > Appareils avant d’en ajouter un nouveau.',
 };
 
 type Step = 'idle' | 'deriving' | 'verifying';

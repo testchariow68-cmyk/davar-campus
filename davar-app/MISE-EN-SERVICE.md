@@ -63,7 +63,8 @@ Durable Objects, FHE et rotation automatique des secrets restent écartées selo
   historique conserve le hash opaque et son index ; la migration 038 ajoute le
   libellé navigateur / système. La migration 037 historique est conservée dans
   le manifeste. Aucun plafond « deux appareils » n'est déduit d'un fingerprint.
-  Les sessions sont listées et révocables dans Paramètres.
+  L'inventaire **Appareils** affiche l'appareil courant et les métadonnées descriptives ;
+  l'action **Déconnecter** n'est disponible que sur l'autre appareil pour libérer son emplacement.
 - Le diagnostic Edge et la différence entre l'ancien hôte `campus-davar` et le
   Worker configuré sont consignés dans `AUTH-APPAREILS.md`.
 
@@ -264,16 +265,16 @@ revoir avec l'hébergement retenu.
 
 ## 10. Vérifications exécutées (6 octobre 2026)
 
-- `npm test` → **306 tests réussis** : authentification, catalogue, migrations,
+- `npm test` → **311 tests réussis** : authentification, catalogue, migrations,
   FedaPay guest/connecté, signature, idempotence, santé technique, ventes,
-  sécurité, sessions de contexte et protection des secrets.
+  sécurité, sessions de contexte, appairage QR et protection des secrets.
 - `npm run test:sql` → **26 tests réussis** : schéma, contraintes, absence de
-  données semées et manifeste de migration staging v38.
+  données semées et manifeste de migration staging v39.
 - `npm run typecheck` → réussi. `npm run build` → réussi avec les routes
   `/achat/[id]`, `/api/payments/checkout` et `/api/fedapay/webhook`.
-- `npm run rehearsal:staging` → **38 migrations et 65 tables**, clés étrangères,
+- `npm run rehearsal:staging` → **39 migrations et 66 tables**, clés étrangères,
   idempotence et absence de migration en attente validées ; v36 et v37 historiques
-  sont reconnus avant la migration descriptive v38.
+  sont reconnus avant la migration descriptive v38 et le registre QR v39.
 - **Non testé ici** : bindings FedaPay réels, transaction sandbox, webhook sur
   un compte marchand, envoi Apps Script réel, transactions Turso hébergées,
   comportement à chaud sous Workers, frais/règlements et déploiement. Ces
@@ -326,19 +327,20 @@ en gardant la fidélité au prototype (95 vues) comme règle de conduite.
 - **016** : `staff_events` — le journal de l'équipe (table + 2 index).
 - **034** : `security_events` — journal de défense à chaîne SHA-256 (table + 2
   index), sans ligne semée ni donnée personnelle en clair.
-- Manifeste `staging-schema.mjs` : **38 migrations, 65 tables attendues**,
+- Manifeste `staging-schema.mjs` : **39 migrations, 66 tables attendues**,
   empreintes et nombre de DDL revus. Les reçus historiques v36/v37 sont
-  conservés ; v38 ajoute seulement les métadonnées descriptives des sessions.
-  `test_migrations_manifest.py` continue de refuser tout écart ; la migration
-  035 conserve les tables historiques sous `*_legacy`.
+  conservés ; v38 ajoute les métadonnées descriptives et v39 le registre des
+  défis QR à usage unique. `test_migrations_manifest.py` continue de refuser
+  tout écart ; la migration 035 conserve les tables historiques sous `*_legacy`.
 
 ### Vérifications exécutées (7 octobre 2026)
 
 - La suite actuelle (`npm test`) et les tests SQL sont décrits dans l'addendum
   paiement ci-dessus ; ils couvrent désormais la voie FedaPay et la migration
   035.
-- `npm run build` et `npm run rehearsal:staging` sont validés : manifeste v38,
-  65 tables, avec les reçus v36 et v37 historiques réconciliés.
+- `npm run build` et `npm run rehearsal:staging` sont validés : manifeste v39,
+  66 tables, avec les reçus v36 et v37 historiques réconciliés et l’appairage QR
+  contrôlé.
 - **Recette de vue test** (`npm run recette:vue-test`, 27 contrôles verts) : un
   VRAI serveur, une VRAIE connexion du propriétaire (PBKDF2 600 000 itérations
   comme le navigateur), les huit comptes de test, les vues Coach et Analyste, et

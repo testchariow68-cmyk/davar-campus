@@ -1,14 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { Icon } from './Icon';
 
-type SessionItem = {
+type AppareilItem = {
   id: string;
   createdAtMs: number;
   lastSeenAtMs: number;
   name: string;
+  browser?: string;
+  operatingSystem?: string;
   current: boolean;
+};
+
+type InventairePayload = {
+  devices?: AppareilItem[];
+  sessions?: AppareilItem[];
+  deviceCount?: number;
+  maxDevices?: number;
+  canGeneratePairing?: boolean;
 };
 
 function dateLisible(timestamp: number): string {
@@ -17,30 +28,49 @@ function dateLisible(timestamp: number): string {
 }
 
 /**
- * Les sessions sont gérées séparément de la passkey. Un nom de navigateur
- * aide à retrouver un profil, mais ne promet jamais de reconnaître le matériel.
+ * L’interface parle d’appareils. Le serveur conserve encore le terme
+ * « session » pour le contexte technique, mais le navigateur et le système
+ * affichés servent seulement à reconnaître une connexion, pas à prouver un
+ * matériel physique.
  */
 export function GestionSessions() {
-  const [sessions, setSessions] = useState<SessionItem[]>([]);
+  const [appareils, setAppareils] = useState<AppareilItem[]>([]);
+  const [peutAjouter, setPeutAjouter] = useState(false);
   const [chargement, setChargement] = useState(true);
+  const [generation, setGeneration] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [revoque, setRevoque] = useState<string | null>(null);
+  const [deconnexion, setDeconnexion] = useState<string | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [qrExpireLe, setQrExpireLe] = useState<number | null>(null);
 
-  async function charger() {
-    setChargement(true);
+  async function charger(silencieux = false) {
+    if (!silencieux) setChargement(true);
     try {
       const response = await fetch('/api/auth/sessions', { cache: 'no-store' });
-      const payload = (await response.json().catch(() => ({}))) as { sessions?: SessionItem[] };
+      const payload = (await response.json().catch(() => ({}))) as InventairePayload;
       if (!response.ok) {
-        setMessage('Les sessions actives ne sont pas disponibles pour le moment.');
+        setMessage('Vos appareils ne sont pas disponibles pour le moment.');
         return;
       }
-      setSessions(Array.isArray(payload.sessions) ? payload.sessions : []);
+      const liste = Array.isArray(payload.devices)
+        ? payload.devices
+        : Array.isArray(payload.sessions)
+          ? payload.sessions
+          : [];
+      const count = Number(payload.deviceCount ?? liste.length);
+      setAppareils(liste);
+      setPeutAjouter(payload.canGeneratePairing ?? count < 2);
+      // Dès que le nouvel appareil termine l'échange, le QR disparaît aussi de
+      // l'écran qui l'a généré. Cela respecte la règle : aucun QR affiché à 2.
+      if (count >= 2) {
+        setQrUrl(null);
+        setQrExpireLe(null);
+      }
       setMessage(null);
     } catch {
-      setMessage('Les sessions actives ne sont pas disponibles pour le moment.');
+      setMessage('Vos appareils ne sont pas disponibles pour le moment.');
     } finally {
-      setChargement(false);
+      if (!silencieux) setChargement(false);
     }
   }
 
@@ -48,8 +78,58 @@ export function GestionSessions() {
     void charger();
   }, []);
 
-  async function revoquer(id: string) {
-    setRevoque(id);
+  useEffect(() => {
+    if (!qrUrl || !qrExpireLe) return undefined;
+    const remaining = Math.max(0, qrExpireLe - Date.now());
+    const timer = window.setTimeout(() => {
+      setQrUrl(null);
+      setQrExpireLe(null);
+      setMessage('Le QR a expiré. Générez-en un nouveau si nécessaire.');
+    }, remaining);
+    return () => window.clearTimeout(timer);
+  }, [qrUrl, qrExpireLe]);
+
+  useEffect(() => {
+    if (!qrUrl) return undefined;
+    const timer = window.setInterval(() => void charger(true), 2000);
+    return () => window.clearInterval(timer);
+  }, [qrUrl]);
+
+  async function genererQr() {
+    if (!peutAjouter || generation) return;
+    setGeneration(true);
+    try {
+      const response = await fetch('/api/auth/appairage', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'generer' }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        pairingUrl?: string;
+        expiresAtMs?: number;
+        error?: string;
+      };
+      if (!response.ok || typeof payload.pairingUrl !== 'string') {
+        setPeutAjouter(false);
+        setMessage(
+          payload.error === 'device_limit_reached'
+            ? 'Deux appareils sont déjà enregistrés. Déconnectez l’autre appareil avant d’en ajouter un nouveau.'
+            : 'Le QR ne peut pas être généré pour le moment.'
+        );
+        return;
+      }
+      setQrUrl(payload.pairingUrl);
+      setQrExpireLe(typeof payload.expiresAtMs === 'number' ? payload.expiresAtMs : Date.now() + 5 * 60 * 1000);
+      setMessage(null);
+    } catch {
+      setMessage('Le QR ne peut pas être généré pour le moment.');
+    } finally {
+      setGeneration(false);
+    }
+  }
+
+  async function deconnecterAutreAppareil(id: string) {
+    setDeconnexion(id);
     try {
       const response = await fetch('/api/auth/sessions', {
         method: 'DELETE',
@@ -57,58 +137,88 @@ export function GestionSessions() {
         body: JSON.stringify({ sessionId: id }),
       });
       if (!response.ok) {
-        setMessage('Cette session n’a pas pu être révoquée.');
+        setMessage('L’autre appareil n’a pas pu être déconnecté.');
         return;
       }
-      setSessions((anciennes) => anciennes.filter((session) => session.id !== id));
-      setMessage('Session révoquée.');
+      setAppareils((anciens) => anciens.filter((appareil) => appareil.id !== id));
+      setPeutAjouter(true);
+      setMessage('L’autre appareil a été déconnecté. Vous pouvez en ajouter un nouveau.');
     } catch {
-      setMessage('Cette session n’a pas pu être révoquée.');
+      setMessage('L’autre appareil n’a pas pu être déconnecté.');
     } finally {
-      setRevoque(null);
+      setDeconnexion(null);
     }
   }
 
   return (
-    <section className="card card-pad session-management" aria-labelledby="sessions-titre">
-      <div className="eyebrow mb8">Sessions</div>
-      <h2 id="sessions-titre" className="h3">Navigateurs et profils connectés</h2>
+    <section className="card card-pad session-management" aria-labelledby="appareils-titre">
+      <div className="eyebrow mb8">Appareils</div>
+      <h2 id="appareils-titre" className="h3">Vos appareils connectés</h2>
       <p className="xs muted mt8">
-        Le nom indique un navigateur et un système détectables. Il décrit un profil ou une PWA, pas un appareil physique certain.
+        Vous pouvez utiliser DAVAR sur deux appareils au maximum. Le navigateur et le système indiqués vous aident à reconnaître chaque connexion.
       </p>
       {chargement ? (
-        <p className="xs muted mt16">Chargement des sessions…</p>
-      ) : sessions.length === 0 ? (
-        <p className="xs muted mt16">Aucune session active à afficher.</p>
+        <p className="xs muted mt16">Chargement de vos appareils…</p>
+      ) : appareils.length === 0 ? (
+        <p className="xs muted mt16">Aucun appareil connecté à afficher.</p>
       ) : (
         <div className="session-list mt16">
-          {sessions.map((session) => (
-            <div className="session-item" key={session.id}>
+          {appareils.map((appareil) => (
+            <div className="session-item" key={appareil.id}>
               <div className="session-item-icon" aria-hidden="true"><Icon nom="globe" taille={16} /></div>
               <div className="wrap">
                 <div className="row session-item-title">
-                  <b>{session.name}</b>
-                  {session.current && <span className="badge b-green">Session actuelle</span>}
+                  <b>{appareil.name}</b>
+                  {appareil.current && <span className="badge b-green">Appareil actuel</span>}
                 </div>
-                <div className="xs faint">Dernière activité : {dateLisible(session.lastSeenAtMs)}</div>
+                {(appareil.browser || appareil.operatingSystem) && (
+                  <div className="xs faint">{[appareil.browser, appareil.operatingSystem].filter(Boolean).join(' · ')}</div>
+                )}
+                <div className="xs faint">
+                  Ajouté le {dateLisible(appareil.createdAtMs)} · Dernière activité : {dateLisible(appareil.lastSeenAtMs)}
+                </div>
               </div>
-              {!session.current && (
+              {!appareil.current && (
                 <button
                   type="button"
                   className="btn btn-sm btn-danger"
-                  onClick={() => void revoquer(session.id)}
-                  disabled={revoque === session.id}
+                  onClick={() => void deconnecterAutreAppareil(appareil.id)}
+                  disabled={deconnexion === appareil.id}
                 >
-                  {revoque === session.id ? 'Révocation…' : 'Révoquer'}
+                  {deconnexion === appareil.id ? 'Déconnexion…' : 'Déconnecter'}
                 </button>
               )}
             </div>
           ))}
         </div>
       )}
+
+      {peutAjouter && (
+        <div className="mt16">
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => void genererQr()} disabled={generation}>
+            {generation ? 'Préparation du QR…' : 'Ajouter un appareil'}
+          </button>
+          <p className="xs faint mt8">Générez un QR sur cet appareil, puis scannez-le avec le nouvel appareil.</p>
+        </div>
+      )}
+
+      {!peutAjouter && appareils.length >= 2 && !qrUrl && (
+        <p className="xs faint mt12">Les deux emplacements sont utilisés. Déconnectez l’autre appareil pour en ajouter un nouveau.</p>
+      )}
+
+      {qrUrl && qrExpireLe && (
+        <div className="card card-pad mt16" aria-label="QR d’ajout d’un appareil">
+          <b>Scannez ce QR avec le nouvel appareil</b>
+          <p className="xs muted mt8">Le code expire le {dateLisible(qrExpireLe)} et ne peut servir qu’une seule fois.</p>
+          <div className="mt12" style={{ background: '#fff', display: 'inline-block', padding: 12, borderRadius: 8 }}>
+            <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR pour ajouter un appareil" />
+          </div>
+        </div>
+      )}
+
       {message && <p className="xs muted mt12" role="status" aria-live="polite">{message}</p>}
       <p className="xs faint mt12">
-        Un autre navigateur, profil, cookie supprimé ou installation PWA peut créer un contexte distinct. Une désinstallation ne révoque pas une session serveur déjà créée.
+        Un autre appareil se reconnaît par son navigateur et son système affichés ici. Si vous ne le reconnaissez pas, déconnectez-le.
       </p>
     </section>
   );

@@ -37,7 +37,9 @@ export type AuthErrorCode =
   | 'invalid_token'
   | 'kdf_scheme_mismatch'
   | 'not_configured'
-  | 'no_purchase';
+  | 'no_purchase'
+  | 'device_pairing_required'
+  | 'device_limit_reached';
 
 export class AuthError extends Error {
   code: AuthErrorCode;
@@ -73,6 +75,9 @@ export function httpStatusForAuthError(code: AuthErrorCode): number {
       return 503;
     case 'no_purchase':
       return 404;
+    case 'device_pairing_required':
+    case 'device_limit_reached':
+      return 409;
   }
 }
 
@@ -621,6 +626,7 @@ export async function reinitialiserMotDePasseClient(
 
 /** Une session inactive est refusée après trente minutes, quelle que soit l'interface utilisée. */
 export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+export const MAX_ACTIVE_DEVICES = 2;
 
 export type SessionResult = { token: string; expiresAtMs: number; user: AuthUser };
 
@@ -719,6 +725,7 @@ export async function loginUser(
     browserName: input.browserName,
     operatingSystem: input.operatingSystem,
     contextKind: input.contextKind,
+    mode: 'login',
   });
   await db.execute({ sql: 'UPDATE users SET last_login_at_ms = ? WHERE id = ?', args: [now, user.id] });
   return { ...session, user };
@@ -730,7 +737,164 @@ export type SessionDeviceInput = {
   browserName?: string;
   operatingSystem?: string;
   contextKind?: 'browser' | 'pwa' | 'unknown';
+  /** L'authentification directe ne peut réutiliser qu'un contexte déjà inscrit ou le premier. */
+  mode?: 'login';
 };
+
+export async function countActiveDeviceContexts(db: Db, userId: string, now = Date.now()): Promise<number> {
+  const result = await db.execute({
+    sql: `SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__')) AS n
+            FROM sessions
+           WHERE user_id = ? AND expires_at_ms > ?`,
+    args: [userId, now],
+  });
+  return Number(result.rows[0]?.n ?? 0);
+}
+
+export const PAIRING_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+export type PairingChallenge = {
+  token: string;
+  expiresAtMs: number;
+};
+
+/**
+ * Crée un QR autorisant un seul nouvel appareil. Le contrôle de capacité est
+ * dans le INSERT lui-même : un appel concurrent ne peut pas fabriquer un QR
+ * quand les deux contextes actifs occupent déjà les deux emplacements.
+ */
+export async function createPairingChallenge(
+  db: Db,
+  userId: string,
+  sourceSessionHash: string,
+  now = Date.now(),
+  ttlMs = PAIRING_CHALLENGE_TTL_MS
+): Promise<PairingChallenge | null> {
+  const token = newToken(32);
+  const tokenHash = await hashToken(token);
+  const effectiveTtlMs = Math.min(Math.max(1, Math.trunc(ttlMs)), PAIRING_CHALLENGE_TTL_MS);
+  const expiresAtMs = now + effectiveTtlMs;
+  const result = await db.execute({
+    sql: `INSERT INTO device_pairing_challenges(
+            token_hash, user_id, source_session_hash, created_at_ms, expires_at_ms
+          )
+          SELECT ?, ?, ?, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM sessions s
+              WHERE s.token_hash = ?
+                AND s.user_id = ?
+                AND s.expires_at_ms > ?
+                AND s.last_seen_at_ms + ? > ?
+           )
+             AND (
+               SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+                 FROM sessions
+                WHERE user_id = ? AND expires_at_ms > ?
+             ) < ?`,
+    args: [
+      tokenHash,
+      userId,
+      sourceSessionHash,
+      now,
+      expiresAtMs,
+      sourceSessionHash,
+      userId,
+      now,
+      SESSION_IDLE_TIMEOUT_MS,
+      now,
+      userId,
+      now,
+      MAX_ACTIVE_DEVICES,
+    ],
+  });
+  return (result.rowsAffected ?? 0) === 1 ? { token, expiresAtMs } : null;
+}
+
+export type PairingDeviceInput = Omit<SessionDeviceInput, 'mode'>;
+
+/**
+ * Consomme un QR et crée la session du nouvel appareil. Les deux instructions
+ * sont envoyées dans le batch d'écriture libSQL : le défi est marqué utilisé
+ * avant l'insertion, et le second contrôle relit la capacité dans la même
+ * transaction. Un même défi ne peut donc pas ouvrir deux appareils.
+ */
+export async function claimPairingChallenge(
+  db: Db,
+  pairingToken: string,
+  device: PairingDeviceInput,
+  now = Date.now()
+): Promise<{ token: string; expiresAtMs: number; userId: string } | null> {
+  if (typeof pairingToken !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(pairingToken)) return null;
+  const tokenHash = await hashToken(pairingToken);
+  const sessionToken = newToken(32);
+  const sessionHash = await hashToken(sessionToken);
+  const deviceHash = device.deviceKey ? await hashToken(device.deviceKey) : null;
+  const deviceName = typeof device.deviceName === 'string' ? device.deviceName.trim().slice(0, 120) || null : null;
+  const browserName = typeof device.browserName === 'string' ? device.browserName.trim().slice(0, 60) || null : null;
+  const operatingSystem = typeof device.operatingSystem === 'string' ? device.operatingSystem.trim().slice(0, 80) || null : null;
+  const contextKind = device.contextKind === 'pwa' || device.contextKind === 'unknown' ? device.contextKind : 'browser';
+  const batch = (await db.batch([
+    {
+      sql: `UPDATE device_pairing_challenges
+               SET used_at_ms = ?, claimed_session_hash = ?
+             WHERE token_hash = ?
+               AND used_at_ms IS NULL
+               AND claimed_session_hash IS NULL
+               AND expires_at_ms > ?
+               AND EXISTS (
+                 SELECT 1 FROM sessions s
+                  WHERE s.token_hash = device_pairing_challenges.source_session_hash
+                    AND s.user_id = device_pairing_challenges.user_id
+                    AND s.expires_at_ms > ?
+                    AND s.last_seen_at_ms + ? > ?
+               )`,
+      args: [now, sessionHash, tokenHash, now, now, SESSION_IDLE_TIMEOUT_MS, now],
+    },
+    {
+      sql: `INSERT INTO sessions(
+              token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms,
+              device_hash, device_name, browser_name, os_name, context_kind
+            )
+            SELECT ?, user_id, ?, ?, ?, ?, ?, ?, ?, ?
+              FROM device_pairing_challenges
+             WHERE token_hash = ? AND claimed_session_hash = ? AND used_at_ms = ?
+               AND (
+                 SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+                   FROM sessions
+                  WHERE user_id = device_pairing_challenges.user_id AND expires_at_ms > ?
+               ) < ?`,
+      args: [
+        sessionHash,
+        now,
+        now + SESSION_IDLE_TIMEOUT_MS,
+        now,
+        deviceHash,
+        deviceName,
+        browserName,
+        operatingSystem,
+        contextKind,
+        tokenHash,
+        sessionHash,
+        now,
+        now,
+        MAX_ACTIVE_DEVICES,
+      ],
+    },
+  ], 'write')) as Array<DbResult>;
+  const inserted = batch[1];
+  if (!inserted || (inserted.rowsAffected ?? 0) !== 1) return null;
+  const challenge = await db.execute({
+    sql: 'SELECT user_id, expires_at_ms FROM device_pairing_challenges WHERE token_hash = ? AND claimed_session_hash = ?',
+    args: [tokenHash, sessionHash],
+  });
+  const row = challenge.rows[0];
+  if (!row || typeof row.user_id !== 'string') return null;
+  return {
+    token: sessionToken,
+    expiresAtMs: Number(row.expires_at_ms ?? now + SESSION_IDLE_TIMEOUT_MS),
+    userId: row.user_id,
+  };
+}
 
 export async function createSession(
   db: Db,
@@ -750,13 +914,34 @@ export async function createSession(
   const browserName = typeof device.browserName === 'string' ? device.browserName.trim().slice(0, 60) || null : null;
   const operatingSystem = typeof device.operatingSystem === 'string' ? device.operatingSystem.trim().slice(0, 80) || null : null;
   const contextKind = device.contextKind === 'pwa' || device.contextKind === 'unknown' ? device.contextKind : 'browser';
-  await db.execute({
-    sql: `INSERT INTO sessions(
-            token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms,
-            device_hash, device_name, browser_name, os_name, context_kind
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [await hashToken(token), userId, now, expiresAtMs, now, deviceHash, deviceName, browserName, operatingSystem, contextKind],
-  });
+  const tokenHash = await hashToken(token);
+  const baseArgs: unknown[] = [tokenHash, userId, now, expiresAtMs, now, deviceHash, deviceName, browserName, operatingSystem, contextKind];
+  let sql = `INSERT INTO sessions(
+               token_hash, user_id, created_at_ms, expires_at_ms, last_seen_at_ms,
+               device_hash, device_name, browser_name, os_name, context_kind
+             )
+             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+             WHERE `;
+  const mode = device.mode ?? 'login';
+  if (mode === 'login') {
+    sql += `EXISTS (
+              SELECT 1 FROM sessions
+               WHERE user_id = ?
+                 AND device_hash IS ?
+                 AND expires_at_ms > ?
+            )
+            OR (
+              SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+                FROM sessions
+               WHERE user_id = ? AND expires_at_ms > ?
+            ) = 0`;
+    baseArgs.push(userId, deviceHash, now, userId, now);
+  }
+  const inserted = await db.execute({ sql, args: baseArgs });
+  if ((inserted.rowsAffected ?? 0) !== 1) {
+    const count = await countActiveDeviceContexts(db, userId, now);
+    throw new AuthError(count >= MAX_ACTIVE_DEVICES ? 'device_limit_reached' : 'device_pairing_required');
+  }
   return { token, expiresAtMs };
 }
 

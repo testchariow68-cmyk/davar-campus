@@ -48,10 +48,10 @@ production.
 - Un achat guest crée ou retrouve le compte par e-mail après confirmation et
   envoie un lien d'activation pour choisir le code secret ; aucun mot de passe
   n'est envoyé.
-- Tests validés localement : `npm test` **306/306**, `npm run test:sql`
+- Tests validés localement : `npm test` **311/311**, `npm run test:sql`
   **26/26**, `npm run typecheck`, `npm run build` et la répétition staging
-  (**38 migrations, 65 tables** ; les reçus historiques v36/v37 sont reconnus et
-  v38 reste à appliquer localement ou sur une cible explicitement validée).
+  (**39 migrations, 66 tables** ; les reçus historiques v36/v37 sont reconnus, v38
+  conserve les métadonnées descriptives et v39 porte l’appairage QR).
 
 ## Mise à jour du 6 octobre 2026 — authentification et campus réellement utilisables (en local)
 

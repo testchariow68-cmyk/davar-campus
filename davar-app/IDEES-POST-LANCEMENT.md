@@ -28,47 +28,45 @@ présenté comme disponible tant qu'il n'a pas été décidé et testé de bout 
 
 ### 2. Ajout ou autorisation d'un appareil par code QR
 
-**Statut : à planifier après le déploiement, décision finale à confirmer.**
+**Statut : retenu dans la version ouverte ; implémentation en cours.**
 
-Idée évoquée : permettre à un étudiant de faire reconnaître un autre appareil en scannant
-un code QR. Cette fonction est séparée de la règle immédiate de limitation du nombre
-d'appareils : le QR devra rester soumis à cette limite et ne devra jamais permettre un
-contournement.
+Le client voit simplement **« Appareils »**. Il ne voit jamais « appareil de confiance » :
+ce vocabulaire décrit une règle interne et n'aide pas à comprendre l'action. Pour ajouter
+un second appareil, il utilise **son premier appareil déjà connecté** pour afficher un QR
+puis le scanne avec le nouvel appareil.
 
-Points à préciser au moment de l'implémentation :
+Règles figées :
 
-- quel appareil génère le code et quelle est sa durée de validité ;
-- comment l'étudiant révoque un appareil ;
-- ce qui arrive lorsqu'il y a déjà deux appareils enregistrés ;
-- comment empêcher la réutilisation ou la capture d'un QR ;
-- si l'ajout par QR remplace un appareil existant ou exige d'abord sa révocation.
+- deux appareils enregistrés au maximum par compte ; jamais de troisième par cookie,
+  User-Agent, PWA, fenêtre privée ou autre profil ;
+- QR temporaire, opaque et à usage unique ;
+- aucun QR générable ou affichable lorsque les deux emplacements sont occupés ;
+- révocation/déconnexion de l'autre appareil uniquement dans l'inventaire « Appareils » ;
+- après révocation, l'appareil restant peut générer un QR pour remplacer l'appareil retiré ;
+- un échec Turnstile ou d'authentification ne crée rien et ne consomme pas de place.
 
-## À faire maintenant — ne pas reporter
+## Socle livré — contrôles de mise en service
 
 ### Limiter un compte à deux appareils
 
-**Statut : cible métier maintenue, mécanisme de rattachement à confirmer.**
+**Statut : implémenté localement ; rattachement explicite par QR obligatoire.**
 
-Le Campus peut viser **deux appareils de confiance maximum par compte**, mais un navigateur
-Web ne sait pas prouver qu'Edge, Chrome et une PWA appartiennent au même matériel. La
-Les migrations 036 et 038, ainsi que l'écran Paramètres, listent donc les contextes
-navigateur/profil et permettent leur révocation sans bloquer un étudiant sur un
-comptage incertain. La migration 037 historique est conservée dans le manifeste pour
-ne jamais réécrire un schéma de production déjà vérifié.
-
-La future fonction d'ajout par QR ou de passkey devra fournir le rattachement explicite,
-la durée du code, la révocation et une règle de remplacement avant qu'un plafond dur soit
-activé. Aucun cookie, User-Agent ou fingerprint probabiliste ne doit être présenté comme
-une preuve matérielle.
+Le Campus ne prétend pas prouver le matériel physique. Il enregistre un identifiant opaque
+et des métadonnées utiles : navigateur, système, date d'ajout, dernière activité et appareil
+courant. Les migrations 036 et 038 restent historiques/additives ; la migration 039 porte
+le défi QR temporaire et à usage unique. Aucun cookie, User-Agent ou fingerprint probabiliste
+ne constitue une preuve matérielle ou un contournement du plafond.
 
 ## Journal d'ajout
 
 - **6 octobre 2026 :** ajout des appels audio/vidéo en direct dans les fonctionnalités
   reportées.
-- **6 octobre 2026 :** ajout de l'idée d'autorisation d'un appareil par scan QR,
-  probablement post-lancement, avec décision encore à confirmer.
-- **6 octobre 2026 :** confirmation que la limite de deux appareils est une exigence
-  immédiate et non une fonctionnalité reportée.
+- **6 octobre 2026 :** l'appairage QR devient le parcours obligatoire d'ajout du
+  deuxième appareil dans la version ouverte ; le client voit « votre premier appareil
+  déjà connecté », jamais « appareil de confiance ».
+- **6 octobre 2026 :** confirmation que la limite stricte de deux appareils est une
+  exigence immédiate et non une fonctionnalité reportée ; aucune troisième connexion
+  implicite n'est admise.
 
 ## Fonctionnement de ce fichier
 
@@ -81,3 +79,4 @@ Pendant la revue du Campus, ajouter chaque nouvelle idée dans ce document avec 
 
 Une idée reportée ne doit pas être supprimée : elle doit rester listée jusqu'à ce qu'une
 décision explicite la fasse passer à « à faire maintenant » ou « abandonnée ».
+tenant » ou « abandonnée ».

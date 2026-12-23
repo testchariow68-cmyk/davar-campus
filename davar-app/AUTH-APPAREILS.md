@@ -1,31 +1,59 @@
-# Sessions, navigateurs et appareils
+# Appareils, navigateurs et contextes de connexion
 
-Ce document fixe le comportement de la version actuelle avant toute évolution de la limite d'appareils.
+Ce document fixe le comportement de la version ouverte du Campus et la formulation
+visible par les utilisateurs. Le serveur peut conserver le terme technique
+« session », mais l'interface et les textes d'aide parlent d'**Appareils**.
 
 ## Décision de sécurité
 
-La plateforme ne prétend pas reconnaître un matériel physique à partir d'une page Web. Un cookie, un User-Agent ou une empreinte probabiliste identifie au mieux un **contexte de navigation**. Ils peuvent changer, être supprimés ou être falsifiés. Ils ne remplacent ni le mot de passe ni une passkey WebAuthn.
+La plateforme ne prétend pas reconnaître un matériel physique à partir d'une page Web. Un cookie, un User-Agent ou une empreinte probabiliste identifie au mieux un **contexte de navigation**. Ils peuvent changer, être supprimés ou être falsifiés. Le registre associe donc un identifiant opaque à des métadonnées utiles (navigateur, système, date d'ajout et dernière activité), sans prétendre prouver le téléphone ou l'ordinateur.
 
-La version actuelle ne bloque donc pas une connexion avec une règle arbitraire « deux appareils ». Les sessions actives peuvent être révoquées côté serveur. Une future limite devra compter des contextes documentés et proposer la révocation, jamais affirmer qu'elle a prouvé l'identité d'un téléphone ou d'un ordinateur.
+La règle métier est stricte : **deux appareils enregistrés au maximum par compte**.
+Le premier est créé après une authentification réussie. Le second est ajouté
+uniquement par un appairage QR lancé depuis le premier appareil déjà connecté.
+Un nouveau cookie, un autre navigateur, une PWA, une fenêtre privée ou un autre
+profil ne crée jamais silencieusement un troisième appareil.
+
+Le QR est temporaire et à usage unique. Le serveur refuse sa création et son
+utilisation lorsque les deux emplacements sont occupés. La révocation/déconnexion
+de l'autre appareil libère son emplacement ; l'appareil restant peut alors générer
+un nouveau QR. Une authentification ou une vérification Turnstile refusée ne crée
+aucun enregistrement et ne consomme aucun emplacement.
+
+## Vocabulaire visible par l'utilisateur
+
+Ne jamais afficher « appareil de confiance », « appareils de confiance » ou une
+formulation qui demande à l'utilisateur d'identifier une notion interne de confiance.
+Dire simplement **« Appareils »**, **« votre premier appareil déjà connecté »**,
+**« cet appareil »** ou **« l'autre appareil »**. Le bouton global **« Se déconnecter »**
+reste l'action de l'appareil courant. Dans l'inventaire, **« Déconnecter »** n'est
+proposé que pour l'autre appareil afin de libérer son emplacement.
+
+L'écran doit rendre l'appareil courant évident et montrer son nom descriptif, son
+navigateur, son système, sa date d'ajout et sa dernière activité. Ces informations
+servent à reconnaître une connexion ; elles ne sont pas une preuve d'identité
+matérielle.
 
 Compatibilité de schéma : v36 et v37 sont des reçus historiques déjà observés en
-production ; v38 ajoute les libellés descriptifs de session. Le manifeste garde ces
-versions dans leur ordre et leur empreinte afin qu'une recette ne tente pas de
-réappliquer ou de remplacer v36/v37.
+production ; v38 ajoute les libellés descriptifs de session ; v39 ajoute le registre
+à usage unique des défis d'appairage. Le manifeste garde ces versions dans leur ordre
+et leur empreinte afin qu'une recette ne tente pas de réappliquer ou de remplacer les
+versions historiques.
 
 ## Règles retenues
 
 | Situation | Comportement attendu |
 | --- | --- |
-| Même appareil, même navigateur et même profil | Un seul contexte de navigateur. La conservation du cookie permet de le reconnaître tant qu'il n'est pas supprimé. |
-| Même matériel, autre navigateur | Contexte distinct. Le Web ne fournit pas de preuve fiable permettant de le fusionner automatiquement avec le premier. Il ne doit pas être présenté comme un nouvel appareil physique certain. |
-| Profil privé, profil invité ou profil professionnel | Contexte distinct, avec ses propres cookies et son propre stockage. |
-| PWA installée | Contexte de stockage généralement séparé de l'onglet du navigateur. Une PWA peut donc avoir une session différente. |
-| Cookies supprimés, blocage des cookies ou données du site effacées | Le contexte ne peut plus être reconnu. Une nouvelle session est possible après authentification. |
-| Déconnexion | La session serveur courante est révoquée et le cookie de session est supprimé. Les autres sessions restent ouvertes jusqu'à leur révocation ou leur expiration. |
-| Désinstallation de la PWA ou du navigateur | La copie locale du cookie peut disparaître, mais une session serveur déjà créée ne doit pas être considérée comme révoquée par cette seule désinstallation. Utiliser la déconnexion ou la révocation des sessions. |
-| Inactivité de 30 minutes | La session serveur doit expirer. Une nouvelle connexion est alors nécessaire. Une activité authentifiée normale renouvelle la session selon la politique du serveur. |
-| Passkey | La plateforme conserve une clé publique et vérifie un défi WebAuthn. La biométrie reste dans l'authenticator. Une passkey est une preuve plus forte qu'un nom d'appareil affiché. |
+| Première authentification réussie | Crée le premier appareil et son contexte serveur. |
+| Nouvel appareil avec un seul emplacement occupé | L'ajout passe par le QR affiché sur le premier appareil déjà connecté. |
+| Deux appareils déjà enregistrés | Aucun des deux ne peut générer ou afficher un QR d'ajout ; le serveur refuse aussi toute demande. |
+| Autre navigateur, PWA, fenêtre privée ou profil | Nouveau contexte technique, mais ajout refusé sans QR ; jamais de troisième appareil implicite. |
+| QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucun emplacement n'est consommé. |
+| Déconnexion globale | L'appareil courant est révoqué et son cookie de session est supprimé. |
+| Déconnexion dans « Appareils » | Seul l'autre appareil peut être révoqué depuis cet inventaire ; son emplacement est libéré. |
+| Turnstile ou authentification refusée | Aucun appareil n'est créé et aucun emplacement n'est consommé. |
+| Inactivité de 30 minutes | Le contexte serveur expire. L'appareil pourra se reconnecter selon la règle du premier appareil ou du QR. |
+| Passkey | La plateforme conserve une clé publique et vérifie un défi WebAuthn. La biométrie reste dans l'authenticator ; cela ne remplace pas le registre des appareils. |
 
 Les noms affichés doivent rester utiles et honnêtes, par exemple « Edge sur Windows », « Safari sur iOS » ou « Chrome sur Android ». Le modèle commercial du téléphone ne doit être affiché que s'il est réellement fourni par le navigateur et ne doit pas être promis comme une identification matérielle fiable.
 

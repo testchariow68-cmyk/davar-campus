@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive';
 import { Icon } from './Icon';
+import { LogoutButton } from '../LogoutButton';
 import { appliquerEchelleAffichage } from './EchelleAffichage';
 
 /**
@@ -426,11 +427,11 @@ export function ProfilReglages({
               Votre compte est unique : tous vos achats et toutes vos formations y sont rattachés, sans jamais créer de
               doublon.
             </p>
-            <form action="/api/auth/logout" method="post" className="mt16">
-              <button className="btn btn-danger btn-sm" type="submit">
+            <div className="mt16">
+              <LogoutButton className="btn btn-danger btn-sm">
                 <Icon nom="logout" taille={15} /> Se déconnecter
-              </button>
-            </form>
+              </LogoutButton>
+            </div>
           </div>
         </div>
       </div>

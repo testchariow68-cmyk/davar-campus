@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, type NomIcone } from './Icon';
+import { LogoutButton } from '../LogoutButton';
 
 type Entree = { href: string; icone: NomIcone; libelle: string; description: string };
 
@@ -180,11 +181,9 @@ export function MenuCampus({
                 <Icon nom={theme === 'dark' ? 'sun' : 'moon'} taille={15} /> Thème{' '}
                 {theme === 'dark' ? 'clair' : 'sombre'}
               </button>
-              <form action="/api/auth/logout" method="post">
-                <button className="btn btn-danger-ghost" type="submit">
-                  <Icon nom="logout" taille={15} /> Se déconnecter
-                </button>
-              </form>
+              <LogoutButton className="btn btn-danger-ghost">
+                <Icon nom="logout" taille={15} /> Se déconnecter
+              </LogoutButton>
             </div>
           </div>
           </div>,
