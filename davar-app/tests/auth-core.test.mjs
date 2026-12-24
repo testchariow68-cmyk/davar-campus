@@ -3,7 +3,7 @@
  * aucun accès réseau, aucun secret réel. Exécution :
  *   npm test
  */
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
@@ -36,11 +36,22 @@ import { randomBytes } from 'node:crypto';
 process.env.APP_ENV = 'development';
 process.env.AUTH_PBKDF2_ITERATIONS = '10000';
 
+const basesOuvertes = new Set();
+
 async function freshDb() {
   const client = createClient({ url: pathToFileURL(join(mkdtempSync(join(tmpdir(), 'davar-test-')), 'test.db')).href });
   await applyAllMigrations(client);
+  basesOuvertes.add(client);
   return client;
 }
+
+// Windows garde les descripteurs SQLite plus longtemps : fermer chaque base
+// après son test évite qu’un fichier de test bloque le worker Node suivant.
+afterEach(async () => {
+  const bases = [...basesOuvertes];
+  basesOuvertes.clear();
+  await Promise.all(bases.map((db) => db.close()));
+});
 
 const STRONG_PASSWORD = 'Formation-Davar-2026!';
 

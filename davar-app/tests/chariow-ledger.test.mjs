@@ -2,7 +2,7 @@
  * Chemin d'écriture du webhook Chariow, exécuté sur SQLite local.
  * Aucun appel réseau, aucun secret marchand : c'est le SQL réel qui est testé.
  */
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
@@ -22,14 +22,23 @@ process.env.AUTH_PBKDF2_ITERATIONS = '10000';
 import { fileURLToPath, pathToFileURL} from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 
+const basesOuvertes = new Set();
+
 async function freshDb() {
   const client = createClient({ url: pathToFileURL(join(mkdtempSync(join(tmpdir(), 'davar-ledger-')), 'test.db')).href });
   await applyAllMigrations(client);
   await client.execute(
     "INSERT INTO trainings(id,title,price_cfa,chariow_product_id,published) VALUES ('t-orateur','Devenir un excellent orateur',45000,'prd_6wx1czzp',1)"
   );
+  basesOuvertes.add(client);
   return client;
 }
+
+afterEach(async () => {
+  const bases = [...basesOuvertes];
+  basesOuvertes.clear();
+  await Promise.all(bases.map((db) => db.close()));
+});
 
 const SALE = {
   saleId: 'sal_abc123',

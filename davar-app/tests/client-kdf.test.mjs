@@ -2,7 +2,7 @@
  * Dérivation côté client : le navigateur paie le coût CPU, le serveur ne fait
  * qu'un contrôle bon marché. Base libSQL locale, aucun accès réseau.
  */
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
@@ -36,11 +36,20 @@ const { deriveClientKey, DerivationError } = await import('../lib/client/derive.
 const SECRET = 'secret-de-test-pour-le-sel-factice-32-caracteres';
 const PASSWORD = 'Formation-Davar-2026!';
 
+const basesOuvertes = new Set();
+
 async function freshDb() {
   const client = createClient({ url: pathToFileURL(join(mkdtempSync(join(tmpdir(), 'davar-client-')), 'c.db')).href });
   await applyAllMigrations(client);
+  basesOuvertes.add(client);
   return client;
 }
+
+afterEach(async () => {
+  const bases = [...basesOuvertes];
+  basesOuvertes.clear();
+  await Promise.all(bases.map((db) => db.close()));
+});
 
 /** Parcours complet d'un nouvel étudiant, tel que le fait le navigateur. */
 async function registerAndLogin(db, email, password = PASSWORD) {
