@@ -236,10 +236,10 @@ node --experimental-strip-types scripts/production-ops.mjs reset-sessions --conf
 node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS --apply
 ```
 
-La première commande est un aperçu ; seule la seconde supprime les empreintes de session. Elle ne
-supprime ni compte, ni achat, ni progression, ni préférence. Tous les navigateurs devront simplement
-se reconnecter. Les valeurs ci-dessus restent sur votre machine et ne doivent pas être envoyées
-dans le chat.
+La première commande est un aperçu et vérifie le nombre avant l’écriture ; seule la seconde supprime
+les empreintes de session puis vérifie que le nombre restant est bien zéro. Elle ne supprime ni compte,
+ni achat, ni progression, ni préférence. Tous les navigateurs devront simplement se reconnecter. Les
+valeurs ci-dessus restent sur votre machine et ne doivent pas être envoyées dans le chat.
 
 ## 3 ter. La page de vente Chariow, telle qu'elle répond (vérifiée le 6 octobre 2026)
 

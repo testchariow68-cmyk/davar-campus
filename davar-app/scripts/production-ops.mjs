@@ -390,7 +390,15 @@ async function resetSessions(confirmation) {
     return;
   }
   await db.execute('DELETE FROM sessions');
-  console.log(`\n✅ ${total} session(s) invalidée(s). Aucun compte ni achat n’a été supprimé.`);
+  const remaining = await db.execute('SELECT COUNT(*) AS n FROM sessions');
+  const remainingTotal = Number(remaining.rows[0]?.n ?? 0);
+  if (remainingTotal !== 0) {
+    console.error(`\nREFUS : vérification après suppression impossible — ${remainingTotal} session(s) restent présentes.`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`\n✅ ${total} session(s) invalidée(s). Vérification après suppression : 0 session.`);
+  console.log('   Aucun compte ni achat n’a été supprimé.');
 }
 
 /**
