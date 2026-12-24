@@ -74,6 +74,10 @@ test('le QR dure au plus 60 secondes, reste visible après expiration et se ferm
   const inventory = read('components/campus/GestionSessions.tsx');
   const core = read('lib/server/auth-core.ts');
   const pairingRoute = read('app/api/auth/appairage/route.ts');
+  const nextConfig = read('next.config.ts');
+  assert.ok(nextConfig.includes('source: "/sw.js"'));
+  assert.ok(nextConfig.includes('source: "/manifest.webmanifest"'));
+  assert.match(nextConfig, /Cache-Control.*no-store/);
   assert.match(core, /PAIRING_CHALLENGE_TTL_MS = 60 \* 1000/);
   assert.doesNotMatch(inventory, /60\s*secondes|valable au plus/i);
   assert.match(inventory, /Ce code QR a expiré/);

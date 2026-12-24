@@ -39,6 +39,12 @@
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER            (aperçu)
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER --apply
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER --all --apply
+ *   node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS (aperçu)
+ *   node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS --apply
+ *
+ * `reset-sessions` invalide uniquement les cookies de session en supprimant
+ * leurs empreintes de la base : comptes, achats, formations, progressions et
+ * préférences restent intacts. La cible doit être explicitement `production`.
  *
  * PURGE (demande du propriétaire, 6 octobre 2026 : « la plateforme doit être vide
  * car tout était pour tester ») : supprime les leçons, modules, progressions,
@@ -72,7 +78,7 @@ if (target === 'local' && process.env.APP_ENV === 'production') {
   console.error('REFUS : la cible locale est interdite avec APP_ENV=production');
   process.exit(2);
 }
-const COMMANDES = ['list', 'whois', 'catalog', 'grant', 'revoke', 'team', 'grant-staff', 'course', 'add-module', 'add-lesson', 'purge'];
+const COMMANDES = ['list', 'whois', 'catalog', 'grant', 'revoke', 'team', 'grant-staff', 'course', 'add-module', 'add-lesson', 'purge', 'reset-sessions'];
 if (!command || !COMMANDES.includes(command)) {
   console.error('Usage : ' + COMMANDES.join(' | '));
   process.exit(2);
@@ -361,6 +367,32 @@ async function addLesson(moduleId, titre, kind, duration, resourceUrl) {
   if (!resourceUrl) console.log('   Sans adresse de ressource, l’étudiant verra « Ressource pas encore publiée » — c’est exact.');
 }
 
+/** Invalide uniquement toutes les sessions d'une base de production. */
+async function resetSessions(confirmation) {
+  if (target !== 'production') {
+    console.error('REFUS : reset-sessions exige DAVAR_OPS_TARGET=production.');
+    process.exitCode = 2;
+    return;
+  }
+  if (confirmation !== 'RESET_SESSIONS') {
+    console.error('\nREFUS : la réinitialisation exige --confirm RESET_SESSIONS.');
+    console.error('Rien n’a été supprimé. Relancez d’abord en aperçu, puis ajoutez --apply.');
+    process.exitCode = 1;
+    return;
+  }
+  const count = await db.execute('SELECT COUNT(*) AS n FROM sessions');
+  const total = Number(count.rows[0]?.n ?? 0);
+  console.log(`\nRÉINITIALISATION DES SESSIONS — ${total} session(s) seraient invalidée(s).`);
+  console.log('  Les comptes, achats, formations, progressions et préférences restent intacts.');
+  console.log('  Les appareils devront simplement se reconnecter.');
+  if (!apply) {
+    console.log('\nAperçu seulement. Pour exécuter : ajoutez --apply.');
+    return;
+  }
+  await db.execute('DELETE FROM sessions');
+  console.log(`\n✅ ${total} session(s) invalidée(s). Aucun compte ni achat n’a été supprimé.`);
+}
+
 /**
  * Vider la plateforme de tout contenu d'essai.
  * Ce qui part : progressions, accès, leçons, modules, compteurs et journal
@@ -452,6 +484,7 @@ try {
   else if (command === 'add-module') await addModule(value('training') ?? '', value('title') ?? '');
   else if (command === 'add-lesson') await addLesson(value('module') ?? '', value('title') ?? '', value('kind') ?? 'video', value('duration'), value('url'));
   else if (command === 'purge') await purge(value('confirm') ?? '');
+  else if (command === 'reset-sessions') await resetSessions(value('confirm') ?? '');
 } catch (error) {
   console.error('ARRÊT :', error instanceof Error ? error.message : 'erreur inconnue');
   process.exitCode = 1;

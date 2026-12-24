@@ -202,6 +202,45 @@ Worker : faites-le avant la recette finale, puis recontrôlez.
 valeurs du relais : c'est ce qui autorise le script à parler au relais (sans quoi il se tairait,
 comme en développement où l'envoi réel est volontairement éteint).
 
+## 3 bis. Mises à jour sans interruption et PWA
+
+Une publication ne change **pas** l'adresse publique : le Worker de production garde le même nom
+et le même lien. Cloudflare sert la nouvelle version de façon atomique ; les requêtes déjà en cours
+terminent leur réponse et les nouvelles requêtes utilisent la version publiée. Il n'y a donc pas de
+page « maintenance » ni de lien à renvoyer aux étudiants.
+
+Le campus est une **PWA réseau**, pas une application native hors ligne :
+
+- le service worker ne met aucune page ni aucun bundle en cache ;
+- `sw.js` et le manifeste sont envoyés avec `Cache-Control: no-store` ;
+- les bundles applicatifs sont nommés avec un hash de build ;
+- un simple rechargement de la PWA demande le document courant et affiche la nouvelle version.
+
+On ne force jamais un rechargement automatique pendant un cours, une saisie ou un paiement. Après
+la publication, demandez seulement aux utilisateurs de recharger quand ils terminent leur action en
+cours.
+
+### Sessions pendant une publication
+
+Par défaut, une mise à jour ne supprime **aucune** session : les cookies restent valides et la table
+Turso est persistante. Pour cette publication, une réinitialisation globale a été prévue séparément,
+mais elle doit être lancée explicitement, après le déploiement, depuis une machine connectée à la
+base de production :
+
+```powershell
+$env:DAVAR_OPS_TARGET = 'production'
+$env:TURSO_DATABASE_URL = 'libsql://<hote-production>.turso.io'
+$env:TURSO_AUTH_TOKEN = '<jeton-limite-a-la-base>'
+$env:TURSO_EXPECTED_HOST = '<hote-production>.turso.io'
+node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS
+node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS --apply
+```
+
+La première commande est un aperçu ; seule la seconde supprime les empreintes de session. Elle ne
+supprime ni compte, ni achat, ni progression, ni préférence. Tous les navigateurs devront simplement
+se reconnecter. Les valeurs ci-dessus restent sur votre machine et ne doivent pas être envoyées
+dans le chat.
+
 ## 3 ter. La page de vente Chariow, telle qu'elle répond (vérifiée le 6 octobre 2026)
 
 Consultée depuis l'extérieur, votre checkout est **vivant et vendable** :
