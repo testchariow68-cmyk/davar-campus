@@ -50,15 +50,16 @@ REM  Ne pas utiliser -NoExit : le code retour de MAJ.ps1 doit etre traite ici.
 powershell -ExecutionPolicy Bypass -NoProfile -File "%SCRIPT%"
 set "CODE=%ERRORLEVEL%"
 
-if not "%CODE%"=="0" (
-  echo.
-  echo   La mise a jour a echoue (code %CODE%).
-  echo   Aucun deploiement n a ete effectue.
-  echo.
-  pause
-  exit /b %CODE%
-)
+if "%CODE%"=="0" goto :mise_a_jour_ok
 
+echo.
+echo   La mise a jour a echoue (code %CODE%).
+echo   Aucun deploiement n a ete effectue.
+echo.
+pause
+exit /b %CODE%
+
+:mise_a_jour_ok
 echo.
 echo   MISE A JOUR TERMINEE.
 echo   Vous pouvez maintenant lancer DEPLOYER.bat.
