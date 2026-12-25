@@ -50,6 +50,13 @@
  * SÉCURITÉ : le jeton est vérifié à chaque appel, avec une comparaison à durée
  * constante ; un appel sans jeton correct est refusé et journalisé. Une fois que
  * tout fonctionne, vous pouvez aussi restreindre les adresses d'expédition ci-dessous.
+ *
+ * RECETTE : la sonde utile est un POST avec le bon secret et un destinataire
+ * volontairement invalide : la réponse « destinataire invalide » prouve que
+ * doPost a reconnu le secret, sans envoyer de message. Le GET /exec est seulement
+ * un diagnostic humain ; Google peut répondre HTTP 400 à cette sonde après sa
+ * redirection alors que le POST fonctionne. Dans ce cas, la recette le documente
+ * comme non bloquant et le contrôle « --email » reste la preuve d'envoi réelle.
  */
 
 /** Nom affiché comme expéditeur, en majuscules : c'est la marque. */

@@ -64,6 +64,28 @@ function controler(nom, condition, detail = '') {
   if (!condition) echecs += 1;
 }
 
+/**
+ * Une application Web Apps Script redirige `/exec` vers une URL
+ * `googleusercontent.com`. Une redirection 302 suivie automatiquement change
+ * POST en GET ; cette sonde doit donc suivre la cible à la main, comme le vrai
+ * mailer, pour conserver la preuve du contrat `doPost`.
+ */
+async function posterVersAppsScript(url, corps) {
+  const options = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: corps,
+    redirect: 'manual',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  };
+  const premier = await fetch(url, options);
+  if (![301, 302, 303, 307, 308].includes(premier.status)) return premier;
+  const cible = premier.headers.get('location');
+  if (!cible) return premier;
+  return fetch(new URL(cible, url).toString(), options);
+}
+
 /* --------------------------------------------------------- 1. clés internes */
 
 /**
@@ -266,37 +288,74 @@ async function verifierEmails() {
   controler('la configuration d’envoi est complète', mailerConfigured());
 
   if (estAppsScript) {
-    // a. Le relais Google est-il en ligne ? Un GET ne déclenche aucun e-mail.
+    // a. Le GET est seulement un diagnostic lisible dans un navigateur. Selon
+    // le chemin de redirection choisi par Google, l'URL /exec peut renvoyer 400
+    // à un client non navigateur alors que doPost fonctionne correctement. On
+    // conserve le résultat pour l'expliquer, sans en faire la preuve principale.
+    let diagnosticGet = { joignable: false, detail: 'injoignable' };
     try {
       const reponse = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(15000) });
       const texte = await reponse.text();
-      controler(
-        'le relais Google répond en ligne',
-        reponse.ok && texte.includes('relais e-mail DAVAR actif'),
-        reponse.ok ? 'déploiement accessible' : `HTTP ${reponse.status} — vérifiez la publication « pour tout le monde »`
-      );
+      diagnosticGet = {
+        joignable: reponse.status > 0,
+        detail: reponse.ok && texte.includes('relais e-mail DAVAR actif')
+          ? 'déploiement accessible'
+          : `HTTP ${reponse.status} — réponse GET inattendue`,
+      };
     } catch {
-      controler('le relais Google répond en ligne', false, 'injoignable');
+      diagnosticGet = { joignable: false, detail: 'injoignable' };
     }
-    // b. Le script vérifie le secret avant le destinataire : l’adresse volontairement
-    // invalide ne peut donc pas provoquer un vrai envoi.
+
+    // b. Le script vérifie le secret avant le destinataire : l’adresse
+    // volontairement invalide ne peut donc pas provoquer un vrai envoi. Cette
+    // sonde POST est la preuve contractuelle : « destinataire invalide » signifie
+    // que le relais a reconnu le secret et a atteint doPost.
+    let diagnosticPost = { joignable: false, jetonAccepte: false, detail: 'réponse illisible' };
     try {
-      const reponse = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' }),
-        signal: AbortSignal.timeout(15000),
-      });
-      const texte = await reponse.text();
-      const refuse = texte.includes('non autorisé') || texte.includes('jeton non configuré');
-      controler(
-        'le jeton du relais est accepté',
-        !refuse,
-        refuse ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET' : 'jeton reconnu — aucun e-mail réel n’est parti'
+      const reponse = await posterVersAppsScript(
+        url,
+        JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' })
       );
+      const texte = await reponse.text();
+      let donnees = {};
+      try {
+        donnees = JSON.parse(texte);
+      } catch {
+        // Le relais fourni répond en JSON ; on refuse une réponse opaque plutôt
+        // que de traiter n'importe quel HTTP 200 comme une preuve de secret.
+      }
+      const message = typeof donnees?.message === 'string' ? donnees.message : '';
+      diagnosticPost = {
+        joignable: reponse.status > 0,
+        jetonAccepte: message === 'destinataire invalide' && donnees?.envoye !== true,
+        detail: message || `HTTP ${reponse.status}`,
+      };
     } catch {
-      controler('le jeton du relais est accepté', false, 'réponse illisible');
+      diagnosticPost = { joignable: false, jetonAccepte: false, detail: 'réponse illisible' };
     }
+
+    if (!diagnosticGet.detail.startsWith('déploiement accessible')) {
+      console.log(
+        `   INFO  la sonde GET /exec renvoie ${diagnosticGet.detail}; ` +
+        'Apps Script peut refuser cette sonde après sa redirection.'
+      );
+    }
+    controler(
+      'le relais Google répond en ligne',
+      diagnosticGet.joignable || diagnosticPost.joignable,
+      diagnosticPost.jetonAccepte && diagnosticGet.detail !== 'déploiement accessible'
+        ? `contrat POST joignable ; ${diagnosticGet.detail} reste non bloquant`
+        : diagnosticGet.detail
+    );
+    controler(
+      'le jeton du relais est accepté',
+      diagnosticPost.jetonAccepte,
+      diagnosticPost.jetonAccepte
+        ? 'jeton reconnu — aucun e-mail réel n’est parti'
+        : diagnosticPost.detail === 'non autorisé' || diagnosticPost.detail === 'jeton non configuré côté script'
+          ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET'
+          : diagnosticPost.detail
+    );
   } else {
     console.log('   → adaptateur HTTPS sélectionné : son contrat est celui décrit dans lib/server/mailer.ts.');
     console.log('   → aucun appel réseau supplémentaire sans « --email » afin de ne pas imposer un fournisseur particulier.');

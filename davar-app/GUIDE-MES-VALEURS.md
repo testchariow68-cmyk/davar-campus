@@ -190,6 +190,22 @@ refuse tout :
   **Moi** ; *« Qui a accès »* : **Tout le monde**. Puis **Déployer**.
 - L'URL doit finir par **`/exec`** (une URL qui finit par `/dev` ne marche pas).
 
+### Si la recette affiche « GET Apps Script HTTP 400 »
+
+La sonde GET `/exec` est un diagnostic humain, pas le contrat d'envoi. Google peut
+retourner HTTP 400 à cette requête après la redirection de l'application Web alors
+que `doPost` est joignable. La recette exécute ensuite une sonde POST sans envoi :
+le secret correct avec le destinataire volontairement invalide doit répondre
+**« destinataire invalide »**. Si elle affiche **« jeton reconnu — aucun e-mail réel
+n'est parti »**, le relais est utilisable et le GET 400 est documenté comme
+non bloquant. Si le jeton est refusé, republiez le fichier complet
+`apps-script/Relais-E-mail.gs` en version **/exec**, avec « Tout le monde », puis
+recopiez l'URL du déploiement actif. La preuve finale d'envoi reste :
+
+```powershell
+npm run recette:services -- --email vous@exemple.com
+```
+
 ---
 
 ## 3. Cloudflare R2 — les fichiers : livres, audios, photos (4 valeurs)
@@ -283,6 +299,17 @@ Gérer → Créer un jeton de compte ».
 > La recette vous dira nommément si le format de l'identifiant ou du nom de seau
 > ne convient pas — le plus souvent parce qu'un jeton Cloudflare a été copié à la
 > place de la clé S3.
+
+### Si R2 répond HTTP 400 malgré quatre valeurs posées
+
+La recette écrit un petit fichier puis le relit avec une URL AWS Signature V4.
+La signature finale doit être un HMAC de **64 caractères hexadécimaux minuscules** ;
+la version actuelle du code corrige ce point (un encodage base64url provoquait
+HTTP 400). Mettez à jour la copie Windows avant de remplacer les clés : ne recréez
+pas de seau et ne relancez aucune migration pour cette erreur. Si l'échec persiste
+après la mise à jour, vérifiez seulement que le compte, le seau et le couple
+**Access Key ID / Secret Access Key** appartiennent au même seau autorisé en lecture
+et écriture.
 
 ---
 

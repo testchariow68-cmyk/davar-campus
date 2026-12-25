@@ -18,20 +18,14 @@ const ENCODEUR = new TextEncoder();
 
 /* ------------------------------------------------------------- outils bas niveau */
 
-function base64urlOctets(octets: ArrayBuffer | Uint8Array): string {
+/**
+ * AWS Signature V4 transporte la signature finale en hexadécimal minuscule
+ * (64 caractères). Ce n'est pas l'encodage base64url utilisé pour certains
+ * jetons : R2 répond sinon HTTP 400 même si toute la clé d'accès est correcte.
+ */
+function hexOctets(octets: ArrayBuffer | Uint8Array): string {
   const vue = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
-  let binaire = '';
-  for (let index = 0; index < vue.length; index += 1) binaire += String.fromCharCode(vue[index]);
-  // btoa n'existe pas partout : on passe par Buffer quand il est là.
-  const base64 =
-    typeof globalThis.btoa === 'function'
-      ? globalThis.btoa(binaire)
-      : // eslint-disable-next-line @typescript-eslint/no-var-requires
-        (globalThis as unknown as { Buffer: { from: (v: string, e: string) => { toString: (e: string) => string } } }).Buffer.from(
-          binaire,
-          'binary'
-        ).toString('base64');
-  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return [...vue].map((octet) => octet.toString(16).padStart(2, '0')).join('');
 }
 
 async function sha256Hex(donnees: string): Promise<string> {
@@ -152,7 +146,7 @@ export async function urlSignee(options: OptionsSignature, config = configStocka
   ].join('\n');
 
   const aSigner = ['AWS4-HMAC-SHA256', horodatage, portee, await sha256Hex(chaineCanonique)].join('\n');
-  const signature = base64urlOctets(await hmac(await cleSignature(config.secret, date, config.region, 's3'), aSigner));
+  const signature = hexOctets(await hmac(await cleSignature(config.secret, date, config.region, 's3'), aSigner));
 
   return `https://${hote}${chemin}?${requeteCanonique}&X-Amz-Signature=${signature}`;
 }
