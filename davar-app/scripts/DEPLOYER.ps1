@@ -41,7 +41,6 @@ $TRAVAILLEUR = 'davar-campus-production-2026'
 $racine      = Split-Path -Parent $PSScriptRoot
 $envLocal    = Join-Path $racine '.env.local'
 $reglages    = Join-Path $racine '.deploy-local.txt'
-$PHRASE      = 'APPLIQUER DAVAR PRODUCTION'
 $schemaApplique = $false   # vrai seulement si les tables ont reellement ete ecrites
 $cfConnecte   = $false   # vrai des que "cf auth whoami" repond
 
@@ -300,15 +299,11 @@ function Etape-Schema {
         if ($faire) {
             Write-Host ''
             Dire '  Vous allez ecrire dans la base de PRODUCTION.' 'Red'
-            $confirmation = (Read-Host "  Tapez exactement: $PHRASE").Trim()
-            if ($confirmation -cne $PHRASE) {
-                Pop-Location
-                Remove-Item Env:TURSO_AUTH_TOKEN -ErrorAction SilentlyContinue
-                Remove-Item Env:TURSO_DATABASE_URL -ErrorAction SilentlyContinue
-                Remove-Item Env:TURSO_EXPECTED_HOST -ErrorAction SilentlyContinue
-                Remove-Item Env:DAVAR_SCHEMA_TARGET -ErrorAction SilentlyContinue
-                Arreter 'Phrase incorrecte. Rien n a ete ecrit.'
-            }
+            Dire '  Le script de migration demandera une confirmation finale unique.' 'Yellow'
+            # staging-schema.mjs porte lui-même la confirmation exacte et la
+            # demande directement au terminal. Ne pas demander une seconde
+            # phrase ici : deux Read-Host successifs faisaient croire à un
+            # blocage et pouvaient consommer la réponse au mauvais endroit.
             $code = Invoke-Externe 'node' @('scripts/staging-schema.mjs', '--apply')
             if ($code -eq 0) {
                 Ok 'base de production a jour'
