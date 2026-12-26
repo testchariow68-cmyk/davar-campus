@@ -54,6 +54,9 @@ export function GestionSessions() {
   const [qrExpireLe, setQrExpireLe] = useState<number | null>(null);
   const [qrExpire, setQrExpire] = useState(false);
   const [qrActualise, setQrActualise] = useState(false);
+  const [lienOrdinateur, setLienOrdinateur] = useState<string | null>(null);
+  const [lienCopie, setLienCopie] = useState(false);
+  const [partageDisponible, setPartageDisponible] = useState(false);
 
   async function charger(silencieux = false) {
     if (!silencieux) setChargement(true);
@@ -84,6 +87,15 @@ export function GestionSessions() {
       if (!silencieux) setChargement(false);
     }
   }
+
+  useEffect(() => {
+    setLienOrdinateur(`${window.location.origin}/appairage`);
+    setPartageDisponible(typeof navigator.share === 'function');
+  }, []);
+
+  useEffect(() => {
+    setLienCopie(false);
+  }, [lienOrdinateur]);
 
   useEffect(() => {
     void charger();
@@ -189,6 +201,30 @@ export function GestionSessions() {
     }
   }
 
+  async function copierLienOrdinateur() {
+    if (!lienOrdinateur) return;
+    try {
+      await navigator.clipboard.writeText(lienOrdinateur);
+      setLienCopie(true);
+      setMessage('Lien copié. Envoyez-le à votre ordinateur, puis scannez son QR avec ce téléphone.');
+    } catch {
+      setMessage(`Copiez ce lien sur votre ordinateur : ${lienOrdinateur}`);
+    }
+  }
+
+  async function partagerLienOrdinateur() {
+    if (!lienOrdinateur || typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({
+        title: 'Ajouter un ordinateur au campus',
+        text: 'Ouvrez ce lien sur votre ordinateur. Il affichera un QR à scanner avec votre téléphone connecté.',
+        url: lienOrdinateur,
+      });
+    } catch {
+      // Fermer la feuille de partage n’est pas une erreur.
+    }
+  }
+
   async function revokerAutreAppareil(id: string) {
     setRevocation(id);
     try {
@@ -269,9 +305,25 @@ export function GestionSessions() {
             {generation ? 'Préparation du QR…' : 'Ajouter un appareil'}
           </button>
           <p className="small faint">Téléphone ou tablette : générez un QR ici, puis scannez-le avec le nouvel appareil.</p>
-          <p className="small faint mt8">
-            Ordinateur sans caméra : ouvrez <b>/appairage</b> sur l’ordinateur. Il affichera son propre QR à scanner avec ce téléphone déjà connecté.
-          </p>
+        </div>
+      )}
+
+      {peutAjouter && !qrUrl && (
+        <div className="pairing-computer-help mt16" aria-labelledby="ordinateur-sans-camera-titre">
+          <div className="eyebrow" id="ordinateur-sans-camera-titre">Ordinateur sans caméra</div>
+          <p className="small muted mt8">Envoyez ce lien à votre ordinateur. Il affichera un QR à scanner avec ce téléphone.</p>
+          <code className="pairing-computer-link">{lienOrdinateur ?? 'Préparation du lien…'}</code>
+          <div className="pairing-computer-actions mt10">
+            <button type="button" className="btn btn-sm" onClick={() => void copierLienOrdinateur()} disabled={!lienOrdinateur}>
+              {lienCopie ? 'Lien copié' : 'Copier le lien'}
+            </button>
+            {partageDisponible && (
+              <button type="button" className="btn btn-sm" onClick={() => void partagerLienOrdinateur()} disabled={!lienOrdinateur}>
+                Envoyer le lien
+              </button>
+            )}
+          </div>
+          <p className="xs faint mt8">Le lien ne connecte personne : le scan du QR reste obligatoire.</p>
         </div>
       )}
 

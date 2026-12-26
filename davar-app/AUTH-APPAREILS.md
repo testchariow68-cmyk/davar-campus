@@ -12,10 +12,12 @@ La règle métier est stricte : **deux appareils enregistrés au maximum par com
 Le premier est créé après une authentification réussie. Le second est ajouté
 uniquement par un appairage QR autorisé par un appareil déjà connecté. Le flux
 habituel affiche le QR sur le premier appareil ; pour un ordinateur sans caméra,
-`/appairage` affiche le QR sur l’ordinateur et le téléphone déjà connecté le
-scanne puis confirme l’autorisation. Un nouveau cookie, un autre navigateur, une
-PWA, une fenêtre privée ou un autre profil ne crée jamais silencieusement un
-troisième appareil.
+le premier appareil propose le lien public `/appairage` à copier ou à partager
+(par exemple par WhatsApp ou e-mail). Le client ouvre ce lien sur l’ordinateur ;
+`/appairage` affiche alors le QR sur l’ordinateur et le téléphone déjà connecté
+le scanne puis confirme l’autorisation. Le lien ne connecte personne : le scan
+reste obligatoire. Un nouveau cookie, un autre navigateur, une PWA, une fenêtre
+privée ou un autre profil ne crée jamais silencieusement un troisième appareil.
 
 Le QR est temporaire, valable au plus 60 secondes et à usage unique. L’interface
 n’affiche aucun compteur ; après expiration, elle conserve le QR avec une note et un

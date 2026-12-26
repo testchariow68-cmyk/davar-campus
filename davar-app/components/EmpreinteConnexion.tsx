@@ -86,10 +86,8 @@ export function EmpreinteConnexion() {
           setMessage(
             details.error === 'origin_not_configured'
               ? 'La connexion biométrique n’est pas configurée sur ce domaine.'
-              : details.error === 'device_pairing_required'
-                ? 'Connexion refusée sur cet appareil non enregistré : aucune session ni nouvel emplacement n’a été créé. Ajoutez-le uniquement avec le QR de votre premier appareil déjà connecté.'
-                : details.error === 'device_limit_reached'
-                  ? 'Connexion refusée : deux appareils sont déjà enregistrés. Révoquez l’autre appareil dans Paramètres > Appareils avant d’en ajouter un nouveau.'
+              : details.error === 'device_pairing_required' || details.error === 'device_limit_reached'
+                ? 'Pour ajouter cet appareil, utilisez votre premier appareil déjà connecté pour scanner son QR code. Si vous n’y avez plus accès, utilisez « Mot de passe oublié » : cela réinitialisera les connexions.'
                   : 'Vérification biométrique non reconnue ou annulée.'
           );
         }

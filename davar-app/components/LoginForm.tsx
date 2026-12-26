@@ -8,6 +8,9 @@ import { deriveClientKey, fetchDerivationParameters } from '@/lib/client/derive'
 import { TurnstileWidget } from './TurnstileWidget';
 import { routeApresConnexion } from '@/lib/role-route';
 
+const MESSAGE_APPAREIL_QR =
+  'Pour ajouter cet appareil, utilisez votre premier appareil déjà connecté pour scanner son QR code. Si vous n’y avez plus accès, utilisez « Mot de passe oublié » : cela réinitialisera les connexions.';
+
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
   invalid_input: 'Vérifiez l’adresse e-mail et le mot de passe saisis.',
@@ -24,10 +27,8 @@ const MESSAGES: Record<string, string> = {
   security_required: 'Validez la vérification anti-robot avant de continuer.',
   email_delivery_not_configured: 'L’envoi d’e-mails n’est pas encore configuré sur ce serveur.',
   origin_not_configured: 'Le lien public du campus n’est pas encore configuré sur ce serveur.',
-  device_pairing_required:
-    'Connexion refusée sur cet appareil non enregistré : aucune session ni nouvel emplacement n’a été créé. Pour l’ajouter, utilisez votre premier appareil déjà connecté afin de scanner son code QR. Si vous n’avez plus accès à un appareil déjà connecté, utilisez « Mot de passe oublié » : le nouveau mot de passe fermera les anciennes connexions.',
-  device_limit_reached:
-    'Connexion refusée : deux appareils sont déjà enregistrés. Révoquez l’autre appareil dans Paramètres > Appareils avant d’en ajouter un nouveau. Si vous n’avez plus accès à aucun appareil, utilisez « Mot de passe oublié » pour réinitialiser l’accès.',
+  device_pairing_required: MESSAGE_APPAREIL_QR,
+  device_limit_reached: MESSAGE_APPAREIL_QR,
 };
 
 type Step = 'idle' | 'deriving' | 'verifying';
