@@ -268,7 +268,10 @@ export function GestionSessions() {
           <button type="button" className="btn btn-primary" onClick={() => void genererQr()} disabled={generation}>
             {generation ? 'Préparation du QR…' : 'Ajouter un appareil'}
           </button>
-          <p className="small faint">Générez un QR ici, puis scannez-le avec le nouvel appareil.</p>
+          <p className="small faint">Téléphone ou tablette : générez un QR ici, puis scannez-le avec le nouvel appareil.</p>
+          <p className="small faint mt8">
+            Ordinateur sans caméra : ouvrez <b>/appairage</b> sur l’ordinateur. Il affichera son propre QR à scanner avec ce téléphone déjà connecté.
+          </p>
         </div>
       )}
 
@@ -279,7 +282,7 @@ export function GestionSessions() {
       {qrUrl && (
         <div className="pairing-qr-panel mt20" aria-label="QR d’ajout d’un appareil">
           <h3>Scannez ce QR avec le nouvel appareil</h3>
-          <p className="small muted mt8">Ce code ne peut être utilisé qu’une seule fois.</p>
+          <p className="small muted mt8">Ce code est temporaire et ne peut être utilisé qu’une seule fois.</p>
           <div className={`pairing-qr-image mt16${qrActualise ? ' is-updated' : ''}`}>
             <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR pour ajouter un appareil" />
           </div>

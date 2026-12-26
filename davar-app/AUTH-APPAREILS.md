@@ -10,9 +10,12 @@ La plateforme ne prétend pas reconnaître un matériel physique à partir d'une
 
 La règle métier est stricte : **deux appareils enregistrés au maximum par compte**.
 Le premier est créé après une authentification réussie. Le second est ajouté
-uniquement par un appairage QR lancé depuis le premier appareil déjà connecté.
-Un nouveau cookie, un autre navigateur, une PWA, une fenêtre privée ou un autre
-profil ne crée jamais silencieusement un troisième appareil.
+uniquement par un appairage QR autorisé par un appareil déjà connecté. Le flux
+habituel affiche le QR sur le premier appareil ; pour un ordinateur sans caméra,
+`/appairage` affiche le QR sur l’ordinateur et le téléphone déjà connecté le
+scanne puis confirme l’autorisation. Un nouveau cookie, un autre navigateur, une
+PWA, une fenêtre privée ou un autre profil ne crée jamais silencieusement un
+troisième appareil.
 
 Le QR est temporaire, valable au plus 60 secondes et à usage unique. L’interface
 n’affiche aucun compteur ; après expiration, elle conserve le QR avec une note et un
@@ -49,6 +52,7 @@ versions historiques.
 | --- | --- |
 | Première authentification réussie | Crée le premier appareil et son contexte serveur. |
 | Nouvel appareil avec un seul emplacement occupé | L'ajout passe par le QR affiché sur le premier appareil déjà connecté. |
+| Ordinateur sans caméra | L’ordinateur ouvre `/appairage` et affiche un QR temporaire ; le téléphone déjà connecté le scanne, confirme, puis l’ordinateur consomme ce défi à usage unique. |
 | Deux appareils déjà enregistrés | Aucun des deux ne peut générer un QR d'ajout ; le serveur refuse aussi toute demande. |
 | Autre navigateur, PWA, fenêtre privée ou profil | Nouveau contexte technique, mais ajout refusé sans QR ; jamais de troisième appareil implicite. |
 | QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucune session et aucun emplacement ne sont consommés. |
@@ -70,11 +74,38 @@ Cette règle ne contourne jamais la vérification serveur. Un jeton absent, expi
 ## Récupération du propriétaire ou d’un étudiant
 
 Le lien « Mot de passe oublié » n’envoie jamais un mot de passe en clair. Il envoie un
-lien unique valable une heure. La personne choisit elle-même son nouveau mot de passe ;
-son enregistrement ferme toutes les connexions existantes, libère les deux emplacements,
-et permet au prochain appareil de devenir le premier appareil de connexion. En production,
+lien unique valable une heure. Si le message arrive mais que le lien n’est jamais ouvert,
+aucune écriture de mot de passe, aucune fermeture de session et aucune suppression de
+donnée n’a lieu : le jeton expire simplement après une heure. La personne choisit
+elle-même son nouveau mot de passe ; son enregistrement ferme toutes les connexions
+existantes, libère les deux emplacements, et permet au prochain appareil de devenir le
+premier appareil de connexion. En production,
 la procédure dépend donc de la configuration effective du relais Google Apps Script,
 qui doit être vérifiée par une recette d’envoi réelle.
+
+## Incident `Error 1102 — Worker exceeded resource limits`
+
+Le signalement `campus-davar`, Ray ID `a6fed182282bfff7`, apparaît après la
+saisie des identifiants parce que la connexion réussie redirige immédiatement
+vers `/campus` : l’erreur peut donc ressembler à un échec du mot de passe alors
+qu’elle intervient dans le rendu du tableau de bord.
+
+La cause retenue par l’audit du code est la passe d’assiduité exécutée à l’entrée
+du campus. `passageEtudiant` appelait `lignesTraces` avec six lectures parallèles
+sans filtre d’étudiant : le Worker relisait les leçons, lectures, devoirs,
+questions, évaluations et sessions de tous les étudiants à chaque ouverture.
+La réponse et le travail de regroupement par jour pouvaient dépasser les
+ressources CPU/mémoire du Worker gratuit, surtout après la redirection suivant
+la connexion. Ce n’est pas une suppression de données et ce n’est pas une
+modification du KDF client.
+
+Le correctif est ciblé et ne change ni les migrations, ni Turso, ni les secrets :
+le passage du campus transmet maintenant l’identifiant de l’étudiant aux six
+requêtes, et chaque requête renvoie au plus une ligne par étudiant et par jour
+(UTC). Le moteur Direction conserve son calcul global séparé. Les tests de
+passage, d’authentification, de plafond d’appareils et le build doivent être
+verts avant toute publication ; la production doit ensuite être vérifiée avec
+la même séquence `/connexion` → saisie → `/campus`.
 
 ## Diagnostic du domaine dans Edge
 

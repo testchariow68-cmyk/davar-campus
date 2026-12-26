@@ -305,6 +305,42 @@ test('mot de passe oublié : lien à usage unique, anciennes sessions fermées, 
   assert.equal(reconnecte.user.id, inscription.userId);
 });
 
+test('mot de passe oublié : un lien reçu puis abandonné ne modifie ni mot de passe ni session', async () => {
+  const db = await freshDb();
+  const inscription = await registerUser(db, {
+    email: 'abandon@example.com',
+    displayName: 'Lien Abandonné',
+    password: STRONG_PASSWORD,
+  });
+  await consumeEmailToken(db, inscription.verificationToken, 'verify_email');
+  const session = await loginUser(db, { email: inscription.email, password: STRONG_PASSWORD });
+  const avant = await db.execute({
+    sql: 'SELECT password_hash FROM users WHERE id = ?',
+    args: [inscription.userId],
+  });
+  const sessionsAvant = await db.execute({
+    sql: 'SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?',
+    args: [inscription.userId],
+  });
+  const jeton = await createEmailToken(db, inscription.userId, 'reset_password');
+
+  // Simule la page reçue puis fermée : lire le lien ne le consomme pas et ne
+  // déclenche volontairement aucune mutation d’authentification.
+  assert.ok(await lireJetonReset(db, jeton));
+  const apres = await db.execute({
+    sql: 'SELECT password_hash FROM users WHERE id = ?',
+    args: [inscription.userId],
+  });
+  const sessionsApres = await db.execute({
+    sql: 'SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?',
+    args: [inscription.userId],
+  });
+  assert.equal(apres.rows[0].password_hash, avant.rows[0].password_hash);
+  assert.equal(Number(sessionsApres.rows[0].n), Number(sessionsAvant.rows[0].n));
+  assert.ok(await resolveSession(db, session.token), 'la session reste active tant que le nouveau mot de passe n’est pas validé');
+  assert.ok(await lireJetonReset(db, jeton), 'le lien reste utilisable pendant son heure de validité');
+});
+
 test('mot de passe oublié : un lien expiré ne permet aucun changement', async () => {
   const db = await freshDb();
   const inscription = await registerUser(db, {

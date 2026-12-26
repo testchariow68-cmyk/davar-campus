@@ -760,6 +760,131 @@ export type PairingChallenge = {
 };
 
 /**
+ * Un ordinateur sans caméra peut demander un appairage sans être authentifié.
+ * Le jeton affiché à l’écran est auto-authentifié : horodatage + aléa signés
+ * avec le secret de paramètres déjà présent dans le Worker. Rien n’est écrit
+ * en base avant que le téléphone connecté ne l’autorise ; la table existante
+ * reste donc suffisante et aucun compte « en attente » n’est créé.
+ */
+const PAIRING_REQUEST_PAYLOAD_BYTES = 40; // 8 octets d’horodatage + 32 octets aléatoires
+const PAIRING_REQUEST_TOKEN_BYTES = PAIRING_REQUEST_PAYLOAD_BYTES + 32; // HMAC-SHA256
+const PAIRING_REQUEST_CLOCK_SKEW_MS = 5_000;
+
+function pairingRequestSecret(explicit?: string): string | null {
+  const value = (explicit ?? process.env.AUTH_PARAMS_SECRET ?? '').trim();
+  if (value.length >= 32) return value;
+  return productionLike() ? null : 'secret-de-developpement-pour-le-qr-inverse-non-secret';
+}
+
+async function pairingRequestKey(secret?: string): Promise<CryptoKey | null> {
+  const value = pairingRequestSecret(secret);
+  if (!value) return null;
+  return crypto.subtle.importKey(
+    'raw',
+    te.encode(value),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+export async function createPairingRequestToken(now = Date.now(), secret?: string): Promise<string> {
+  const key = await pairingRequestKey(secret);
+  if (!key) throw new AuthError('not_configured', 'AUTH_PARAMS_SECRET absente');
+  const payload = crypto.getRandomValues(new Uint8Array(PAIRING_REQUEST_PAYLOAD_BYTES));
+  new DataView(payload.buffer).setBigUint64(0, BigInt(Math.max(0, Math.trunc(now))));
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, payload));
+  return toBase64Url(new Uint8Array([...payload, ...signature]));
+}
+
+export type PairingRequestVerification = { createdAtMs: number; expiresAtMs: number };
+
+export async function verifyPairingRequestToken(
+  token: string,
+  now = Date.now(),
+  secret?: string
+): Promise<PairingRequestVerification | null> {
+  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
+  let encoded: Uint8Array;
+  try {
+    encoded = fromBase64Url(token);
+  } catch {
+    return null;
+  }
+  if (encoded.length !== PAIRING_REQUEST_TOKEN_BYTES) return null;
+  const key = await pairingRequestKey(secret);
+  if (!key) return null;
+  const payload = encoded.slice(0, PAIRING_REQUEST_PAYLOAD_BYTES);
+  const signature = encoded.slice(PAIRING_REQUEST_PAYLOAD_BYTES);
+  if (!(await crypto.subtle.verify('HMAC', key, signature, payload))) return null;
+  const createdAtMs = Number(new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getBigUint64(0));
+  if (!Number.isSafeInteger(createdAtMs)) return null;
+  const ageMs = now - createdAtMs;
+  if (ageMs < -PAIRING_REQUEST_CLOCK_SKEW_MS || ageMs >= PAIRING_CHALLENGE_TTL_MS) return null;
+  return { createdAtMs, expiresAtMs: createdAtMs + PAIRING_CHALLENGE_TTL_MS };
+}
+
+/**
+ * Enregistre le jeton affiché par l’ordinateur après l’accord du téléphone.
+ * L’insertion est conditionnée par la session source active et par la capacité
+ * disponible, comme pour un QR généré depuis le campus.
+ */
+export async function authorizePairingRequest(
+  db: Db,
+  pairingToken: string,
+  userId: string,
+  sourceSessionHash: string,
+  createdAtMs: number,
+  now = Date.now(),
+  ttlMs = PAIRING_CHALLENGE_TTL_MS
+): Promise<PairingChallenge | null> {
+  if (typeof pairingToken !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(pairingToken)) return null;
+  if (!Number.isSafeInteger(createdAtMs) || createdAtMs > now + PAIRING_REQUEST_CLOCK_SKEW_MS) return null;
+  const tokenHash = await hashToken(pairingToken);
+  const effectiveTtlMs = Math.min(Math.max(1, Math.trunc(ttlMs)), PAIRING_CHALLENGE_TTL_MS);
+  const expiresAtMs = createdAtMs + effectiveTtlMs;
+  if (expiresAtMs <= now) return null;
+  const result = await db.execute({
+    sql: `INSERT INTO device_pairing_challenges(
+            token_hash, user_id, source_session_hash, created_at_ms, expires_at_ms
+          )
+          SELECT ?, ?, ?, ?, ?
+           WHERE NOT EXISTS (
+             SELECT 1 FROM device_pairing_challenges WHERE token_hash = ?
+           )
+             AND EXISTS (
+               SELECT 1 FROM sessions s
+                WHERE s.token_hash = ?
+                  AND s.user_id = ?
+                  AND s.expires_at_ms > ?
+                  AND s.last_seen_at_ms + ? > ?
+             )
+             AND (
+               SELECT COUNT(DISTINCT COALESCE(device_hash, '__legacy_device__'))
+                 FROM sessions
+                WHERE user_id = ? AND expires_at_ms > ?
+             ) < ?`,
+    args: [
+      tokenHash,
+      userId,
+      sourceSessionHash,
+      createdAtMs,
+      expiresAtMs,
+      tokenHash,
+      sourceSessionHash,
+      userId,
+      now,
+      SESSION_IDLE_TIMEOUT_MS,
+      now,
+      userId,
+      now,
+      MAX_ACTIVE_DEVICES,
+    ],
+  });
+  return (result.rowsAffected ?? 0) === 1 ? { token: pairingToken, expiresAtMs } : null;
+}
+
+/**
  * Crée un QR autorisant un seul nouvel appareil. Le contrôle de capacité est
  * dans le INSERT lui-même : un appel concurrent ne peut pas fabriquer un QR
  * quand les deux contextes actifs occupent déjà les deux emplacements.

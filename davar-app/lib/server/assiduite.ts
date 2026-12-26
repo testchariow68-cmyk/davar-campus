@@ -111,43 +111,61 @@ export async function enregistrerReglagesAssiduite(
 
 /* --------------------------------------------------------------- traces */
 
-async function lignesTraces(db: Db, depuisMs: number) {
+/**
+ * Lit les traces d'assiduité. Le moteur Direction a besoin de tous les élèves,
+ * mais le passage appelé à l'ouverture du campus ne doit lire que l'étudiant
+ * courant : sans ce filtre, chaque connexion relisait six tables d'activité
+ * complètes et pouvait dépasser la limite CPU d'un Worker gratuit.
+ */
+async function lignesTraces(db: Db, depuisMs: number, userId?: string) {
+  const filtre = (alias: string) => userId ? ` AND ${alias}.user_id = ?` : '';
+  const args = (date: number | string): (number | string)[] => userId ? [date, userId] : [date];
   const [lecons, lectures, devoirs, questions, tentatives, connexions] = await Promise.all([
     db.execute({
-      sql: `SELECT lc.user_id AS uid, lc.completed_at_ms AS at FROM lesson_completions lc
+      sql: `SELECT DISTINCT lc.user_id AS uid,
+                            strftime('%Y-%m-%d', lc.completed_at_ms / 1000, 'unixepoch') AS jour
+              FROM lesson_completions lc
               JOIN users u ON u.id = lc.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE lc.completed_at_ms >= ?`,
-      args: [depuisMs],
+             WHERE lc.completed_at_ms >= ?${filtre('lc')}`,
+      args: args(depuisMs),
     }),
     db.execute({
-      sql: `SELECT mp.user_id AS uid, mp.at_ms AS at FROM media_progress mp
+      sql: `SELECT DISTINCT mp.user_id AS uid,
+                            strftime('%Y-%m-%d', mp.at_ms / 1000, 'unixepoch') AS jour
+              FROM media_progress mp
               JOIN users u ON u.id = mp.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE mp.at_ms >= ?`,
-      args: [depuisMs],
+             WHERE mp.at_ms >= ?${filtre('mp')}`,
+      args: args(depuisMs),
     }),
     db.execute({
-      sql: `SELECT s.user_id AS uid, s.at_ms AS at FROM submissions s
+      sql: `SELECT DISTINCT s.user_id AS uid,
+                            strftime('%Y-%m-%d', s.at_ms / 1000, 'unixepoch') AS jour
+              FROM submissions s
               JOIN users u ON u.id = s.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE s.at_ms >= ?`,
-      args: [depuisMs],
+             WHERE s.at_ms >= ?${filtre('s')}`,
+      args: args(depuisMs),
     }),
     db.execute({
       sql: `SELECT ad.user_id AS uid, ad.day AS jour FROM assistant_user_days ad
               JOIN users u ON u.id = ad.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE ad.day >= ?`,
-      args: [jourDe(depuisMs)],
+             WHERE ad.day >= ?${filtre('ad')}`,
+      args: args(jourDe(depuisMs)),
     }),
     db.execute({
-      sql: `SELECT a.user_id AS uid, a.at_ms AS at FROM assessment_attempts a
+      sql: `SELECT DISTINCT a.user_id AS uid,
+                            strftime('%Y-%m-%d', a.at_ms / 1000, 'unixepoch') AS jour
+              FROM assessment_attempts a
               JOIN users u ON u.id = a.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE a.at_ms >= ?`,
-      args: [depuisMs],
+             WHERE a.at_ms >= ?${filtre('a')}`,
+      args: args(depuisMs),
     }),
     db.execute({
-      sql: `SELECT s.user_id AS uid, s.created_at_ms AS at FROM sessions s
+      sql: `SELECT DISTINCT s.user_id AS uid,
+                            strftime('%Y-%m-%d', s.created_at_ms / 1000, 'unixepoch') AS jour
+              FROM sessions s
               JOIN users u ON u.id = s.user_id AND u.is_test = 0 AND u.role = 'student'
-             WHERE s.created_at_ms >= ?`,
-      args: [depuisMs],
+             WHERE s.created_at_ms >= ?${filtre('s')}`,
+      args: args(depuisMs),
     }),
   ]);
   const parEtudiant = new Map<string, Set<string>>();
@@ -157,7 +175,7 @@ async function lignesTraces(db: Db, depuisMs: number) {
     parEtudiant.set(uid, jours);
   };
   for (const lignes of [lecons.rows, lectures.rows, devoirs.rows, tentatives.rows, connexions.rows])
-    for (const ligne of lignes) ajouter(String(ligne.uid), jourDe(Number(ligne.at)));
+    for (const ligne of lignes) ajouter(String(ligne.uid), String(ligne.jour ?? jourDe(Number(ligne.at))));
   for (const ligne of questions.rows) ajouter(String(ligne.uid), String(ligne.jour));
   return parEtudiant;
 }
@@ -210,7 +228,7 @@ export async function passageEtudiant(db: Db, userId: string, maintenant = Date.
   const reglages = await lireReglagesAssiduite(db);
   const fenetre = Math.max(reglages.periodDays, reglages.absenceDays * 12) * JOUR_MS;
   const debut = maintenant - fenetre;
-  const traces = await lignesTraces(db, debut);
+  const traces = await lignesTraces(db, debut, userId);
   const jours = [...(traces.get(userId) ?? new Set<string>())].sort();
 
   const distinctions: string[] = [];

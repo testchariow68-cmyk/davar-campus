@@ -9,8 +9,10 @@ import { pathToFileURL } from 'node:url';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import {
   AuthError,
+  authorizePairingRequest,
   countActiveDeviceContexts,
   createPairingChallenge,
+  createPairingRequestToken,
   claimPairingChallenge,
   consumeEmailToken,
   createSession,
@@ -18,6 +20,7 @@ import {
   loginUser,
   registerUser,
   revokeSession,
+  verifyPairingRequestToken,
 } from '../lib/server/auth-core.ts';
 
 process.env.APP_ENV = 'development';
@@ -51,6 +54,38 @@ async function firstSession(db, userId, key = 'device-a', now = 1_000) {
     mode: 'login',
   });
 }
+
+test('le QR inversé est signé, temporaire et doit être autorisé par la session du téléphone', async () => {
+  const db = await freshDb();
+  const user = await verifiedUser(db, 'qr-inverse');
+  const first = await firstSession(db, user.userId, 'device-a', 50_000);
+  const secret = 's'.repeat(32);
+  const request = await createPairingRequestToken(50_000, secret);
+  const verification = await verifyPairingRequestToken(request, 50_001, secret);
+  assert.ok(verification);
+  const altered = `${request[0] === 'A' ? 'B' : 'A'}${request.slice(1)}`;
+  assert.equal(await verifyPairingRequestToken(altered, 50_001, secret), null, 'un jeton modifié est refusé');
+  assert.equal(await verifyPairingRequestToken(request, 110_001, secret), null, 'un jeton expiré est refusé');
+
+  const challenge = await authorizePairingRequest(
+    db,
+    request,
+    user.userId,
+    await hashToken(first.token),
+    verification.createdAtMs,
+    50_002
+  );
+  assert.ok(challenge, 'le téléphone connecté autorise le QR de l’ordinateur');
+  const second = await claimPairingChallenge(db, request, { deviceKey: 'device-b' }, 50_003);
+  assert.ok(second, 'l’ordinateur consomme ensuite le défi autorisé');
+  assert.equal(await countActiveDeviceContexts(db, user.userId, 50_004), 2);
+  assert.equal(
+    await authorizePairingRequest(db, request, user.userId, await hashToken(first.token), verification.createdAtMs, 50_005),
+    null,
+    'le même QR ne peut pas être autorisé deux fois'
+  );
+  await db.close();
+});
 
 test('l’appairage QR ouvre le deuxième appareil mais jamais un troisième', async () => {
   const db = await freshDb();

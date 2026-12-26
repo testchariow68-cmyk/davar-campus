@@ -1,10 +1,14 @@
 import {
+  authorizePairingRequest,
   claimPairingChallenge,
   consumeRateLimit,
   countActiveDeviceContexts,
   createPairingChallenge,
+  PAIRING_CHALLENGE_TTL_MS,
+  createPairingRequestToken,
   hashToken,
   rateLimitKey,
+  verifyPairingRequestToken,
 } from '@/lib/server/auth-core';
 import { currentSession, ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
 import { describeSessionDevice } from '@/lib/server/session-device';
@@ -23,9 +27,35 @@ const PAIRING_PATH = '/appairage';
  */
 export async function GET(request: Request) {
   await trackApiRequest();
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code') ?? '';
+  const mode = url.searchParams.get('mode') ?? '';
+
+  // Dans le flux inversé, l’ordinateur ne possède pas encore de cookie. Le
+  // jeton signé permet de distinguer un défi encore affiché d’un lien expiré,
+  // sans révéler l’utilisateur ni créer une ligne de base avant l’accord du
+  // téléphone connecté.
+  if (mode === 'ordinateur') {
+    const verification = await verifyPairingRequestToken(code);
+    if (!verification) return jsonNoStore({ ok: true, status: 'expired' });
+    const db = await openDb();
+    const result = await db.execute({
+      sql: `SELECT used_at_ms, claimed_session_hash, expires_at_ms
+              FROM device_pairing_challenges
+             WHERE token_hash = ?
+             LIMIT 1`,
+      args: [await hashToken(code)],
+    });
+    const row = result.rows[0];
+    if (!row) return jsonNoStore({ ok: true, status: 'waiting', expiresAtMs: verification.expiresAtMs });
+    const expiresAtMs = Number(row.expires_at_ms ?? 0);
+    if (row.claimed_session_hash && row.used_at_ms) return jsonNoStore({ ok: true, status: 'consumed' });
+    if (!expiresAtMs || expiresAtMs <= Date.now()) return jsonNoStore({ ok: true, status: 'expired' });
+    return jsonNoStore({ ok: true, status: 'authorized', expiresAtMs });
+  }
+
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);
-  const code = new URL(request.url).searchParams.get('code') ?? '';
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(code)) return jsonNoStore({ error: 'pairing_invalid' }, 400);
   const result = await session.db.execute({
     sql: `SELECT used_at_ms, claimed_session_hash, expires_at_ms
@@ -55,6 +85,59 @@ export async function POST(request: Request) {
   const body = await readJsonBody(request);
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
   const action = typeof body.action === 'string' ? body.action : '';
+
+  if (action === 'demander') {
+    // Ordinateur sans caméra : il affiche lui-même un QR, sans connaître
+    // l’utilisateur. Le téléphone connecté donnera ensuite son accord.
+    const now = Date.now();
+    const database = await openDb();
+    const limitBucket = await rateLimitKey('pairing.request.ip', clientIp(request));
+    const limit = await consumeRateLimit(database, limitBucket, { limit: 12, windowMs: 15 * 60 * 1000, now });
+    if (!limit.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds }, 429);
+    const origin = linkOrigin(request);
+    if (!origin) return jsonNoStore({ error: 'origin_not_configured' }, 503);
+    let token: string;
+    try {
+      token = await createPairingRequestToken(now);
+    } catch {
+      return jsonNoStore({ error: 'unavailable' }, 503);
+    }
+    return jsonNoStore({
+      ok: true,
+      pairingUrl: `${origin}${PAIRING_PATH}?code=${encodeURIComponent(token)}&mode=autoriser`,
+      expiresAtMs: now + PAIRING_CHALLENGE_TTL_MS,
+    });
+  }
+
+  if (action === 'autoriser') {
+    const session = await currentSession();
+    if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);
+    const code = typeof body.code === 'string' ? body.code : '';
+    const now = Date.now();
+    const verification = await verifyPairingRequestToken(code, now);
+    if (!verification) return jsonNoStore({ error: 'pairing_invalid' }, 400);
+    const limitBucket = await rateLimitKey('pairing.authorize.user', session.reel.id);
+    const limit = await consumeRateLimit(session.db, limitBucket, { limit: 12, windowMs: 15 * 60 * 1000, now });
+    if (!limit.allowed) return jsonNoStore({ error: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds }, 429);
+    if ((await countActiveDeviceContexts(session.db, session.reel.id, now)) >= 2)
+      return jsonNoStore({ error: 'device_limit_reached' }, 409);
+    const challenge = await authorizePairingRequest(
+      session.db,
+      code,
+      session.reel.id,
+      await hashToken(session.token),
+      verification.createdAtMs,
+      now
+    );
+    if (!challenge) {
+      const remaining = await countActiveDeviceContexts(session.db, session.reel.id, now);
+      return jsonNoStore(
+        { error: remaining >= 2 ? 'device_limit_reached' : 'pairing_invalid' },
+        remaining >= 2 ? 409 : 400
+      );
+    }
+    return jsonNoStore({ ok: true, status: 'authorized', expiresAtMs: challenge.expiresAtMs });
+  }
 
   if (action === 'generer') {
     const session = await currentSession();
