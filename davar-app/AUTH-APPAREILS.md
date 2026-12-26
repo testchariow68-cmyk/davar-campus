@@ -11,12 +11,13 @@ La plateforme ne prétend pas reconnaître un matériel physique à partir d'une
 La règle métier est stricte : **deux appareils enregistrés au maximum par compte**.
 Le premier est créé après une authentification réussie. Le second est ajouté
 uniquement par un appairage QR autorisé par un appareil déjà connecté. Le flux
-habituel affiche le QR sur le premier appareil ; pour un ordinateur sans caméra,
-le premier appareil propose le lien public `/appairage` à copier ou à partager
-(par exemple par WhatsApp ou e-mail). Le client ouvre ce lien sur l’ordinateur ;
-`/appairage` affiche alors le QR sur l’ordinateur et le téléphone déjà connecté
-le scanne puis confirme l’autorisation. Le lien ne connecte personne : le scan
-reste obligatoire. Un nouveau cookie, un autre navigateur, une PWA, une fenêtre
+habituel affiche le QR sur le premier appareil ; si l’appareil à ajouter n’a
+pas de caméra arrière, le premier appareil propose le lien public `/appairage`
+à copier ou à partager (par exemple par WhatsApp ou e-mail). Le client ouvre ce
+lien sur l’appareil à ajouter ; `/appairage` affiche alors le QR sur cet appareil
+et le premier appareil déjà connecté le scanne puis confirme l’autorisation. Le
+lien ne connecte personne : le scan reste obligatoire. Un nouveau cookie, un
+autre navigateur, une PWA, une fenêtre
 privée ou un autre profil ne crée jamais silencieusement un troisième appareil.
 
 Le QR est temporaire, valable au plus 60 secondes et à usage unique. L’interface
@@ -54,7 +55,7 @@ versions historiques.
 | --- | --- |
 | Première authentification réussie | Crée le premier appareil et son contexte serveur. |
 | Nouvel appareil avec un seul emplacement occupé | L'ajout passe par le QR affiché sur le premier appareil déjà connecté. |
-| Ordinateur sans caméra | L’ordinateur ouvre `/appairage` et affiche un QR temporaire ; le téléphone déjà connecté le scanne, confirme, puis l’ordinateur consomme ce défi à usage unique. |
+| Appareil sans caméra arrière | L’appareil à ajouter ouvre `/appairage` et affiche un QR temporaire ; le premier appareil déjà connecté le scanne, confirme, puis le nouvel appareil consomme ce défi à usage unique. |
 | Deux appareils déjà enregistrés | Aucun des deux ne peut générer un QR d'ajout ; le serveur refuse aussi toute demande. |
 | Autre navigateur, PWA, fenêtre privée ou profil | Nouveau contexte technique, mais ajout refusé sans QR ; jamais de troisième appareil implicite. |
 | QR expiré, déjà utilisé ou altéré | Appairage refusé ; aucune session et aucun emplacement ne sont consommés. |

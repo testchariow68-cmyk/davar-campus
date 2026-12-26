@@ -28,16 +28,17 @@ function messageErreur(code: string | undefined): string {
   if (code === 'device_limit_reached')
     return 'Deux appareils sont déjà enregistrés. Révoquez l’accès de l’autre appareil depuis Paramètres > Appareils.';
   if (code === 'unauthorized')
-    return 'Ouvrez ce lien sur votre téléphone déjà connecté au campus pour autoriser cet ordinateur.';
+    return 'Ouvrez ce lien sur votre premier appareil déjà connecté au campus pour autoriser cet appareil.';
   return 'Ce QR n’est plus valide. Demandez un nouveau code depuis l’appareil déjà connecté.';
 }
 
 /**
  * Trois situations partagent la même page :
  *  - un nouvel appareil consomme le QR affiché par le premier ;
- *  - le téléphone connecté autorise le QR affiché par un ordinateur ;
- *  - l’ordinateur demande et affiche lui-même un QR, puis attend l’accord du
- *    téléphone. Dans tous les cas, le serveur reste l’autorité : le navigateur
+ *  - le premier appareil connecté autorise le QR affiché par le nouvel appareil ;
+ *  - l’appareil sans caméra demande et affiche lui-même un QR, puis attend
+ *    l’accord du premier appareil déjà connecté. Dans tous les cas, le serveur
+ *    reste l’autorité : le navigateur
  *    ne reçoit jamais un mot de passe et la limite de deux appareils demeure.
  */
 export function AppairageAppareil({ code, mode }: { code: string; mode: PairingMode }) {
@@ -118,7 +119,7 @@ export function AppairageAppareil({ code, mode }: { code: string; mode: PairingM
       setMessage('Cet ordinateur est autorisé. Il va terminer sa connexion automatiquement.');
     } catch {
       setEtat('erreur');
-      setMessage('L’autorisation de cet ordinateur est momentanément indisponible. Réessayez.');
+      setMessage('L’autorisation de cet appareil est momentanément indisponible. Réessayez.');
     }
   }
 
@@ -180,7 +181,7 @@ export function AppairageAppareil({ code, mode }: { code: string; mode: PairingM
         if (!vivant || !fluxActif.current) return;
         if (payload.status === 'authorized') {
           fluxActif.current = false;
-          setMessage('Autorisation reçue. Connexion de cet ordinateur…');
+          setMessage('Autorisation reçue. Connexion de cet appareil…');
           await consommer(pairingCode);
         } else if (payload.status === 'consumed') {
           fluxActif.current = false;
@@ -218,15 +219,15 @@ export function AppairageAppareil({ code, mode }: { code: string; mode: PairingM
   if (mode === 'ordinateur') {
     return (
       <>
-        <h1>Ajouter cet ordinateur</h1>
+        <h1>Ajouter cet appareil</h1>
         <p>
-          Cet ordinateur n’a pas besoin de caméra. Laissez ce QR affiché, puis scannez-le avec votre téléphone déjà connecté au campus.
-          Après votre confirmation sur le téléphone, cet ordinateur sera connecté automatiquement.
+          Cet appareil n’a pas besoin de caméra arrière. Laissez ce QR affiché, puis scannez-le avec votre premier appareil déjà connecté au campus.
+          Après votre confirmation sur le premier appareil, cet appareil sera connecté automatiquement.
         </p>
         {qrUrl && etat !== 'expire' && (
-          <div className="pairing-qr-panel mt20" aria-label="QR à autoriser depuis le téléphone">
+          <div className="pairing-qr-panel mt20" aria-label="QR à autoriser depuis le premier appareil">
             <div className="pairing-qr-image">
-              <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR à scanner avec le téléphone connecté" />
+              <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR à scanner avec le premier appareil connecté" />
             </div>
             <p className="small muted mt12">Ce code est temporaire et ne peut être utilisé qu’une seule fois.</p>
           </div>
@@ -244,14 +245,14 @@ export function AppairageAppareil({ code, mode }: { code: string; mode: PairingM
   if (mode === 'autoriser') {
     return (
       <>
-        <h1>Autoriser cet ordinateur</h1>
+        <h1>Autoriser cet appareil</h1>
         <p>
-          Vous avez scanné le QR affiché par un ordinateur sans caméra. Confirmez depuis ce téléphone déjà connecté pour lui ouvrir le deuxième emplacement de votre compte.
+          Vous avez scanné le QR affiché par un appareil sans caméra arrière. Confirmez depuis votre premier appareil déjà connecté pour lui ouvrir le deuxième emplacement de votre compte.
         </p>
         {message && <div className={`banner ${etat === 'ok' ? 'ok' : etat === 'erreur' || etat === 'expire' ? 'err' : 'info'} mt16`} role={etat === 'erreur' || etat === 'expire' ? 'alert' : 'status'}><span>{message}</span></div>}
         {etat !== 'ok' && (
           <button type="button" className="btn btn-primary mt16" onClick={() => void autoriserOrdinateur()} disabled={!code || etat === 'en-cours'}>
-            {etat === 'en-cours' ? 'Autorisation en cours…' : 'Autoriser cet ordinateur'}
+            {etat === 'en-cours' ? 'Autorisation en cours…' : 'Autoriser cet appareil'}
           </button>
         )}
       </>

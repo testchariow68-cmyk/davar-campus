@@ -57,8 +57,8 @@ test('la limite des appareils est expliquée sans jargon de confiance', () => {
   assert.match(inventory, /Appareils/);
   assert.match(inventory, /Appareil actuel/);
   assert.match(inventory, /Révoquer l’accès/);
-  assert.match(inventory, /Envoyez ce lien à votre ordinateur/);
-  assert.match(inventory, /pairing-computer-help/);
+  assert.match(inventory, /Ouvrez ce lien sur l’appareil à ajouter/);
+  assert.match(inventory, /pairing-device-help/);
   assert.doesNotMatch(inventory, /Déconnecter/);
   assert.match(logout, /\/api\/auth\/logout/);
   assert.match(logout, /router\.replace\('\/connexion'\)/);

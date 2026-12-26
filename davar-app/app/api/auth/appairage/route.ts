@@ -87,8 +87,8 @@ export async function POST(request: Request) {
   const action = typeof body.action === 'string' ? body.action : '';
 
   if (action === 'demander') {
-    // Ordinateur sans caméra : il affiche lui-même un QR, sans connaître
-    // l’utilisateur. Le téléphone connecté donnera ensuite son accord.
+    // Appareil sans caméra arrière : il affiche lui-même un QR, sans connaître
+    // l’utilisateur. Le premier appareil connecté donnera ensuite son accord.
     const now = Date.now();
     const database = await openDb();
     const limitBucket = await rateLimitKey('pairing.request.ip', clientIp(request));

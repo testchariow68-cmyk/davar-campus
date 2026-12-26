@@ -54,7 +54,7 @@ export function GestionSessions() {
   const [qrExpireLe, setQrExpireLe] = useState<number | null>(null);
   const [qrExpire, setQrExpire] = useState(false);
   const [qrActualise, setQrActualise] = useState(false);
-  const [lienOrdinateur, setLienOrdinateur] = useState<string | null>(null);
+  const [lienAppareil, setLienAppareil] = useState<string | null>(null);
   const [lienCopie, setLienCopie] = useState(false);
   const [partageDisponible, setPartageDisponible] = useState(false);
 
@@ -89,13 +89,13 @@ export function GestionSessions() {
   }
 
   useEffect(() => {
-    setLienOrdinateur(`${window.location.origin}/appairage`);
+    setLienAppareil(`${window.location.origin}/appairage`);
     setPartageDisponible(typeof navigator.share === 'function');
   }, []);
 
   useEffect(() => {
     setLienCopie(false);
-  }, [lienOrdinateur]);
+  }, [lienAppareil]);
 
   useEffect(() => {
     void charger();
@@ -201,24 +201,24 @@ export function GestionSessions() {
     }
   }
 
-  async function copierLienOrdinateur() {
-    if (!lienOrdinateur) return;
+  async function copierLienAppareil() {
+    if (!lienAppareil) return;
     try {
-      await navigator.clipboard.writeText(lienOrdinateur);
+      await navigator.clipboard.writeText(lienAppareil);
       setLienCopie(true);
-      setMessage('Lien copié. Envoyez-le à votre ordinateur, puis scannez son QR avec ce téléphone.');
+      setMessage('Lien copié. Ouvrez-le sur l’appareil à ajouter, puis scannez son QR avec ce téléphone.');
     } catch {
-      setMessage(`Copiez ce lien sur votre ordinateur : ${lienOrdinateur}`);
+      setMessage(`Copiez ce lien sur l’appareil à ajouter : ${lienAppareil}`);
     }
   }
 
-  async function partagerLienOrdinateur() {
-    if (!lienOrdinateur || typeof navigator.share !== 'function') return;
+  async function partagerLienAppareil() {
+    if (!lienAppareil || typeof navigator.share !== 'function') return;
     try {
       await navigator.share({
-        title: 'Ajouter un ordinateur au campus',
-        text: 'Ouvrez ce lien sur votre ordinateur. Il affichera un QR à scanner avec votre téléphone connecté.',
-        url: lienOrdinateur,
+        title: 'Ajouter un appareil au campus',
+        text: 'Ouvrez ce lien sur l’appareil à ajouter. Il affichera un QR à scanner avec votre téléphone connecté.',
+        url: lienAppareil,
       });
     } catch {
       // Fermer la feuille de partage n’est pas une erreur.
@@ -309,16 +309,16 @@ export function GestionSessions() {
       )}
 
       {peutAjouter && !qrUrl && (
-        <div className="pairing-computer-help mt16" aria-labelledby="ordinateur-sans-camera-titre">
-          <div className="eyebrow" id="ordinateur-sans-camera-titre">Ordinateur sans caméra</div>
-          <p className="small muted mt8">Envoyez ce lien à votre ordinateur. Il affichera un QR à scanner avec ce téléphone.</p>
-          <code className="pairing-computer-link">{lienOrdinateur ?? 'Préparation du lien…'}</code>
-          <div className="pairing-computer-actions mt10">
-            <button type="button" className="btn btn-sm" onClick={() => void copierLienOrdinateur()} disabled={!lienOrdinateur}>
+        <div className="pairing-device-help mt16" aria-labelledby="appareil-sans-camera-titre">
+          <div className="eyebrow" id="appareil-sans-camera-titre">Appareil sans caméra arrière</div>
+          <p className="small muted mt8">Ouvrez ce lien sur l’appareil à ajouter. Il affichera un QR à scanner avec ce téléphone.</p>
+          <code className="pairing-device-link">{lienAppareil ?? 'Préparation du lien…'}</code>
+          <div className="pairing-device-actions mt10">
+            <button type="button" className="btn btn-sm" onClick={() => void copierLienAppareil()} disabled={!lienAppareil}>
               {lienCopie ? 'Lien copié' : 'Copier le lien'}
             </button>
             {partageDisponible && (
-              <button type="button" className="btn btn-sm" onClick={() => void partagerLienOrdinateur()} disabled={!lienOrdinateur}>
+              <button type="button" className="btn btn-sm" onClick={() => void partagerLienAppareil()} disabled={!lienAppareil}>
                 Envoyer le lien
               </button>
             )}
