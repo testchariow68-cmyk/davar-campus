@@ -40,12 +40,13 @@
  * remplacez-le entièrement par celui-ci : rien n’en est repris.
  *
  * PIÈGE CONNU, DÉJÀ TRAITÉ CÔTÉ APPLICATION : une application Web Apps Script
- * répond toujours par une redirection (302) avant le vrai résultat. Suivie
- * automatiquement, cette redirection change le POST en GET : c'est alors
- * doGet — et non doPost — qui s'exécute, le relais répond « actif »… et aucun
- * e-mail ne part. La plateforme suit la redirection à la main, en conservant
- * le POST. Si vous déployez ce fichier, redéployez-le entier (la réponse
- * porte maintenant « envoye », que l'application vérifie).
+ * répond toujours par une redirection (302) après l'exécution du POST, car
+ * ContentService sert le résultat depuis une URL temporaire
+ * `script.googleusercontent.com`. Cette cible se relit avec GET : lui renvoyer
+ * le POST produit HTTP 405, même si doPost a déjà été exécuté. La plateforme
+ * envoie donc le POST initial à /exec, puis relit la cible de redirection en GET.
+ * Si vous déployez ce fichier, redéployez-le entier (la réponse porte maintenant
+ * « envoye », que l'application vérifie).
  *
  * SÉCURITÉ : le jeton est vérifié à chaque appel, avec une comparaison à durée
  * constante ; un appel sans jeton correct est refusé et journalisé. Une fois que

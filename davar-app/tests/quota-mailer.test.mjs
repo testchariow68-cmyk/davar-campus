@@ -324,11 +324,12 @@ test('quota d’e-mails atteint : refus net et journalisation, aucune tentative 
 /* --------------------------------------------------------- le piège d'Apps Script */
 
 /**
- * Une application Web Apps Script répond par une redirection avant le vrai
- * résultat. Ces deux tests sont la preuve que la plateforme ne tombe pas
- * dedans : sans eux, on « envoie » des e-mails qui ne partent jamais.
+ * Une application Web Apps Script exécute le POST initial, puis redirige la
+ * réponse ContentService vers une URL temporaire qui se lit avec GET. Ces deux
+ * tests sont la preuve que la plateforme ne tombe pas dans le piège HTTP 405 :
+ * sans eux, on « envoie » des e-mails qui ne partent jamais.
  */
-test('Apps Script : la redirection est suivie sans changer le POST en GET', async () => {
+test('Apps Script : le POST initial est suivi par un GET de la réponse', async () => {
   const avant = { ...process.env };
   process.env.MAILER_KIND = 'apps_script';
   process.env.MAIL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/exemple/exec';
@@ -354,7 +355,8 @@ test('Apps Script : la redirection est suivie sans changer le POST en GET', asyn
   }
 
   assert.equal(appels.length, 2, 'deux appels : /exec, puis la cible de la redirection');
-  assert.equal(appels[1].method, 'POST', 'le POST doit survivre à la redirection');
+  assert.equal(appels[0].method, 'POST', 'le premier appel doit atteindre doPost');
+  assert.equal(appels[1].method, 'GET', 'la réponse temporaire doit être relue en GET');
   assert.match(appels[1].url, /script\.googleusercontent\.com/);
   Object.keys(process.env).forEach((cle) => {
     if (!(cle in avant)) delete process.env[cle];

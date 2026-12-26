@@ -66,18 +66,19 @@ export function mailerConfigured(): boolean {
 export type OutgoingEmail = { to: string; subject: string; text: string };
 
 /**
- * Apps Script répond en deux temps : `/exec` renvoie d'abord une redirection
- * (302) vers `script.googleusercontent.com`. Suivie normalement, cette
- * redirection change le POST en GET — c'est la règle du HTTP. Le script
- * exécute alors `doGet` au lieu de `doPost`, répond « actif » avec un 200…
- * et AUCUN e-mail ne part, sans que rien ne le signale. On croit avoir
- * envoyé, on n'a rien envoyé.
+ * Apps Script répond en deux temps : le POST vers `/exec` exécute d'abord
+ * `doPost`, puis `ContentService` renvoie une redirection (302) vers une URL
+ * temporaire `script.googleusercontent.com` qui contient le résultat.
  *
- * On suit donc la redirection à la main, en gardant le POST.
+ * Cette URL temporaire se lit avec GET. Si on lui renvoie le POST, Google
+ * répond HTTP 405 — le POST initial a pourtant déjà été traité. On suit donc
+ * la redirection à la main : POST vers `/exec`, puis GET vers sa cible. Les
+ * redirections 307/308, qui demandent explicitement de conserver la méthode,
+ * gardent le POST.
  */
 async function posterVersAppsScript(url: string, corps: string, signal: AbortSignal): Promise<Response> {
   const entetes = { 'content-type': 'application/json' };
-  const premier = await fetch(url, {
+  let reponse = await fetch(url, {
     method: 'POST',
     headers: entetes,
     body: corps,
@@ -85,18 +86,21 @@ async function posterVersAppsScript(url: string, corps: string, signal: AbortSig
     cache: 'no-store',
     signal,
   });
-  const redirection = [301, 302, 303, 307, 308].includes(premier.status);
-  if (!redirection) return premier;
-  const cible = premier.headers.get('location');
-  if (!cible) return premier;
-  return await fetch(new URL(cible, url).toString(), {
-    method: 'POST',
-    headers: entetes,
-    body: corps,
-    redirect: 'manual',
-    cache: 'no-store',
-    signal,
-  });
+
+  for (let tentative = 0; tentative < 4; tentative += 1) {
+    if (![301, 302, 303, 307, 308].includes(reponse.status)) return reponse;
+    const cible = reponse.headers.get('location');
+    if (!cible) return reponse;
+    const conserverPost = reponse.status === 307 || reponse.status === 308;
+    reponse = await fetch(new URL(cible, url).toString(), {
+      method: conserverPost ? 'POST' : 'GET',
+      ...(conserverPost ? { headers: entetes, body: corps } : {}),
+      redirect: 'manual',
+      cache: 'no-store',
+      signal,
+    });
+  }
+  return reponse;
 }
 
 async function sendViaAppsScript(message: OutgoingEmail): Promise<void> {

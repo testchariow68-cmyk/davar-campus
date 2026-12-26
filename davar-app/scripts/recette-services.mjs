@@ -65,25 +65,37 @@ function controler(nom, condition, detail = '') {
 }
 
 /**
- * Une application Web Apps Script redirige `/exec` vers une URL
- * `googleusercontent.com`. Une redirection 302 suivie automatiquement change
- * POST en GET ; cette sonde doit donc suivre la cible à la main, comme le vrai
- * mailer, pour conserver la preuve du contrat `doPost`.
+ * Apps Script exécute le POST vers `/exec`, puis redirige la réponse de
+ * ContentService vers une URL temporaire `googleusercontent.com`. Cette cible
+ * se lit avec GET : lui renvoyer le POST produit HTTP 405, même si `doPost` a
+ * déjà été exécuté. La sonde suit donc manuellement le POST initial, puis la
+ * cible en GET. Les redirections 307/308 conservent explicitement le POST.
  */
 async function posterVersAppsScript(url, corps) {
-  const options = {
+  const entetes = { 'content-type': 'application/json' };
+  let reponse = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: entetes,
     body: corps,
     redirect: 'manual',
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),
-  };
-  const premier = await fetch(url, options);
-  if (![301, 302, 303, 307, 308].includes(premier.status)) return premier;
-  const cible = premier.headers.get('location');
-  if (!cible) return premier;
-  return fetch(new URL(cible, url).toString(), options);
+  });
+
+  for (let tentative = 0; tentative < 4; tentative += 1) {
+    if (![301, 302, 303, 307, 308].includes(reponse.status)) return reponse;
+    const cible = reponse.headers.get('location');
+    if (!cible) return reponse;
+    const conserverPost = reponse.status === 307 || reponse.status === 308;
+    reponse = await fetch(new URL(cible, url).toString(), {
+      method: conserverPost ? 'POST' : 'GET',
+      ...(conserverPost ? { headers: entetes, body: corps } : {}),
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
+  }
+  return reponse;
 }
 
 /* --------------------------------------------------------- 1. clés internes */
