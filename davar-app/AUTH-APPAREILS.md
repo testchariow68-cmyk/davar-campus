@@ -78,7 +78,7 @@ qui doit être vérifiée par une recette d’envoi réelle.
 
 ## Diagnostic du domaine dans Edge
 
-Le domaine actuellement retenu par le déploiement doit être copié depuis la sortie de `DEPLOYER.ps1`. Le nom `davar-campus-production-2026.davaracademie.workers.dev` produit par la configuration actuelle n'est pas interchangeable avec une ancienne adresse telle que `campus-davar.davaracademie.workers.dev`. Ouvrir l'ancien hôte peut donc conduire à une erreur DNS, à une ancienne version ou à une protection Cloudflare différente.
+Le domaine actuellement retenu par le déploiement est `campus-davar.davaracademie.workers.dev`. Il doit être confirmé par la ligne `campus publie` de `DEPLOYER.ps1`. N'utilisez pas une ancienne adresse différente : elle peut conduire à une erreur DNS, à une ancienne version ou à une protection Cloudflare différente.
 
 Procédure sans secret, dans cet ordre :
 

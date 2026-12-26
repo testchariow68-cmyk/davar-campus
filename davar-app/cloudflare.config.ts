@@ -42,7 +42,7 @@ const STAGING_ORIGIN = 'https://davar-campus-next-staging-2026.davaracademie.wor
 const publicOrigin = (process.env.DAVAR_PUBLIC_ORIGIN ?? '').trim();
 if (production && !/^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(publicOrigin))
   throw new Error(
-    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev).'
+    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://campus-davar.<votre-sous-domaine>.workers.dev).'
   );
 
 if (target === 'production') {
@@ -59,7 +59,7 @@ if (target === 'production') {
 export default defineConfig({
   worker: defineWorker({
     // Un Worker DISTINCT par environnement : la production ne peut pas écraser la recette.
-    name: production ? 'davar-campus-production-2026' : 'davar-campus-next-staging-2026',
+    name: production ? 'campus-davar' : 'davar-campus-next-staging-2026',
     // Notre entrée : elle reprend le gestionnaire du cadre et y ajoute
     // `scheduled`, la fonction que Cloudflare appelle seule à l'heure dite.
     entrypoint: 'worker/entree.ts',

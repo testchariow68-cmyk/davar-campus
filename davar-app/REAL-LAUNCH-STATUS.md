@@ -12,7 +12,7 @@ Les corrections locales de cette tranche portent sur :
 - les migrations historiques 036 et 037 sont conservées dans le manifeste, puis la migration additive 038 ajoute les métadonnées descriptives des sessions ;
 - le retrait du slogan uniquement sur `/connexion` et `/inscription`.
 
-Le nom de Worker configuré pour le prochain déploiement de production est `davar-campus-production-2026`, donc son adresse ne doit pas être confondue avec l’ancien hôte `campus-davar`. Le diagnostic Edge et les critères de recette sont dans `AUTH-APPAREILS.md`. Aucun secret, fichier `.env.local` ou jeton n’est copié dans Git.
+Le nom de Worker configuré pour le prochain déploiement de production est `campus-davar`. Le diagnostic Edge et les critères de recette sont dans `AUTH-APPAREILS.md`. Aucun secret, fichier `.env.local` ou jeton n’est copié dans Git.
 
 **État courant (6 octobre 2026) :** application Next.js `davar-app/`, Turso
 seule base applicative, et **FedaPay est désormais la seule voie de paiement
