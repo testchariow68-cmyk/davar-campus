@@ -2,11 +2,11 @@
  * de la cible choisie. Lecture seule par défaut ; toute écriture exige --apply.
  *
  * POURQUOI CE SCRIPT EXISTE
- * Tant que le webhook Chariow n'est pas activé et éprouvé sur une vraie vente,
- * l'accès automatique n'est PAS prouvé. Ce script est le pont opérationnel
- * honnête : le propriétaire attribue lui-même l'accès à un acheteur réel, avec
- * une trace (`staff_grant`), sans attendre le Pulse. Il ne remplace pas le
- * webhook : il évite simplement de faire attendre un étudiant qui a payé.
+ * Tant que la voie FedaPay n'est pas testée sur le staging, l'accès automatique
+ * ne doit pas être annoncé comme déployé. Ce script reste le pont opérationnel
+ * de secours : le propriétaire attribue lui-même l'accès à un acheteur réel,
+ * avec une trace (`staff_grant`), sans contourner la confirmation de l'e-mail.
+ * Il ne remplace pas le webhook signé.
  *
  * GARDE-FOUS
  *   - cible explicite : DAVAR_OPS_TARGET=staging (défaut) | production ;
@@ -17,8 +17,8 @@
  *     sinon le script explique quoi faire, et n'écrit rien ;
  *   - un compte suspendu est refusé ;
  *   - attribution idempotente (`ON CONFLICT DO NOTHING`) et tracée ;
- *   - le catalogue refuse de PUBLIER une formation sans lien d'achat Chariow :
- *     une formation visible mais non achetable serait un mensonge à l'étudiant ;
+ *   - le catalogue refuse de PUBLIER une formation sans leçon : la page FedaPay
+ *     serait visible mais l'étudiant paierait pour une page vide ;
  *   - `--prune` retire du catalogue ce qui n'est plus déclaré dans
  *     `lib/trainings.ts`. Une formation déjà achetée n'est JAMAIS supprimée :
  *     elle est seulement dépubliée, car une vente est une pièce comptable.
@@ -39,6 +39,12 @@
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER            (aperçu)
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER --apply
  *   node --experimental-strip-types scripts/production-ops.mjs purge --confirm VIDER --all --apply
+ *   node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS (aperçu)
+ *   node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS --apply
+ *
+ * `reset-sessions` invalide uniquement les cookies de session en supprimant
+ * leurs empreintes de la base : comptes, achats, formations, progressions et
+ * préférences restent intacts. La cible doit être explicitement `production`.
  *
  * PURGE (demande du propriétaire, 6 octobre 2026 : « la plateforme doit être vide
  * car tout était pour tester ») : supprime les leçons, modules, progressions,
@@ -72,7 +78,7 @@ if (target === 'local' && process.env.APP_ENV === 'production') {
   console.error('REFUS : la cible locale est interdite avec APP_ENV=production');
   process.exit(2);
 }
-const COMMANDES = ['list', 'whois', 'catalog', 'grant', 'revoke', 'team', 'grant-staff', 'course', 'add-module', 'add-lesson', 'purge'];
+const COMMANDES = ['list', 'whois', 'catalog', 'grant', 'revoke', 'team', 'grant-staff', 'course', 'add-module', 'add-lesson', 'purge', 'reset-sessions'];
 if (!command || !COMMANDES.includes(command)) {
   console.error('Usage : ' + COMMANDES.join(' | '));
   process.exit(2);
@@ -100,19 +106,19 @@ const productIdFromUrl = (link) => (link?.match(/\/prd_[a-z0-9]+\//i) ?? [])[0]?
 const db = createClient({ url, authToken });
 
 async function list() {
-  const trainings = await db.execute('SELECT id,title,price_cfa,published,chariow_product_id,buy_url FROM trainings ORDER BY price_cfa DESC');
+  const trainings = await db.execute('SELECT id,title,price_cfa,published,chariow_product_id FROM trainings ORDER BY price_cfa DESC');
   console.log('\nFormations en base :');
   for (const row of trainings.rows)
-    console.log(`  ${String(row.id).padEnd(16)} ${String(row.title).slice(0, 44).padEnd(46)} ${String(row.price_cfa).padStart(6)} FCFA  pub=${row.published}  ${row.chariow_product_id ?? '— aucun produit Chariow'}`);
+    console.log(`  ${String(row.id).padEnd(16)} ${String(row.title).slice(0, 44).padEnd(46)} ${String(row.price_cfa).padStart(6)} FCFA  pub=${row.published}  page=/achat/${row.id}${row.chariow_product_id ? ' · Chariow historique' : ''}`);
   const counts = await db.execute(`SELECT
     (SELECT COUNT(*) FROM users) AS users,
     (SELECT COUNT(*) FROM users WHERE email_verified_at_ms IS NOT NULL) AS verified,
     (SELECT COUNT(*) FROM enrollments) AS enrollments,
     (SELECT COUNT(*) FROM verified_purchases) AS purchases`);
   const c = counts.rows[0];
-  console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes Chariow vérifiées : ${c.purchases}`);
-  console.log('\nRappel : un compte ne peut se créer que si l’envoi d’e-mails est configuré');
-  console.log('(Brevo en production). Sans cela, l’inscription est refusée — volontairement.');
+  console.log(`\nComptes : ${c.users} (dont ${c.verified} confirmés) · accès attribués : ${c.enrollments} · ventes vérifiées : ${c.purchases}`);
+  console.log('\nRappel : un compte ne peut se créer que si le fournisseur d’e-mails sélectionné est configuré');
+  console.log('(Google Apps Script actuellement, ou adaptateur HTTPS après migration). Sans cela, l’inscription est refusée — volontairement.');
 }
 
 async function whois(email) {
@@ -140,13 +146,15 @@ async function catalog() {
   console.log('\nCatalogue déclaré dans lib/trainings.ts :');
   const rows = [];
   for (const training of TRAININGS) {
+    // Le lien public actif est `/achat/<id>` ; le champ buy_url et le produit
+    // Chariow sont seulement relus pour ne pas perdre l'historique déjà saisi.
     const buyUrl = training.chariowUrl ?? null;
     const productId = productIdFromUrl(buyUrl);
     const existing = await db.execute({ sql: 'SELECT id,published,buy_url,chariow_product_id FROM trainings WHERE id=?', args: [training.id] });
     rows.push({ training, buyUrl, productId, existing: existing.rows[0] });
     const state = existing.rows.length ? 'déjà en base' : 'à créer';
     console.log(`  ${training.id.padEnd(16)} ${training.title.slice(0, 42).padEnd(44)} ${String(training.price).padStart(6)} FCFA  ${state}`);
-    if (!buyUrl) console.log(`      ⚠ aucun lien d’achat Chariow → la formation restera NON publiée (invisible des étudiants)`);
+    console.log(`      ✓ page publique FedaPay : /achat/${training.id}`);
     const lecons = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.training_id=?`,
       args: [training.id],
@@ -159,15 +167,15 @@ async function catalog() {
   const declaredIds = rows.map((row) => row.training.id);
   let created = 0, updated = 0, keptDraft = 0, pruned = 0, unpublished = 0;
   for (const { training, buyUrl, productId, existing } of rows) {
-    // Deux conditions pour ouvrir une formation : un lien d'achat ET au moins une
-    // leçon. La seconde évite de vendre une page vide — la même règle est appliquée
-    // dans l'Espace Direction, pour que les deux chemins disent la même chose.
+    // Une seule condition pour ouvrir une formation : au moins une leçon.
+    // La page publique FedaPay est dérivée de l'identifiant serveur ; aucun lien
+    // Chariow externe ne doit être requis pour publier.
     const lecons = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.training_id=?`,
       args: [training.id],
     });
     const aDuContenu = Number(lecons.rows[0]?.n) > 0;
-    const publish = buyUrl && aDuContenu ? 1 : 0;
+    const publish = aDuContenu ? 1 : 0;
     if (!publish) keptDraft += 1;
     await db.execute({
       sql: `INSERT INTO trainings(id,title,price_cfa,chariow_product_id,published,description,buy_url)
@@ -200,7 +208,7 @@ async function catalog() {
       }
     }
   }
-  console.log(`\nCatalogue importé : ${created} créée(s), ${updated} mise(s) à jour, ${keptDraft} laissée(s) non publiée(s) faute de lien d’achat.`);
+  console.log(`\nCatalogue importé : ${created} créée(s), ${updated} mise(s) à jour, ${keptDraft} laissée(s) non publiée(s) faute de leçon.`);
   if (flag('prune')) console.log(`Nettoyage : ${pruned} retirée(s), ${unpublished} dépubliée(s) (car déjà achetée(s)).`);
   else console.log('Astuce : ajoutez --prune pour retirer du catalogue ce qui n’est plus déclaré dans lib/trainings.ts.');
 }
@@ -359,6 +367,40 @@ async function addLesson(moduleId, titre, kind, duration, resourceUrl) {
   if (!resourceUrl) console.log('   Sans adresse de ressource, l’étudiant verra « Ressource pas encore publiée » — c’est exact.');
 }
 
+/** Invalide uniquement toutes les sessions d'une base de production. */
+async function resetSessions(confirmation) {
+  if (target !== 'production') {
+    console.error('REFUS : reset-sessions exige DAVAR_OPS_TARGET=production.');
+    process.exitCode = 2;
+    return;
+  }
+  if (confirmation !== 'RESET_SESSIONS') {
+    console.error('\nREFUS : la réinitialisation exige --confirm RESET_SESSIONS.');
+    console.error('Rien n’a été supprimé. Relancez d’abord en aperçu, puis ajoutez --apply.');
+    process.exitCode = 1;
+    return;
+  }
+  const count = await db.execute('SELECT COUNT(*) AS n FROM sessions');
+  const total = Number(count.rows[0]?.n ?? 0);
+  console.log(`\nRÉINITIALISATION DES SESSIONS — ${total} session(s) seraient invalidée(s).`);
+  console.log('  Les comptes, achats, formations, progressions et préférences restent intacts.');
+  console.log('  Les appareils devront simplement se reconnecter.');
+  if (!apply) {
+    console.log('\nAperçu seulement. Pour exécuter : ajoutez --apply.');
+    return;
+  }
+  await db.execute('DELETE FROM sessions');
+  const remaining = await db.execute('SELECT COUNT(*) AS n FROM sessions');
+  const remainingTotal = Number(remaining.rows[0]?.n ?? 0);
+  if (remainingTotal !== 0) {
+    console.error(`\nREFUS : vérification après suppression impossible — ${remainingTotal} session(s) restent présentes.`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`\n✅ ${total} session(s) invalidée(s). Vérification après suppression : 0 session.`);
+  console.log('   Aucun compte ni achat n’a été supprimé.');
+}
+
 /**
  * Vider la plateforme de tout contenu d'essai.
  * Ce qui part : progressions, accès, leçons, modules, compteurs et journal
@@ -411,11 +453,13 @@ async function purge(confirmation) {
     { sql: 'DELETE FROM lesson_comments' },
     { sql: 'DELETE FROM lesson_reactions' },
     { sql: 'DELETE FROM lesson_assets' },
+    { sql: 'DELETE FROM resource_user_order' },
     { sql: 'DELETE FROM lesson_completions' },
     { sql: 'DELETE FROM enrollments' },
     { sql: 'DELETE FROM course_lessons' },
     { sql: 'DELETE FROM course_modules' },
     { sql: 'DELETE FROM email_tokens' },
+    { sql: 'DELETE FROM code_change_rollbacks' },
     { sql: 'DELETE FROM rate_limits' },
     { sql: 'DELETE FROM ops_events' },
     { sql: 'DELETE FROM ops_counters' },
@@ -448,6 +492,7 @@ try {
   else if (command === 'add-module') await addModule(value('training') ?? '', value('title') ?? '');
   else if (command === 'add-lesson') await addLesson(value('module') ?? '', value('title') ?? '', value('kind') ?? 'video', value('duration'), value('url'));
   else if (command === 'purge') await purge(value('confirm') ?? '');
+  else if (command === 'reset-sessions') await resetSessions(value('confirm') ?? '');
 } catch (error) {
   console.error('ARRÊT :', error instanceof Error ? error.message : 'erreur inconnue');
   process.exitCode = 1;

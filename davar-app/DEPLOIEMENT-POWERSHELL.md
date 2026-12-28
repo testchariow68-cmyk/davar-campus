@@ -68,7 +68,7 @@ droite). Il est mémorisé dans `.deploy-local.json`, qui n'est jamais publié.
 1. Verification   →  doit être vert
 2. Schema         →  inspection d'abord
    Schema -Appliquer  →  tapez : APPLIQUER DAVAR PRODUCTION
-3. Deploiement    →  publié sur https://davar-campus-production-2026.<sous-domaine>.workers.dev
+3. Deploiement    →  publié sur https://campus-davar.<sous-domaine>.workers.dev
 4. Secrets        →  vos clés partent, chiffrées
 5. Recette        →  copiez-moi la sortie
 ```
@@ -109,7 +109,7 @@ Le Worker publié, il reste **une seule chose à brancher** : le Pulse Chariow.
 Son URL devient connue :
 
 ```
-https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev/api/chariow/pulse
+https://campus-davar.<votre-sous-domaine>.workers.dev/api/chariow/pulse
 ```
 
 À coller dans Chariow → Automatisations → Pulses. Puis les quatre valeurs

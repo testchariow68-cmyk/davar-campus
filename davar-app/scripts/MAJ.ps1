@@ -32,7 +32,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $DEPOT   = 'testchariow68-cmyk/davar-campus'
-$BRANCHE = 'arena/09f3da07-davar-campus'
+$BRANCHE = 'arena/1b4e317d-davar-campus'
 $URL_ZIP = "https://github.com/$DEPOT/archive/refs/heads/$BRANCHE.zip"
 
 # Le projet est le parent de ce script : scripts\ -> davar-app\
@@ -90,7 +90,18 @@ try {
     # TLS 1.2 : sans cela, GitHub refuse parfois la connexion sur Windows.
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     Write-Host '  Telechargement en cours (environ 26 Mo)...' -ForegroundColor DarkGray
-    Invoke-WebRequest -Uri $URL_ZIP -OutFile $zip -UseBasicParsing
+    try {
+        Invoke-WebRequest -Uri $URL_ZIP -OutFile $zip -UseBasicParsing
+    } catch {
+        # Windows PowerShell 5.1 peut fermer la connexion TLS de GitHub avant
+        # la fin du fichier. curl.exe est fourni avec Windows 10/11 et reprend
+        # le telechargement avec des tentatives limitees, sans desactiver TLS.
+        Dire '  PowerShell a interrompu le telechargement ; nouvel essai avec curl.exe...' 'Yellow'
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if (-not $curl) { throw }
+        & $curl.Source -L --fail --retry 3 --silent --show-error --output $zip $URL_ZIP
+        if ($LASTEXITCODE -ne 0) { throw "curl.exe a echoue (code $LASTEXITCODE)." }
+    }
     Dire "  Telecharge : $([math]::Round((Get-Item $zip).Length / 1MB, 1)) Mo" -Couleur 'Green'
 
     # ----------------------------------------------------------------------- #

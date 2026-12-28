@@ -206,7 +206,7 @@ test('sans --completer, aucune valeur inerte n’est inventée', async () => {
 
   const contenu = readFileSync(cheminSortie, 'utf8');
   assert.equal(contenu.trim(), 'GROQ_API_KEY=cle_de_test', 'seules les clés renseignées sont envoyées');
-  assert.ok(!contenu.includes('BREVO_API_KEY'), 'aucune clé vide ne doit être inventée');
+  assert.ok(!contenu.includes('MAIL_FROM_EMAIL'), 'aucun ancien paramètre de fournisseur ne doit être inventé');
 
   rmSync(dossier, { recursive: true, force: true });
 });

@@ -131,7 +131,15 @@ try {
   const trainingColumns = await columns('trainings');
   for (const column of ['description', 'buy_url'])
     check(`trainings.${column} présent`, trainingColumns.includes(column));
-  check('sessions.last_seen_at_ms présent', (await columns('sessions')).includes('last_seen_at_ms'));
+  const sessionColumns = await columns('sessions');
+  check('sessions.last_seen_at_ms présent', sessionColumns.includes('last_seen_at_ms'));
+  for (const column of ['device_hash', 'device_name', 'browser_name', 'os_name', 'context_kind']) {
+    check(`sessions.${column} présent`, sessionColumns.includes(column));
+  }
+  const pairingColumns = await columns('device_pairing_challenges');
+  for (const column of ['token_hash', 'user_id', 'source_session_hash', 'created_at_ms', 'expires_at_ms', 'used_at_ms', 'claimed_session_hash']) {
+    check(`device_pairing_challenges.${column} présent`, pairingColumns.includes(column));
+  }
 
   console.log('\n=== 4. Idempotence : une seconde exécution ne réécrit rien ===');
   const replayed = (await client.execute('SELECT version FROM schema_migrations')).rows.map((r) => Number(r.version));

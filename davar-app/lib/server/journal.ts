@@ -42,6 +42,7 @@ export const ACTIONS = {
   'export-donnees': { libelle: 'a exporté des données', importante: true },
   'rappel-cycle': { libelle: 'a vérifié le cycle d’assiduité', importante: false },
   'distinction-manuelle': { libelle: 'a attribué une distinction à la main', importante: true },
+  'badge-personnalise-cree': { libelle: 'a créé un badge supplémentaire', importante: true },
   'recompenses-reglages': { libelle: 'a changé les réglages des récompenses', importante: true },
   'reponse-conversation': { libelle: 'a répondu à une question', importante: false },
   'validation-conversation': { libelle: 'a validé une réponse de l’assistant', importante: false },

@@ -97,6 +97,19 @@ test('les textes sont ceux du prototype, au mot près', () => {
   assert.match(demande.text, /le document officiel vous sera adressé par e-mail de la Direction dès émission/);
 });
 
+test('le message de sécurité du code PIN porte une annulation réelle sans devenir un dixième scénario pédagogique', () => {
+  const securite = composerCourriel('code-change', 'awa@exemple.test', {
+    nom: 'Awa',
+    lien: 'https://campus.example/securite/annuler-code?token=secret',
+  });
+  assert.equal(securite.subject, 'Votre code PIN Davar Campus a été modifié');
+  assert.match(securite.text, /Votre code PIN de connexion au Campus vient d’être modifié/);
+  assert.match(securite.text, /Si ce n’était pas vous/);
+  assert.match(securite.text, /https:\/\/campus\.example\/securite\/annuler-code\?token=secret/);
+  assert.match(securite.text, /valable 24 heures/);
+  assert.equal(Object.keys(SCENARIOS).length, 9);
+});
+
 test('la désinscription ne s’affiche que sur le canal « infos »', () => {
   const infos = composerCourriel('bienvenue', 'awa@exemple.test', {});
   assert.match(infos.text, /Pour vous désinscrire : https:\/\/davarcampus\.co\/#\/desinscription\?e=awa%40exemple\.test/);

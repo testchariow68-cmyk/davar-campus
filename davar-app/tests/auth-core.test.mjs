@@ -3,7 +3,7 @@
  * aucun accès réseau, aucun secret réel. Exécution :
  *   npm test
  */
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@libsql/client';
 import { mkdtempSync } from 'node:fs';
@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { applyAllMigrations } from './helpers/migrations.mjs';
 import {
   AuthError,
+  SESSION_IDLE_TIMEOUT_MS,
   assertPasswordPolicy,
   claimPurchasesForVerifiedUser,
   consumeEmailToken,
@@ -35,11 +36,22 @@ import { randomBytes } from 'node:crypto';
 process.env.APP_ENV = 'development';
 process.env.AUTH_PBKDF2_ITERATIONS = '10000';
 
+const basesOuvertes = new Set();
+
 async function freshDb() {
   const client = createClient({ url: pathToFileURL(join(mkdtempSync(join(tmpdir(), 'davar-test-')), 'test.db')).href });
   await applyAllMigrations(client);
+  basesOuvertes.add(client);
   return client;
 }
+
+// Windows garde les descripteurs SQLite plus longtemps : fermer chaque base
+// après son test évite qu’un fichier de test bloque le worker Node suivant.
+afterEach(async () => {
+  const bases = [...basesOuvertes];
+  basesOuvertes.clear();
+  await Promise.all(bases.map((db) => db.close()));
+});
 
 const STRONG_PASSWORD = 'Formation-Davar-2026!';
 
@@ -174,6 +186,43 @@ test('limitation de débit : troisième tentative bloquée dans la fenêtre', as
   assert.equal(later.allowed, true);
 });
 
+test('une session est groupée par contexte navigateur sans stocker le cookie en clair', async () => {
+  const db = await freshDb();
+  const registration = await registerUser(db, {
+    email: 'contexte@exemple.com',
+    displayName: 'Contexte Test',
+    password: STRONG_PASSWORD,
+  });
+  const now = 1_700_000_000_000;
+  const session = await createSession(db, registration.userId, now, undefined, {
+    deviceKey: 'cookie-de-contexte-test-12345678901234567890',
+    deviceName: 'Edge sur Windows',
+    browserName: 'Edge',
+    operatingSystem: 'Windows',
+  });
+  const stored = await db.execute(
+    'SELECT device_hash, device_name, browser_name, os_name, context_kind FROM sessions WHERE user_id = ?',
+    [registration.userId]
+  );
+  assert.equal(stored.rows[0].device_hash.length, 64);
+  assert.notEqual(stored.rows[0].device_hash, 'cookie-de-contexte-test-12345678901234567890');
+  assert.equal(stored.rows[0].device_name, 'Edge sur Windows');
+  assert.equal(stored.rows[0].browser_name, 'Edge');
+  assert.equal(stored.rows[0].os_name, 'Windows');
+  assert.equal(stored.rows[0].context_kind, 'browser');
+
+  assert.ok(await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS - 1));
+  assert.ok(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 2 - 2),
+    'une requête active renouvelle la fenêtre glissante'
+  );
+  assert.equal(
+    await resolveSession(db, session.token, now + SESSION_IDLE_TIMEOUT_MS * 3),
+    null,
+    'une session inactive dépasse la fenêtre depuis sa dernière activité'
+  );
+});
+
 test('session expirée refusée et supprimée', async () => {
   const db = await freshDb();
   const registration = await registerUser(db, {
@@ -254,6 +303,42 @@ test('mot de passe oublié : lien à usage unique, anciennes sessions fermées, 
   await assert.rejects(() => loginUser(db, { email, password: STRONG_PASSWORD }));
   const reconnecte = await loginUser(db, { email, verifier: nouveauVerifier });
   assert.equal(reconnecte.user.id, inscription.userId);
+});
+
+test('mot de passe oublié : un lien reçu puis abandonné ne modifie ni mot de passe ni session', async () => {
+  const db = await freshDb();
+  const inscription = await registerUser(db, {
+    email: 'abandon@example.com',
+    displayName: 'Lien Abandonné',
+    password: STRONG_PASSWORD,
+  });
+  await consumeEmailToken(db, inscription.verificationToken, 'verify_email');
+  const session = await loginUser(db, { email: inscription.email, password: STRONG_PASSWORD });
+  const avant = await db.execute({
+    sql: 'SELECT password_hash FROM users WHERE id = ?',
+    args: [inscription.userId],
+  });
+  const sessionsAvant = await db.execute({
+    sql: 'SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?',
+    args: [inscription.userId],
+  });
+  const jeton = await createEmailToken(db, inscription.userId, 'reset_password');
+
+  // Simule la page reçue puis fermée : lire le lien ne le consomme pas et ne
+  // déclenche volontairement aucune mutation d’authentification.
+  assert.ok(await lireJetonReset(db, jeton));
+  const apres = await db.execute({
+    sql: 'SELECT password_hash FROM users WHERE id = ?',
+    args: [inscription.userId],
+  });
+  const sessionsApres = await db.execute({
+    sql: 'SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?',
+    args: [inscription.userId],
+  });
+  assert.equal(apres.rows[0].password_hash, avant.rows[0].password_hash);
+  assert.equal(Number(sessionsApres.rows[0].n), Number(sessionsAvant.rows[0].n));
+  assert.ok(await resolveSession(db, session.token), 'la session reste active tant que le nouveau mot de passe n’est pas validé');
+  assert.ok(await lireJetonReset(db, jeton), 'le lien reste utilisable pendant son heure de validité');
 });
 
 test('mot de passe oublié : un lien expiré ne permet aucun changement', async () => {

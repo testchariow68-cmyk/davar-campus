@@ -27,15 +27,15 @@ const FAUX = {
   R2_BUCKET: 'Seau.Invalide',
   MAIL_APPS_SCRIPT_URL: 'http://relais.example/exec',
   MAIL_APPS_SCRIPT_TOKEN: 'FAUX-JETON-DE-RELAIS-000000000000',
-  CHARIOW_PULSE_SECRET: 'FAUX-SECRET-PULSE-0000000000000000',
-  CHARIOW_PULSE_ID: 'FAUX-IDENTIFIANT-PULSE',
-  CHARIOW_API_KEY: 'FAUSSE-CLE-API-CHARIOW-000000',
-  CHARIOW_STORE_ID: 'FAUX-MAGASIN',
+  MAILER_HTTP_URL: 'http://adaptateur.example/send',
+  MAILER_HTTP_TOKEN: 'FAUX-JETON-HTTP-000000000000',
+  FEDAPAY_API_KEY: 'FAUSSE-CLE-API-FEDAPAY-000000',
+  FEDAPAY_PUBLIC_KEY: 'FAUSSE-CLE-PUBLIQUE-FEDAPAY-000000',
+  FEDAPAY_WEBHOOK_SECRET: 'FAUX-SECRET-WEBHOOK-FEDAPAY-000000',
+  FEDAPAY_ENVIRONMENT: 'sandbox',
   TURSO_DATABASE_URL: '',
   TURSO_AUTH_TOKEN: '',
   MAILER_KIND: '',
-  BREVO_API_KEY: '',
-  MAIL_FROM_EMAIL: '',
   // Vidées pour que le test ne dépende pas du .env.local de la machine : un
   // fichier local bien rempli ne doit pas changer le verdict de la recette.
   AUTH_PARAMS_SECRET: '',
@@ -99,7 +99,7 @@ test('des valeurs posées sans mode d’envoi déclaré sont signalées', () => 
 test('un service en attente n’est pas un échec : la recette sort en succès', () => {
   const { code, sortie } = lancer(SANS_RIEN);
   assert.match(sortie, /en attente/);
-  assert.match(sortie, /CHARIOW_ENABLE_PULSE : false/);
+  assert.match(sortie, /FEDAPAY_ENVIRONMENT : ABSENT/);
   assert.equal(sortie.includes('ÉCHEC'), false, `aucun contrôle ne devrait échouer :\n${sortie}`);
   assert.equal(code, 0);
 });
@@ -117,6 +117,19 @@ test('un mode d’envoi déclaré mais rien de posé reste un ÉTAT, pas un éch
   });
   assert.match(sortie, /en attente : aucune inscription réelle ne partira/);
   assert.equal(sortie.includes('ÉCHEC'), false, `aucun contrôle ne devrait échouer :\n${sortie}`);
+  assert.equal(code, 0);
+});
+
+test('un adaptateur HTTPS sélectionné est reconnu sans imposer Apps Script', () => {
+  const { code, sortie } = lancer({
+    ...SANS_RIEN,
+    MAILER_KIND: 'http',
+    MAILER_HTTP_URL: 'https://adaptateur.example/send',
+    MAILER_HTTP_TOKEN: 'FAUX-JETON-HTTP-000000000000',
+  });
+  assert.match(sortie, /MAILER_KIND : http/);
+  assert.match(sortie, /MAILER_HTTP_URL : posée/);
+  assert.match(sortie, /adaptateur HTTPS sélectionné/);
   assert.equal(code, 0);
 });
 

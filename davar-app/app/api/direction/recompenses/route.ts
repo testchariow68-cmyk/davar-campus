@@ -7,7 +7,8 @@ import {
   lireReglagesAssiduite,
   verifierAssiduite,
 } from '@/lib/server/assiduite';
-import { attribuerBadge, catalogueBadges } from '@/lib/server/recompenses';
+import { etatGenerationBadge } from '@/lib/server/badge-assets';
+import { attribuerBadge, catalogueBadges, creerBadgePersonnalise } from '@/lib/server/recompenses';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,36 @@ export async function POST(request: Request) {
   try {
     if (action === 'etat') {
       const [reglages, catalogue] = await Promise.all([lireReglagesAssiduite(db), catalogueBadges(db)]);
-      return jsonNoStore({ ok: true, reglages, catalogue: catalogue.length });
+      return jsonNoStore({ ok: true, reglages, catalogue: catalogue.length, generation: etatGenerationBadge() });
+    }
+
+    if (action === 'creer_personnalise') {
+      const verrou = await verrouProprietaire(request);
+      if (!verrou.ok) return verrou.reponse;
+      const cree = await creerBadgePersonnalise(
+        db,
+        {
+          label: typeof body?.label === 'string' ? body.label : '',
+          fonction: typeof body?.fonction === 'string' ? body.fonction : '',
+          moment: typeof body?.moment === 'string' ? body.moment : '',
+          conditions: typeof body?.conditions === 'string' ? body.conditions : '',
+          creePar: verrou.session.reel.id,
+        },
+      );
+      await enregistrerEvenement(db, {
+        actorId: verrou.session.reel.id,
+        action: 'badge-personnalise-cree',
+        detail: `${cree.name} · symbole ${cree.personnalise?.fournisseur ?? 'fallback'}`,
+      });
+      return jsonNoStore({
+        ok: true,
+        message: `Badge « ${cree.name} » ajouté. Les conditions restent celles que vous avez saisies ; aucune attribution automatique n’a été inventée.`,
+        badge: {
+          id: cree.id,
+          name: cree.name,
+          fournisseur: cree.personnalise?.fournisseur ?? 'fallback',
+        },
+      });
     }
 
     if (action === 'reglages') {
@@ -119,6 +149,9 @@ export async function POST(request: Request) {
 
     return jsonNoStore({ ok: false, message: 'Action inconnue.' }, 400);
   } catch (erreur) {
+    if (erreur instanceof Error && erreur.message === 'badge_input_invalide') {
+      return jsonNoStore({ ok: false, message: 'Renseignez le libellé, la fonction, le moment et les conditions du badge.' }, 400);
+    }
     console.error('[direction/recompenses]', erreur);
     return jsonNoStore({ ok: false, message: 'L’opération a échoué.' }, 500);
   }

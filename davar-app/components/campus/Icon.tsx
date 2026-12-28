@@ -6,7 +6,7 @@
    garantit que chaque écran reconstruit ressemble exactement au prototype.
    ============================================================================ */
 export type NomIcone =
-'home' | 'cap' | 'book' | 'layers' | 'play' | 'pause' | 'file' | 'download' | 'video' | 'message' | 'sparkles' | 'bell' | 'award' | 'check' | 'checkCircle' | 'x' | 'clock' | 'lock' | 'unlock' | 'chevR' | 'chevL' | 'chevD' | 'search' | 'plus' | 'edit' | 'trash' | 'users' | 'user' | 'settings' | 'shield' | 'chart' | 'card' | 'star' | 'hand' | 'alert' | 'refresh' | 'send' | 'eye' | 'logout' | 'upload' | 'mic' | 'sliders' | 'menu' | 'external' | 'expand' | 'calendar' | 'target' | 'zap' | 'globe' | 'key' | 'mail' | 'phone' | 'arrowR' | 'wallet' | 'trend' | 'clipboard' | 'list' | 'grid' | 'paperclip' | 'bot' | 'dot' | 'filter' | 'shieldCheck' | 'sun' | 'moon' | 'camera' | 'fingerprint' | 'quote' | 'back' | 'headset' | 'doc' | 'link' | 'image' | 'instagram' | 'tiktok' | 'facebook' | 'youtube' | 'linkedin' | 'xsocial' | 'whatsapp' | 'telegram' | 'rw_door' | 'rw_path' | 'rw_lines' | 'rw_resume' | 'rw_circle' | 'rw_seal';
+'home' | 'cap' | 'book' | 'layers' | 'play' | 'pause' | 'file' | 'download' | 'video' | 'message' | 'sparkles' | 'bell' | 'award' | 'check' | 'checkCircle' | 'x' | 'clock' | 'lock' | 'unlock' | 'chevR' | 'chevL' | 'chevD' | 'search' | 'plus' | 'edit' | 'trash' | 'users' | 'user' | 'settings' | 'shield' | 'chart' | 'card' | 'star' | 'hand' | 'alert' | 'refresh' | 'send' | 'eye' | 'logout' | 'upload' | 'mic' | 'sliders' | 'menu' | 'more' | 'external' | 'expand' | 'calendar' | 'target' | 'zap' | 'globe' | 'key' | 'mail' | 'phone' | 'arrowR' | 'wallet' | 'trend' | 'clipboard' | 'list' | 'grid' | 'paperclip' | 'bot' | 'dot' | 'filter' | 'shieldCheck' | 'sun' | 'moon' | 'camera' | 'fingerprint' | 'quote' | 'back' | 'headset' | 'doc' | 'link' | 'image' | 'instagram' | 'tiktok' | 'facebook' | 'youtube' | 'linkedin' | 'xsocial' | 'whatsapp' | 'telegram' | 'rw_door' | 'rw_path' | 'rw_lines' | 'rw_resume' | 'rw_circle' | 'rw_seal';
 
 const TRACES: Record<string, React.ReactNode> = {
   home: (
@@ -138,6 +138,9 @@ const TRACES: Record<string, React.ReactNode> = {
   menu: (
     <><path d="M4 7h16M4 12h16M4 17h16"/></>
   ),
+  more: (
+    <><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></>
+  ),
   external: (
     <><path d="M14 4h6v6M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></>
   ),
@@ -253,7 +256,7 @@ const TRACES: Record<string, React.ReactNode> = {
     <><path d="M21 4L3 11.5l5.5 2L10 19l3-3.5 4.5 3z"/></>
   ),
   rw_door: (
-    <><path d="M4 21h16"/><path d="M7 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M12 4v17" stroke-dasharray="1.5 3.2" opacity=".7"/></>
+    <><path d="M4 21h16"/><path d="M7 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M12 4v17" strokeDasharray="1.5 3.2" opacity=".7"/></>
   ),
   rw_path: (
     <><path d="M4 19c3 0 4.2-3.2 7-5.2s5.8-3.4 8.6-3.6"/><circle cx="19.6" cy="9.6" r="1.5" fill="currentColor" stroke="none"/></>

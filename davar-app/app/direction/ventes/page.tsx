@@ -35,9 +35,9 @@ export default async function VentesPage() {
         <div>
           <h1 style={{ fontSize: 19 }}>Ventes</h1>
           <p>
-            Paiements collectés via <b>Chariow</b> (1<sup>er</sup> achat, hors app). Les achats dans l&apos;application
-            sont reportés. Les frais de transaction sont <b>supportés par l&apos;étudiant</b> et ajoutés au prix affiché.
-            Chaîne : <b>paiement confirmé → webhook → compte identifié → formation attribuée</b>.
+            Paiements collectés via <b>FedaPay</b> (Checkout.js, mobile money et cartes). Chariow reste lisible pour
+            l&apos;historique, mais n&apos;est pas nécessaire pour une nouvelle vente. Chaîne :{' '}
+            <b>paiement confirmé → preuve serveur → compte identifié → formation attribuée</b>.
           </p>
         </div>
       </div>
@@ -146,8 +146,11 @@ export default async function VentesPage() {
                     <b className="small">{ligne.montantAffiche}</b>
                   </td>
                   <td className="small">
+                    <span className={`dv-tag${ligne.fournisseur === 'fedapay' ? ' open' : ' closed'}`}>
+                      {ligne.fournisseur === 'fedapay' ? 'FedaPay' : ligne.fournisseur === 'chariow' ? 'Chariow historique' : 'source historique'}
+                    </span>{' '}
                     <span className={`dv-tag${ligne.webhookMs != null ? ' open' : ' closed'}`}>
-                      {ligne.webhookMs != null ? 'webhook reçu' : 'webhook non reçu'}
+                      {ligne.webhookMs != null ? 'preuve serveur reçue' : 'preuve serveur non reçue'}
                     </span>{' '}
                     <span className={`dv-tag${ligne.compteIdentifie ? ' open' : ' closed'}`}>
                       {ligne.compteIdentifie ? (ligne.compteNonConfirme ? 'compte à confirmer' : 'compte identifié') : 'compte absent'}

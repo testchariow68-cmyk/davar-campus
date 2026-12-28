@@ -1,9 +1,11 @@
 import { AuthError, httpStatusForAuthError, loginUser } from '@/lib/server/auth-core';
 import { clientIp, isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
-import { setSessionCookie } from '@/lib/server/auth';
+import { ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
+import { describeSessionDevice } from '@/lib/server/session-device';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
 import { passwordAdapter } from '@/lib/server/password-service';
+import { protectSensitiveRequest } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +15,11 @@ export async function POST(request: Request) {
   const body = await readJsonBody(request);
   if (!body) return jsonNoStore({ error: 'invalid_input' }, 400);
   const db = await openDb();
+  const security = await protectSensitiveRequest(db, request, body, 'auth.login');
+  if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
+    const device = await ensureDeviceCookie();
+    const description = describeSessionDevice(request.headers.get('user-agent') ?? '');
     const session = await loginUser(
       db,
       {
@@ -21,11 +27,16 @@ export async function POST(request: Request) {
         password: typeof body.password === 'string' ? body.password : undefined,
         verifier: typeof body.verifier === 'string' ? body.verifier : undefined,
         ipHash: clientIp(request),
+        deviceKey: device,
+        deviceName: description.name,
+        browserName: description.browser,
+        operatingSystem: description.operatingSystem,
+        contextKind: description.kind,
       },
       passwordAdapter()
     );
     await setSessionCookie(session.token, session.expiresAtMs);
-    return jsonNoStore({ ok: true, displayName: session.user.displayName });
+    return jsonNoStore({ ok: true, displayName: session.user.displayName, role: session.user.role });
   } catch (error) {
     if (error instanceof AuthError)
       return jsonNoStore(

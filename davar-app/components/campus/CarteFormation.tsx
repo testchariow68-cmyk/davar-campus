@@ -34,7 +34,7 @@ export function CarteFormation({ formation, possedee }: { formation: FormationCa
   // Toute la carte est cliquable, et le bouton du bas est un simple habillage :
   // c'est exactement le comportement de `trainingCard()` du prototype.
   return (
-    <Link className="card t-card" href={possedee ? `/campus/formation/${formation.id}` : `/campus/checkout/${formation.id}`}>
+    <Link className="card t-card" href={possedee ? `/campus/formation/${formation.id}` : `/achat/${formation.id}`}>
       <div
         className="t-cover"
         style={{

@@ -46,9 +46,16 @@ export const SECRETS_DECLARES = [
   'TURSO_AUTH_TOKEN',
   'AUTH_PARAMS_SECRET',
   'AUTH_VERIFIER_PEPPER',
+  'TURNSTILE_SECRET_KEY',
+  'SECURITY_EVENT_PEPPER',
+  'FEDAPAY_API_KEY',
+  'FEDAPAY_PUBLIC_KEY',
+  'FEDAPAY_WEBHOOK_SECRET',
   'APP_DIAGNOSTIC_TOKEN',
   'MAIL_APPS_SCRIPT_URL',
   'MAIL_APPS_SCRIPT_TOKEN',
+  'MAILER_HTTP_URL',
+  'MAILER_HTTP_TOKEN',
   'R2_ACCOUNT_ID',
   'R2_ACCESS_KEY_ID',
   'R2_SECRET_ACCESS_KEY',
@@ -59,6 +66,8 @@ export const SECRETS_DECLARES = [
   'CHARIOW_API_KEY',
   'GROQ_API_KEY',
   'GEMINI_API_KEY',
+  'GEMINI_BADGE_API_KEY',
+  'QWEN_API_KEY',
   'OPENROUTER_API_KEY',
   'HUGGINGFACE_API_KEY',
   'ASSISTANT_CUSTOM_URL',
@@ -174,9 +183,8 @@ export function main(argv = process.argv.slice(2), racine = RACINE) {
     // complète donc avec un simple espace — une valeur inerte, que le campus
     // reconnaît partout comme « vide » (chaque lecture fait .trim()) et qui ne
     // peut donc rien déclencher : ni le Pulse marchand (désactivé et qui
-    // exige un préfixe « pulse_ »), ni Brevo (remplacé par le relais Apps
-    // Script), ni le moteur d'assistant sur mesure (exige une longueur après
-    // .trim()). Une clé présente avec un espace vaut mieux qu'une clé absente
+    // exige un préfixe « pulse_ »), ni le moteur d'assistant sur mesure
+    // (exige une longueur après .trim()). Une clé présente avec un espace vaut mieux qu'une clé absente
     // qui bloque la mise en ligne.
     if (options.completer) for (const nom of manquants) lignes.push(`${nom}=" "`);
     writeFileSync(cheminCorps, `${lignes.join('\n')}\n`, { mode: 0o600 });

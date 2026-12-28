@@ -27,7 +27,7 @@ export default async function MesFormationsPage() {
           <h1>Mes formations</h1>
           <p>Vos formations acquises, leur progression et les prochains parcours disponibles.</p>
         </div>
-        <Link className="btn btn-primary btn-sm" href="/campus/catalogue">
+        <Link className="btn btn-primary btn-sm discover-catalogue-btn" href="/campus/catalogue">
           <Icon nom="search" taille={14} /> Découvrir d’autres formations
         </Link>
       </div>

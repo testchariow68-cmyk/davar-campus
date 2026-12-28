@@ -17,12 +17,15 @@ export const REGLAGES_DEFAUT = {
   'social.tiktok': 'https://tiktok.com/@davaracademie',
   'social.facebook': 'https://facebook.com/davaracademie',
   'paiement.coaching': 'https://d-ueo.mychariow.co/prd_ma8xximn/booking',
-  // Les clés du paiement dans l'application. Elles vivaient dans le fichier
-  // des secrets ; le propriétaire les saisit désormais depuis son espace, et
-  // rien n'est encaissé tant qu'elles ne sont pas posées ici.
-  'paiement.flutterwave.actif': '0',
-  'paiement.flutterwave.cle': '',
-  'paiement.flutterwave.webhook': '',
+  // FedaPay : les valeurs peuvent être posées par le propriétaire en local
+  // depuis l'espace Direction, ou par les bindings Cloudflare en staging et en
+  // production. Rien n'est encaissé tant que la voie n'est pas explicitement
+  // activée et que les trois clés ne sont pas disponibles côté serveur.
+  'paiement.fedapay.actif': '0',
+  'paiement.fedapay.environnement': 'sandbox',
+  'paiement.fedapay.cle': '',
+  'paiement.fedapay.publique': '',
+  'paiement.fedapay.webhook': '',
   // Liste JSON additive : elle permet plusieurs messages, un type et une
   // expiration par message. Les trois anciens réglages restent supportés pour
   // les bases qui n’ont pas encore été migrées vers la liste.
@@ -33,6 +36,18 @@ export const REGLAGES_DEFAUT = {
 
 export type CleReglage = keyof typeof REGLAGES_DEFAUT;
 export type Reglages = Record<string, string>;
+
+/** Ces valeurs servent au serveur uniquement : jamais de secret de paiement dans un composant client. */
+export const CLES_REGLAGES_CONFIDENTIELLES = [
+  'paiement.fedapay.cle',
+  'paiement.fedapay.publique',
+  'paiement.fedapay.webhook',
+] as const;
+
+export function reglagesSansSecrets(reglages: Reglages): Reglages {
+  const confidentielles = new Set<string>(CLES_REGLAGES_CONFIDENTIELLES);
+  return Object.fromEntries(Object.entries(reglages).filter(([cle]) => !confidentielles.has(cle)));
+}
 
 export const MOTIVATIONS_DEFAUT: string[] = [
   'La parole est une arme : apprends à la viser juste.',
@@ -73,6 +88,7 @@ export async function ecrireReglages(db: Db, entrees: Record<string, string>, ma
     if (typeof cle !== 'string' || cle.length === 0 || cle.length > 60) continue;
     const plafond = cle === 'announce.items' ? 12_000 : 600;
     if (typeof valeur !== 'string' || valeur.length > plafond) continue;
+    if (CLES_REGLAGES_CONFIDENTIELLES.includes(cle as (typeof CLES_REGLAGES_CONFIDENTIELLES)[number]) && !valeur.trim()) continue;
     await db.execute({
       sql: `INSERT INTO app_settings(key, value, updated_at_ms) VALUES (?, ?, ?)
             ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at_ms = excluded.updated_at_ms`,

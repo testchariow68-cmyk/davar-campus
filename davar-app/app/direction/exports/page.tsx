@@ -23,7 +23,7 @@ export default async function ExportsPage() {
           <p>Exportez vos données au format CSV (compatible Excel / Google Sheets). Chaque export est <b>protégé par votre mot de passe Super Admin</b> et journalisé.</p>
         </div>
       </div>
-      <ExportsAdmin journalInitial={journal} />
+      <ExportsAdmin journalInitial={journal} email={proprietaire.user.email} />
     </>
   );
 }

@@ -45,8 +45,20 @@ const cibleOk = target === 'local'
     (target === 'production' ? !looksStaging : host.startsWith('davar-campus-staging-'));
 if (!cibleOk) {
   console.error(`REFUS : cible DAVAR ${target} non vérifiée (URL, jeton ou hôte incohérent)`);
-  console.error('Pour la production : DAVAR_OPS_TARGET=production, TURSO_DATABASE_URL et TURSO_AUTH_TOKEN renseignés.');
+  console.error('Pour la production : DAVAR_OPS_TARGET=production, TURSO_DATABASE_URL, TURSO_EXPECTED_HOST et TURSO_AUTH_TOKEN renseignés.');
   process.exit(2);
+}
+
+if (target !== 'local') {
+  const missing = [];
+  if (process.env.APP_ENV !== target) missing.push(`APP_ENV=${target}`);
+  if ((process.env.AUTH_PARAMS_SECRET ?? '').trim().length < 32) missing.push('AUTH_PARAMS_SECRET (32 caractères minimum)');
+  if ((process.env.AUTH_VERIFIER_PEPPER ?? '').trim().length < 16) missing.push('AUTH_VERIFIER_PEPPER (16 caractères minimum)');
+  if (missing.length) {
+    console.error(`REFUS : configuration d’authentification ${target} incomplète : ${missing.join(', ')}`);
+    console.error('Le propriétaire ne doit pas être créé dans une base qu’il serait ensuite impossible de connecter.');
+    process.exit(2);
+  }
 }
 
 console.log(`\nCompte SUPER ADMIN — cible : ${target}${target === 'local' ? ' (base locale de répétition)' : ` — ${host}`}\n`);

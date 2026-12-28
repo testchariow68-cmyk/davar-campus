@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation';
 import { SignupForm } from '@/components/SignupForm';
-import { currentUser } from '@/lib/server/auth';
+import { currentSession } from '@/lib/server/auth';
+import { routeApresConnexion } from '@/lib/role-route';
 import { mailerConfigured } from '@/lib/server/mailer';
 import { openDb } from '@/lib/server/turso';
 import { isDevelopment } from '@/lib/server/http';
+import { sensitiveSecurityConfig } from '@/lib/server/security';
 
 export const metadata = { title: 'Inscription — Davar Académie Campus' };
 export const dynamic = 'force-dynamic';
@@ -14,8 +16,17 @@ export const dynamic = 'force-dynamic';
  * Le titre et le texte d'accroche appartiennent à chaque étape : c'est le
  * formulaire qui les porte, exactement comme vSignup dans le prototype.
  */
-export default async function InscriptionPage() {
-  if (await currentUser()) redirect('/campus');
+export default async function InscriptionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invitation?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const invitation = typeof params.invitation === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(params.invitation)
+    ? params.invitation
+    : undefined;
+  const session = await currentSession();
+  if (session) redirect(routeApresConnexion(session.reel.role));
 
   let configured = true;
   try {
@@ -24,6 +35,7 @@ export default async function InscriptionPage() {
     configured = false;
   }
   const emailFlowReady = mailerConfigured() || isDevelopment();
+  const security = sensitiveSecurityConfig();
 
   return (
     <div className="login-glass">
@@ -32,7 +44,6 @@ export default async function InscriptionPage() {
       <div className="lg-bloc">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="lg-anneau" src="/campus-anneau.svg" alt="DAVAR ACADÉMIE CAMPUS" />
-        <p className="lg-slogan">L’école de l’excellence oratoire</p>
       </div>
       <div className="gcard">
         {!configured ? (
@@ -55,7 +66,7 @@ export default async function InscriptionPage() {
             </div>
           </>
         ) : (
-          <SignupForm />
+          <SignupForm invitation={invitation} {...security} />
         )}
       </div>
       <div className="lg-pied">

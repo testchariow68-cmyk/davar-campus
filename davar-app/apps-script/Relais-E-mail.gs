@@ -33,23 +33,31 @@
  *      MAIL_APPS_SCRIPT_URL   = l'URL /exec copiée à l'étape 5
  *      MAIL_APPS_SCRIPT_TOKEN = la valeur choisie à l'étape 3
  *
- * L'ANCIEN SCRIPT SUPABASE NE PEUT PLUS SERVIR. Il attendait `token` et
+ * Un ancien relais incompatible ne peut plus servir. Il attendait `token` et
  * `htmlBody` ; la plateforme envoie `secret`, `to`, `subject` et `text`. Avec
- * l'ancien script, chaque appel répondait « Token invalide » — et quand bien
- * même il aurait passé, le corps du message serait parti vide. Si vous aviez
- * ce script, remplacez-le entièrement par celui-ci : rien n'en est repris.
+ * cet ancien script, chaque appel répondait « Token invalide » — et quand bien
+ * même il aurait passé, le corps du message serait parti vide. Si vous l’aviez,
+ * remplacez-le entièrement par celui-ci : rien n’en est repris.
  *
  * PIÈGE CONNU, DÉJÀ TRAITÉ CÔTÉ APPLICATION : une application Web Apps Script
- * répond toujours par une redirection (302) avant le vrai résultat. Suivie
- * automatiquement, cette redirection change le POST en GET : c'est alors
- * doGet — et non doPost — qui s'exécute, le relais répond « actif »… et aucun
- * e-mail ne part. La plateforme suit la redirection à la main, en conservant
- * le POST. Si vous déployez ce fichier, redéployez-le entier (la réponse
- * porte maintenant « envoye », que l'application vérifie).
+ * répond toujours par une redirection (302) après l'exécution du POST, car
+ * ContentService sert le résultat depuis une URL temporaire
+ * `script.googleusercontent.com`. Cette cible se relit avec GET : lui renvoyer
+ * le POST produit HTTP 405, même si doPost a déjà été exécuté. La plateforme
+ * envoie donc le POST initial à /exec, puis relit la cible de redirection en GET.
+ * Si vous déployez ce fichier, redéployez-le entier (la réponse porte maintenant
+ * « envoye », que l'application vérifie).
  *
  * SÉCURITÉ : le jeton est vérifié à chaque appel, avec une comparaison à durée
  * constante ; un appel sans jeton correct est refusé et journalisé. Une fois que
  * tout fonctionne, vous pouvez aussi restreindre les adresses d'expédition ci-dessous.
+ *
+ * RECETTE : la sonde utile est un POST avec le bon secret et un destinataire
+ * volontairement invalide : la réponse « destinataire invalide » prouve que
+ * doPost a reconnu le secret, sans envoyer de message. Le GET /exec est seulement
+ * un diagnostic humain ; Google peut répondre HTTP 400 à cette sonde après sa
+ * redirection alors que le POST fonctionne. Dans ce cas, la recette le documente
+ * comme non bloquant et le contrôle « --email » reste la preuve d'envoi réelle.
  */
 
 /** Nom affiché comme expéditeur, en majuscules : c'est la marque. */

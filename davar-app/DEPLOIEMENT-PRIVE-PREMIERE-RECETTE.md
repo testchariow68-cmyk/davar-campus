@@ -120,8 +120,8 @@ La recette privée prouve le catalogue, la protection, les états fermés et le 
 prouve **pas encore** le parcours étudiant complet (inscription → e-mail → campus), pour une
 raison précise : en environnement de staging, l'application **refuse l'inscription si aucun
 service d'e-mail n'est configuré** (aucune fausse promesse de compte). Pour l'essayer pour de
-vrai, il faudra ajouter la clé Brevo (gratuite, 300 e-mails/jour) et déclarer
-`MAILER_KIND`, `BREVO_API_KEY`, `MAIL_FROM_EMAIL` comme secrets du Worker. C'est l'étape
+vrai, il faudra publier le relais Google Apps Script puis déclarer
+`MAILER_KIND=apps_script`, `MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN` comme secrets du Worker. C'est l'étape
 suivante, après votre retour sur cette première recette.
 
 ## Après ce premier déploiement privé

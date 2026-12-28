@@ -10,7 +10,7 @@ export const metadata = { title: 'Notifications — Davar Académie Campus' };
 export default async function NotificationsPage() {
   const session = await currentSession();
   if (!session) redirect('/connexion');
-  const notifications = await listerNotifications(session.db, session.user.id, Date.now(), 60);
+  const notifications = await listerNotifications(session.db, session.user.id, Date.now(), 20);
 
   return (
     <NotificationsEcran

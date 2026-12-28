@@ -7,7 +7,7 @@ export const metadata = { title: 'Confirmation d’adresse — Davar Académie C
 export const dynamic = 'force-dynamic';
 
 type Outcome =
-  | { kind: 'ok'; granted: number; role: string | null }
+  | { kind: 'ok'; granted: number; role: string | null; setupToken: string | null }
   | { kind: 'invalid' }
   | { kind: 'missing' }
   | { kind: 'unavailable' };
@@ -15,10 +15,11 @@ type Outcome =
 export default async function VerifierEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[] }>;
+  searchParams: Promise<{ token?: string | string[]; setup?: string | string[] }>;
 }) {
   const params = await searchParams;
   const token = typeof params.token === 'string' ? params.token : null;
+  const setupToken = typeof params.setup === 'string' && params.setup.length >= 20 && params.setup.length <= 200 ? params.setup : null;
 
   let outcome: Outcome;
   if (!token) {
@@ -27,12 +28,13 @@ export default async function VerifierEmailPage({
     try {
       const db = await openDb();
       const consumed = await consumeEmailToken(db, token, 'verify_email');
-      // Rattachement immédiat des achats Chariow déjà vérifiés pour cette adresse.
+      // Rattachement immédiat des achats déjà vérifiés pour cette adresse (FedaPay
+      // actif, anciens reçus Chariow conservés).
       const granted = await claimPurchasesForVerifiedUser(db, consumed.userId);
       // Une invitation produit son effet ICI, comme un achat : après la preuve
       // que l'adresse est bien celle de la personne invitée.
       const effet = await appliquerInvitations(db, consumed.userId);
-      outcome = { kind: 'ok', granted: granted + effet.formations.length, role: effet.role };
+      outcome = { kind: 'ok', granted: granted + effet.formations.length, role: effet.role, setupToken };
     } catch (error) {
       outcome = error instanceof AuthError && error.code === 'invalid_token' ? { kind: 'invalid' } : { kind: 'unavailable' };
     }
@@ -62,7 +64,13 @@ export default async function VerifierEmailPage({
                     : ' Vos achats éventuels seront rattachés automatiquement à cette adresse.'}
               </span>
             </div>
-            <Link href="/connexion" className="btn mt16">Se connecter à mon campus</Link>
+            {outcome.setupToken ? (
+              <Link href={`/reinitialiser?token=${encodeURIComponent(outcome.setupToken)}`} className="btn btn-primary mt16">
+                Choisir mon code secret
+              </Link>
+            ) : (
+              <Link href="/connexion" className="btn mt16">Se connecter à mon campus</Link>
+            )}
           </>
         )}
         {outcome.kind === 'invalid' && (

@@ -16,8 +16,9 @@
  *                 ligne, et le jeton est accepté (un envoi avec une adresse
  *                 invalide est refusé APRÈS la vérification du jeton). L'envoi
  *                 réel n'a lieu que si vous le demandez : `--email vous@exemple.com`.
- *   5. CHARIOW  — l'état du drapeau et la présence des quatre valeurs. Aucun
- *                 appel au marchand : la recette Pulse se fait à la main, plus tard.
+ *   5. FEDAPAY  — présence des trois bindings privés et du mode sandbox/live.
+ *                 Aucun paiement n'est lancé : la recette réelle se fait avec
+ *                 une transaction sandbox contrôlée, puis le webhook signé.
  *
  *   6. ASSISTANTS — la clé Groq sert DEUX choses : les réponses de l'assistant et
  *                 la transcription des avis dictés. On la vérifie par la liste des
@@ -61,6 +62,40 @@ let echecs = 0;
 function controler(nom, condition, detail = '') {
   console.log(`${condition ? '  OK   ' : 'ÉCHEC '} ${nom}${detail ? ` — ${detail}` : ''}`);
   if (!condition) echecs += 1;
+}
+
+/**
+ * Apps Script exécute le POST vers `/exec`, puis redirige la réponse de
+ * ContentService vers une URL temporaire `googleusercontent.com`. Cette cible
+ * se lit avec GET : lui renvoyer le POST produit HTTP 405, même si `doPost` a
+ * déjà été exécuté. La sonde suit donc manuellement le POST initial, puis la
+ * cible en GET. Les redirections 307/308 conservent explicitement le POST.
+ */
+async function posterVersAppsScript(url, corps) {
+  const entetes = { 'content-type': 'application/json' };
+  let reponse = await fetch(url, {
+    method: 'POST',
+    headers: entetes,
+    body: corps,
+    redirect: 'manual',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+
+  for (let tentative = 0; tentative < 4; tentative += 1) {
+    if (![301, 302, 303, 307, 308].includes(reponse.status)) return reponse;
+    const cible = reponse.headers.get('location');
+    if (!cible) return reponse;
+    const conserverPost = reponse.status === 307 || reponse.status === 308;
+    reponse = await fetch(new URL(cible, url).toString(), {
+      method: conserverPost ? 'POST' : 'GET',
+      ...(conserverPost ? { headers: entetes, body: corps } : {}),
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
+  }
+  return reponse;
 }
 
 /* --------------------------------------------------------- 1. clés internes */
@@ -135,7 +170,7 @@ async function verifierBase() {
     // depuis un AUTRE fichier se voit immédiatement.
     const migrations = await db.execute('SELECT version, checksum FROM schema_migrations ORDER BY version DESC LIMIT 1');
     const version = Number(migrations.rows[0]?.version ?? 0);
-    controler('les migrations sont appliquées', version >= 16, `dernière version ${version || 'aucune'} — le manifeste en attend 16`);
+    controler('les migrations sont appliquées', version >= 39, `dernière version ${version || 'aucune'} — le manifeste en attend 39`);
     const dossier = new URL('../turso/migrations/', import.meta.url);
     const fichier = readdirSync(dossier).find((nom) => nom.startsWith(`${String(version).padStart(3, '0')}_`));
     const empreinte = fichier
@@ -205,18 +240,18 @@ async function verifierStockage() {
 async function verifierEmails() {
   console.log('\n4. ENVOI DES E-MAILS');
   const mode = mailerKind();
-  // MAILER_KIND n'est pas un secret à chercher : c'est le mot « apps_script »,
-  // écrit par « npm run env:local ». On le dit explicitement quand il manque.
+  // Google Apps Script est le relais actuellement branché. Le sélecteur permet
+  // une migration contrôlée vers un adaptateur HTTPS open source, gratuit ou payant.
   console.log(`   MAILER_KIND : ${mode === 'none' ? 'aucune valeur posée — « npm run env:local » écrit « apps_script »' : mode}`);
-  if (mode === 'apps_script') console.log(`   ${etat('MAIL_APPS_SCRIPT_URL')} · ${etat('MAIL_APPS_SCRIPT_TOKEN')}`);
-  if (mode === 'brevo') console.log(`   ${etat('BREVO_API_KEY')} · ${etat('MAIL_FROM_EMAIL')}`);
 
   if (mode === 'none') {
-    if (posee('MAIL_APPS_SCRIPT_URL') || posee('MAIL_APPS_SCRIPT_TOKEN') || posee('BREVO_API_KEY')) {
+    const autreConfiguration =
+      posee('MAIL_APPS_SCRIPT_URL') || posee('MAIL_APPS_SCRIPT_TOKEN') || posee('MAILER_HTTP_URL') || posee('MAILER_HTTP_TOKEN');
+    if (autreConfiguration) {
       controler(
         'le mode d’envoi est déclaré',
         false,
-        'des valeurs sont posées mais MAILER_KIND ne les nomme pas (« apps_script » ou « brevo »)'
+        'des valeurs d’un relais sont posées mais MAILER_KIND doit sélectionner apps_script ou http'
       );
       return;
     }
@@ -224,94 +259,118 @@ async function verifierEmails() {
     return;
   }
 
-  // Rien de posé pour ce service : c'est un ÉTAT, pas un échec — l'application
-  // le dit aussi à ses utilisateurs (« aucune inscription réelle ne partira »).
-  const rienDePose = mode === 'apps_script'
-    ? !posee('MAIL_APPS_SCRIPT_URL') && !posee('MAIL_APPS_SCRIPT_TOKEN')
-    : !posee('BREVO_API_KEY') && !posee('MAIL_FROM_EMAIL');
-  if (rienDePose) {
+  const estAppsScript = mode === 'apps_script';
+  const urlNom = estAppsScript ? 'MAIL_APPS_SCRIPT_URL' : 'MAILER_HTTP_URL';
+  const tokenNom = estAppsScript ? 'MAIL_APPS_SCRIPT_TOKEN' : 'MAILER_HTTP_TOKEN';
+  const url = (process.env[urlNom] ?? '').trim();
+  const jeton = (process.env[tokenNom] ?? '').trim();
+  console.log(`   ${etat(urlNom)} · ${etat(tokenNom)}`);
+
+  if (!url && !jeton) {
     console.log('   → en attente : aucune inscription réelle ne partira (l’application refuse plutôt que de mentir).');
     return;
   }
 
-  // Les formats ensuite : une valeur mal collée est l'échec le plus probable, et
-  // il est silencieux côté application. Ici, on le nomme.
   let structureValide = true;
-  if (mode === 'apps_script') {
-    const url = (process.env.MAIL_APPS_SCRIPT_URL ?? '').trim();
-    let https = false;
-    try {
-      https = new URL(url).protocol === 'https:';
-    } catch {
-      https = false;
-    }
-    if (!https) {
-      controler('l’adresse du relais est bien en https', false, 'copiez l’« URL de l’application Web » terminée par /exec');
-      structureValide = false;
-    }
-    const jeton = (process.env.MAIL_APPS_SCRIPT_TOKEN ?? '').trim();
-    // L'application accepte 16 caractères, mais le script Google en exige 32 et
-    // répond 500 en dessous : c'est donc 32 qui compte, et on le dit ici.
-    if (jeton.length < 32) {
-      controler(
-        'le jeton du relais fait au moins 32 caractères',
-        false,
-        'c’est la propriété DAVAR_MAIL_SECRET du script — le script refuse en dessous de 32 (réponse 500)'
-      );
-      structureValide = false;
-    }
-  } else {
-    const cle = (process.env.BREVO_API_KEY ?? '').trim();
-    if (cle.length < 20) {
-      controler('la clé Brevo est posée', false, 'clé d’API Brevo attendue (en-tête api-key)');
-      structureValide = false;
-    }
-    const expediteur = (process.env.MAIL_FROM_EMAIL ?? '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(expediteur)) {
-      controler('l’adresse d’expédition est valide', false, 'elle doit être vérifiée chez le fournisseur');
-      structureValide = false;
-    }
+  let https = false;
+  try {
+    https = new URL(url).protocol === 'https:';
+  } catch {
+    https = false;
+  }
+  if (!https) {
+    controler(
+      'l’adresse du relais est bien en https',
+      false,
+      estAppsScript ? 'copiez l’URL de l’application Web terminée par /exec' : 'copiez l’URL HTTPS de l’adaptateur sélectionné'
+    );
+    structureValide = false;
+  }
+  const minimumJeton = estAppsScript ? 32 : 16;
+  if (jeton.length < minimumJeton) {
+    controler(
+      'le jeton du relais est assez long',
+      false,
+      estAppsScript ? 'c’est la propriété DAVAR_MAIL_SECRET du script' : `minimum ${minimumJeton} caractères pour le relais HTTPS`
+    );
+    structureValide = false;
   }
   if (!structureValide) return;
 
   controler('la configuration d’envoi est complète', mailerConfigured());
 
-  if (mode === 'apps_script') {
-    const url = (process.env.MAIL_APPS_SCRIPT_URL ?? '').trim();
-    const jeton = (process.env.MAIL_APPS_SCRIPT_TOKEN ?? '').trim();
-    // a. Le relais est-il en ligne et public ? Un GET suffit : le script répond
-    //    sans rien envoyer et sans exposer le moindre secret.
+  if (estAppsScript) {
+    // a. Le GET est seulement un diagnostic lisible dans un navigateur. Selon
+    // le chemin de redirection choisi par Google, l'URL /exec peut renvoyer 400
+    // à un client non navigateur alors que doPost fonctionne correctement. On
+    // conserve le résultat pour l'expliquer, sans en faire la preuve principale.
+    let diagnosticGet = { joignable: false, detail: 'injoignable' };
     try {
       const reponse = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(15000) });
       const texte = await reponse.text();
-      controler(
-        'le relais Google répond en ligne',
-        reponse.ok && texte.includes('relais e-mail DAVAR actif'),
-        reponse.ok ? 'déploiement accessible' : `HTTP ${reponse.status} — le déploiement est-il publié « pour tout le monde » ?`
-      );
+      diagnosticGet = {
+        joignable: reponse.status > 0,
+        detail: reponse.ok && texte.includes('relais e-mail DAVAR actif')
+          ? 'déploiement accessible'
+          : `HTTP ${reponse.status} — réponse GET inattendue`,
+      };
     } catch {
-      controler('le relais Google répond en ligne', false, 'injoignable');
+      diagnosticGet = { joignable: false, detail: 'injoignable' };
     }
-    // b. Le jeton est-il accepté ? Le script vérifie le jeton AVANT le
-    //    destinataire : on envoie une adresse volontairement invalide, donc
-    //    aucun e-mail ne partira, quoi qu'il arrive.
+
+    // b. Le script vérifie le secret avant le destinataire : l’adresse
+    // volontairement invalide ne peut donc pas provoquer un vrai envoi. Cette
+    // sonde POST est la preuve contractuelle : « destinataire invalide » signifie
+    // que le relais a reconnu le secret et a atteint doPost.
+    let diagnosticPost = { joignable: false, jetonAccepte: false, detail: 'réponse illisible' };
     try {
-      const reponse = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' }),
-        signal: AbortSignal.timeout(15000),
-      });
-      const texte = await reponse.text();
-      const refuse = texte.includes('non autorisé') || texte.includes('jeton non configuré');
-      controler(
-        'le jeton du relais est accepté',
-        !refuse,
-        refuse ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET' : 'jeton reconnu — l’adresse d’essai a été refusée, aucun e-mail n’est parti'
+      const reponse = await posterVersAppsScript(
+        url,
+        JSON.stringify({ secret: jeton, to: 'invalide', subject: 'recette', text: 'recette' })
       );
+      const texte = await reponse.text();
+      let donnees = {};
+      try {
+        donnees = JSON.parse(texte);
+      } catch {
+        // Le relais fourni répond en JSON ; on refuse une réponse opaque plutôt
+        // que de traiter n'importe quel HTTP 200 comme une preuve de secret.
+      }
+      const message = typeof donnees?.message === 'string' ? donnees.message : '';
+      diagnosticPost = {
+        joignable: reponse.status > 0,
+        jetonAccepte: message === 'destinataire invalide' && donnees?.envoye !== true,
+        detail: message || `HTTP ${reponse.status}`,
+      };
     } catch {
-      controler('le jeton du relais est accepté', false, 'réponse illisible');
+      diagnosticPost = { joignable: false, jetonAccepte: false, detail: 'réponse illisible' };
     }
+
+    if (!diagnosticGet.detail.startsWith('déploiement accessible')) {
+      console.log(
+        `   INFO  la sonde GET /exec renvoie ${diagnosticGet.detail}; ` +
+        'Apps Script peut refuser cette sonde après sa redirection.'
+      );
+    }
+    controler(
+      'le relais Google répond en ligne',
+      diagnosticGet.joignable || diagnosticPost.joignable,
+      diagnosticPost.jetonAccepte && diagnosticGet.detail !== 'déploiement accessible'
+        ? `contrat POST joignable ; ${diagnosticGet.detail} reste non bloquant`
+        : diagnosticGet.detail
+    );
+    controler(
+      'le jeton du relais est accepté',
+      diagnosticPost.jetonAccepte,
+      diagnosticPost.jetonAccepte
+        ? 'jeton reconnu — aucun e-mail réel n’est parti'
+        : diagnosticPost.detail === 'non autorisé' || diagnosticPost.detail === 'jeton non configuré côté script'
+          ? 'le jeton ne correspond pas à DAVAR_MAIL_SECRET'
+          : diagnosticPost.detail
+    );
+  } else {
+    console.log('   → adaptateur HTTPS sélectionné : son contrat est celui décrit dans lib/server/mailer.ts.');
+    console.log('   → aucun appel réseau supplémentaire sans « --email » afin de ne pas imposer un fournisseur particulier.');
   }
 
   if (destinataireEssai) {
@@ -323,7 +382,7 @@ async function verifierEmails() {
       await sendEmail({
         to: destinataireEssai,
         subject: 'DAVAR — essai d’envoi',
-        text: 'Cet essai prouve que le campus peut envoyer un e-mail. Si vous le lisez, le relais fonctionne.',
+        text: `Cet essai vérifie l’envoi par le relais sélectionné (${mode}).`,
       });
       controler('un vrai e-mail d’essai part', true, 'regardez la boîte de réception (et les indésirables)');
     } catch (erreur) {
@@ -333,22 +392,31 @@ async function verifierEmails() {
     console.log('   (aucun envoi réel ici : « npm run recette:services -- --email vous@exemple.com » en déclenche un)');
   }
 }
+/* ------------------------------------------------------------- 5. FedaPay */
 
-/* ------------------------------------------------------------- 5. Chariow */
-
-function verifierChariow() {
-  console.log('\n5. VENTE CHARIOW (PULSE)');
-  for (const nom of ['CHARIOW_PULSE_SECRET', 'CHARIOW_PULSE_ID', 'CHARIOW_API_KEY', 'CHARIOW_STORE_ID'])
+function verifierFedaPay() {
+  console.log('\n5. VENTE FEDAPAY (CHECKOUT + WEBHOOK)');
+  const environnement = (process.env.FEDAPAY_ENVIRONMENT ?? '').trim().toLowerCase();
+  for (const nom of ['FEDAPAY_API_KEY', 'FEDAPAY_PUBLIC_KEY', 'FEDAPAY_WEBHOOK_SECRET'])
     console.log(`   ${etat(nom)}`);
-  const actif = (process.env.CHARIOW_ENABLE_PULSE ?? 'false').trim() === 'true';
-  console.log(`   CHARIOW_ENABLE_PULSE : ${actif ? 'true' : 'false'}`);
-  const toutes = ['CHARIOW_PULSE_SECRET', 'CHARIOW_PULSE_ID', 'CHARIOW_API_KEY', 'CHARIOW_STORE_ID'].every(posee);
-  if (!toutes) console.log('   → en attente : le webhook reste fermé, aucune livraison ne peut être perdue.');
-  if (toutes && !actif)
-    console.log('   → prêt mais FERMÉ, et c’est voulu : la recette sur le compte marchand vient d’abord.');
-  if (actif)
-    console.log('   → OUVERT : chaque livraison reçue est vérifiée par signature puis relue chez le marchand.');
-  console.log('   Aucun appel au marchand n’a été fait par cette recette.');
+  console.log(`   FEDAPAY_ENVIRONMENT : ${environnement || 'ABSENT'}`);
+
+  const secrets = ['FEDAPAY_API_KEY', 'FEDAPAY_PUBLIC_KEY', 'FEDAPAY_WEBHOOK_SECRET'];
+  const toutes = secrets.every(posee);
+  if (!toutes) {
+    console.log('   → en attente : Checkout.js et le webhook restent fermés, aucun accès ne peut être accordé.');
+    return;
+  }
+  controler(
+    'le mode FedaPay est explicite',
+    environnement === 'sandbox' || environnement === 'live',
+    'attendu : sandbox ou live'
+  );
+  if (environnement === 'sandbox' || environnement === 'live') {
+    console.log('   → bindings présents. Aucun paiement n’a été lancé par cette recette.');
+    console.log('   → prochaine preuve : transaction sandbox, webhook signé, relecture serveur et rejeu idempotent.');
+    console.log('   → l’activation finale reste le réglage « paiement.fedapay.actif » de la Direction.');
+  }
 }
 
 /* ----------------------------------------- 6. assistants et dictée vocale */
@@ -497,7 +565,7 @@ verifierClesInternes();
 await verifierBase();
 await verifierStockage();
 await verifierEmails();
-verifierChariow();
+verifierFedaPay();
 await verifierAssistants();
 
 console.log(

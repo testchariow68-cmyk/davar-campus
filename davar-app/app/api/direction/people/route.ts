@@ -13,7 +13,7 @@ import {
   retirerAcces,
   type Resultat,
 } from '@/lib/server/direction';
-import { creerInvitation, listerInvitations, revoquerInvitation } from '@/lib/server/invitations';
+import { creerInvitation, listerInvitations, revoquerInvitation, urlInscriptionInvitation } from '@/lib/server/invitations';
 import { annulerTransfert, initierTransfert, transfertEnAttente } from '@/lib/server/transfert';
 
 export const dynamic = 'force-dynamic';
@@ -83,6 +83,9 @@ export async function POST(request: Request) {
 
       case 'inviter': {
         const kind = body?.kind === 'student_grace' ? 'student_grace' : 'staff';
+        const baseUrl = linkOrigin(request);
+        if (!baseUrl)
+          return jsonNoStore({ ok: false, erreur: 'origin_not_configured', message: 'L’adresse publique du campus n’est pas configurée.' }, 503);
         const invitation = await creerInvitation(
           db,
           {
@@ -92,7 +95,7 @@ export async function POST(request: Request) {
             trainingId: typeof body?.formation === 'string' && body.formation ? body.formation : null,
             message: String(body?.message ?? ''),
             createur: reel.id,
-            baseUrl: linkOrigin(request),
+            baseUrl,
           }
         );
         if (!invitation.ok) {
@@ -116,9 +119,7 @@ export async function POST(request: Request) {
           invitation: invitation.invitation,
           // Le lien est montré au propriétaire : il peut le transmettre lui-même
           // si l'envoi d'e-mails n'est pas encore branché.
-          lien: linkOrigin(request)
-            ? `${linkOrigin(request)!.replace(/\/$/, '')}/inscription`
-            : null,
+          lien: urlInscriptionInvitation(baseUrl, invitation.token),
           invitations: await listerInvitations(db),
         });
       }

@@ -19,10 +19,14 @@ if (target !== 'staging' && target !== 'production')
 
 const production = target === 'production';
 
-/** Relais d'e-mail : `apps_script` (choix du propriétaire) ou `brevo`. */
-const mailerKind = (process.env.DAVAR_MAILER ?? 'apps_script').trim();
-if (mailerKind !== 'brevo' && mailerKind !== 'apps_script')
-  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (valeurs admises : apps_script, brevo)`);
+/**
+ * Apps Script est le relais actuellement branché et le choix par défaut.
+ * `http` réserve la même interface à une future migration vers un relais
+ * open source, gratuit ou payant, sans modifier les routes d’envoi.
+ */
+const mailerKind = ((process.env.DAVAR_MAILER ?? 'apps_script').trim() || 'apps_script');
+if (mailerKind !== 'apps_script' && mailerKind !== 'http')
+  throw new Error(`DAVAR_MAILER inconnu : « ${mailerKind} » (valeurs admises : apps_script, http)`);
 
 const STAGING_HOST = 'davar-campus-staging-davar-academie.aws-eu-west-1.turso.io';
 const productionHost = (process.env.DAVAR_PRODUCTION_DB_HOST ?? '').trim();
@@ -38,7 +42,7 @@ const STAGING_ORIGIN = 'https://davar-campus-next-staging-2026.davaracademie.wor
 const publicOrigin = (process.env.DAVAR_PUBLIC_ORIGIN ?? '').trim();
 if (production && !/^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(publicOrigin))
   throw new Error(
-    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev).'
+    'DAVAR_PUBLIC_ORIGIN requise pour la production, au format https://hote (ex. https://campus-davar.<votre-sous-domaine>.workers.dev).'
   );
 
 if (target === 'production') {
@@ -55,7 +59,7 @@ if (target === 'production') {
 export default defineConfig({
   worker: defineWorker({
     // Un Worker DISTINCT par environnement : la production ne peut pas écraser la recette.
-    name: production ? 'davar-campus-production-2026' : 'davar-campus-next-staging-2026',
+    name: production ? 'campus-davar' : 'davar-campus-next-staging-2026',
     // Notre entrée : elle reprend le gestionnaire du cadre et y ajoute
     // `scheduled`, la fonction que Cloudflare appelle seule à l'heure dite.
     entrypoint: 'worker/entree.ts',
@@ -75,6 +79,11 @@ export default defineConfig({
       // Valeur non secrète et vérifiable : elle conditionne les refus de sécurité
       // (inscription sans e-mail, hôte Turso attendu, cookies sécurisés).
       APP_ENV: bindings.text(production ? 'production' : 'staging'),
+      // Même la limite edge non secrète doit être une liaison explicite : sinon
+      // le Worker retomberait silencieusement sur une valeur différente du code.
+      EDGE_SENSITIVE_REQUESTS_PER_MINUTE: bindings.text(
+        (process.env.DAVAR_EDGE_SENSITIVE_REQUESTS_PER_MINUTE ?? '60').trim() || '60'
+      ),
       TURSO_EXPECTED_HOST: bindings.text(production ? productionHost : STAGING_HOST),
       // Dérivation côté client : le navigateur paie le coût CPU (PBKDF2 600 000
       // itérations) et le Worker ne fait qu'une vérification bon marché (~2,6 ms),
@@ -91,6 +100,21 @@ export default defineConfig({
       APP_DIAGNOSTIC_TOKEN: bindings.secret(),
       // Origine publique : indispensable aux liens envoyés par e-mail.
       APP_PUBLIC_ORIGIN: bindings.text(production ? publicOrigin : STAGING_ORIGIN),
+      // Protection anti-robot des entrées sensibles. En staging/production,
+      // l'absence de ces deux clés ferme l'authentification plutôt que de la
+      // laisser ouverte sans le contrôle retenu.
+      TURNSTILE_REQUIRED: bindings.text('true'),
+      TURNSTILE_SITE_KEY: bindings.text((process.env.DAVAR_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? '').trim()),
+      TURNSTILE_SECRET_KEY: bindings.secret(),
+      TURNSTILE_ALLOWED_HOSTNAMES: bindings.text((process.env.DAVAR_TURNSTILE_ALLOWED_HOSTNAMES ?? process.env.TURNSTILE_ALLOWED_HOSTNAMES ?? '').trim()),
+      SECURITY_EVENT_PEPPER: bindings.secret(),
+      // FedaPay : l'API et le secret de signature restent dans les bindings
+      // Cloudflare. Le mode et la clé publique ne sont pas des valeurs du dépôt.
+      // La voie reste fermée tant que le réglage Direction n'est pas activé.
+      FEDAPAY_ENVIRONMENT: bindings.text((process.env.DAVAR_FEDAPAY_ENVIRONMENT ?? 'sandbox').trim() || 'sandbox'),
+      FEDAPAY_API_KEY: bindings.secret(),
+      FEDAPAY_PUBLIC_KEY: bindings.secret(),
+      FEDAPAY_WEBHOOK_SECRET: bindings.secret(),
       // Coût de la vérification serveur, rendu explicite (défaut du code : 10 000).
       AUTH_VERIFIER_ITERATIONS: bindings.text('10000'),
       // Chariow : identifiants du Pulse et de la boutique. Sans eux, le webhook
@@ -105,12 +129,14 @@ export default defineConfig({
       CHARIOW_ENABLE_PULSE: bindings.text('false'),
       CHARIOW_PULSE_SECRET: bindings.secret(),
       CHARIOW_API_KEY: bindings.secret(),
-      // Relais d'e-mail par Google Apps Script : le script prêt à coller est
-      // dans apps-script/RelaisE-mail.gs. Sans ces deux valeurs, l'inscription
-      // est refusée (503) — volontairement, plutôt que de créer un compte dont
-      // l'adresse ne peut pas être confirmée.
+      // Relais d'e-mail actuellement actif : Google Apps Script. Le script prêt
+      // à coller est dans apps-script/RelaisE-mail.gs. Une migration future peut
+      // choisir DAVAR_MAILER=http et fournir un adaptateur HTTPS à ces deux
+      // bindings génériques, sans changer les routes d’authentification.
       MAIL_APPS_SCRIPT_URL: bindings.secret(),
       MAIL_APPS_SCRIPT_TOKEN: bindings.secret(),
+      MAILER_HTTP_URL: bindings.secret(),
+      MAILER_HTTP_TOKEN: bindings.secret(),
       // Assistant virtuel : les clés des moteurs gratuits. Elles vivent ICI, côté
       // serveur, et ne sont JAMAIS exposées au navigateur — une clé lisible depuis
       // une page serait copiable par n'importe quel étudiant. Une seule clé suffit
@@ -137,6 +163,16 @@ export default defineConfig({
       // Moteur personnalisé : n'est utilisé que si les deux sont posés.
       ASSISTANT_CUSTOM_URL: bindings.secret(),
       ASSISTANT_CUSTOM_KEY: bindings.secret(),
+      // Symboles des badges ajoutés : Gemini et Qwen restent des options côté
+      // serveur. Seules les clés sont secrètes ; les modèles, l'URL et l'ordre
+      // préféré sont des réglages explicites, déclarés pour qu'un Worker ne les
+      // perde pas silencieusement. Aucune de ces valeurs ne part dans le bundle.
+      GEMINI_BADGE_API_KEY: bindings.secret(),
+      GEMINI_BADGE_MODEL: bindings.text((process.env.GEMINI_BADGE_MODEL ?? 'gemini-2.5-flash').trim() || 'gemini-2.5-flash'),
+      QWEN_API_KEY: bindings.secret(),
+      QWEN_API_URL: bindings.text((process.env.QWEN_API_URL ?? 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions').trim()),
+      QWEN_BADGE_MODEL: bindings.text((process.env.QWEN_BADGE_MODEL ?? 'qwen-plus').trim() || 'qwen-plus'),
+      BADGE_SYMBOL_PROVIDER: bindings.text((process.env.BADGE_SYMBOL_PROVIDER ?? 'auto').trim() || 'auto'),
       // Stockage des fichiers (livres, audios, documents) : Cloudflare R2, dans le
       // palier gratuit (10 Go). Ces quatre valeurs sont saisies dans le tableau de
       // bord, jamais ici. Tant qu'elles manquent, l'application DIT que le fichier

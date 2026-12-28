@@ -1,13 +1,15 @@
 /**
  * VENTES — les achats réellement encaissés, et la chaîne qui leur donne un accès.
  *
- * Le prototype disait la règle : « paiement confirmé → webhook → compte identifié
- * → formation attribuée ». C'est exactement ce que rejoue cet écran, sur les
- * données du campus :
+ * Le prototype disait la règle : « paiement confirmé → preuve serveur → compte
+ * identifié → formation attribuée ». C'est exactement ce que rejoue cet écran,
+ * sur les données du campus :
  *
- *   - la vente vient de Chariow (achat hors app — décision du propriétaire) ;
- *   - le webhook signé crée le reçu dans `verified_purchases` et sa livraison
- *     dans `pulse_deliveries` ;
+ *   - la vente active vient de FedaPay (Checkout.js + webhook signé) ;
+ *   - la relecture serveur crée le reçu dans `verified_purchases` et l'événement
+ *     dans `payment_events` ;
+ *   - les anciennes livraisons Chariow restent lisibles pour l'historique, mais
+ *     ne sont pas nécessaires aux nouvelles ventes ;
  *   - le compte est identifié par l'adresse d'achat, et seulement s'il est
  *     confirmé ;
  *   - la formation s'ajoute alors toute seule, une seule fois.
@@ -44,6 +46,8 @@ export function formaterMontant(valeurTexte: string, devise: string): string {
 
 export type LigneVente = {
   saleId: string;
+  /** FedaPay est la voie active ; Chariow reste seulement un fournisseur historique. */
+  fournisseur: 'fedapay' | 'chariow' | 'historique';
   acheteur: string;
   /** Le nom du compte quand il existe, sinon null. */
   etudiant: string | null;
@@ -86,10 +90,15 @@ export async function analyseVentes(db: Db, maintenant = Date.now()): Promise<An
     `SELECT p.sale_id, p.buyer_email_normalized, p.amount_value_text, p.currency, p.verified_at_ms,
             t.title AS formation,
             u.id AS user_id, u.display_name, u.email_verified_at_ms,
-            (SELECT MAX(d.received_at_ms) FROM pulse_deliveries d WHERE d.sale_id = p.sale_id) AS webhook_ms,
+            i.provider AS payment_provider,
+            (SELECT MAX(pe.received_at_ms)
+               FROM payment_events pe
+              WHERE pe.intent_id = p.sale_id AND pe.provider = 'fedapay') AS fedapay_event_ms,
+            (SELECT MAX(d.received_at_ms) FROM pulse_deliveries d WHERE d.sale_id = p.sale_id) AS chariow_event_ms,
             (SELECT MAX(e.acquired_at_ms) FROM enrollments e WHERE e.sale_id = p.sale_id) AS attribuee_ms
      FROM verified_purchases p
      JOIN trainings t ON t.id = p.training_id
+     LEFT JOIN payment_intents i ON i.id = p.sale_id
      LEFT JOIN users u ON u.email_normalized = p.buyer_email_normalized
      WHERE u.id IS NULL OR u.is_test = 0
      ORDER BY p.verified_at_ms DESC LIMIT 300`
@@ -98,8 +107,17 @@ export async function analyseVentes(db: Db, maintenant = Date.now()): Promise<An
   const lignes: LigneVente[] = resultat.rows.map((ligne) => {
     const montantTexte = texte(ligne.amount_value_text, '—');
     const devise = texte(ligne.currency, '');
+    const fournisseurBrut = texte(ligne.payment_provider, '');
+    const fournisseur: LigneVente['fournisseur'] = fournisseurBrut === 'fedapay'
+      ? 'fedapay'
+      : ligne.chariow_event_ms != null
+        ? 'chariow'
+        : 'historique';
+    const preuveFedaPay = instant(ligne.fedapay_event_ms);
+    const preuveChariow = instant(ligne.chariow_event_ms);
     return {
       saleId: texte(ligne.sale_id),
+      fournisseur,
       acheteur: texte(ligne.buyer_email_normalized, '—'),
       etudiant: texte(ligne.display_name) || null,
       compteIdentifie: ligne.user_id != null,
@@ -109,7 +127,9 @@ export async function analyseVentes(db: Db, maintenant = Date.now()): Promise<An
       devise,
       montantAffiche: formaterMontant(montantTexte, devise),
       verifieMs: entier(ligne.verified_at_ms),
-      webhookMs: instant(ligne.webhook_ms),
+      // Nom historique conservé dans le type public ; la valeur signifie
+      // désormais « preuve serveur reçue », FedaPay en priorité.
+      webhookMs: preuveFedaPay ?? preuveChariow,
       attribueeMs: instant(ligne.attribuee_ms),
     };
   });

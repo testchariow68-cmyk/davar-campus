@@ -204,8 +204,9 @@ APPLIQUER DAVAR PRODUCTION
 > (c'est une base de recette, jamais la production) ou si l'URL ne commence pas
 > par `libsql://`. S'il refuse, c'est une protection qui fonctionne.
 
-> **Vous ne créez aucune table à la main** : les 16 migrations le font, dans
-> l'ordre, et chacune est vérifiée.
+> **Vous ne créez aucune table à la main** : le manifeste contrôlé porte les 39
+> migrations dans l'ordre, y compris les reçus historiques v36/v37, la v38
+> descriptive et la v39 d’appairage QR ; chacune est vérifiée avant toute écriture.
 
 ---
 
@@ -223,7 +224,7 @@ Puis il construit « à blanc » (rien n'est envoyé), vous montre le résultat,
 publie réellement.
 
 > **Le seul critère de réussite :** la ligne
-> `campus publie : https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev`
+> `campus publie : https://campus-davar.<votre-sous-domaine>.workers.dev`
 >
 > → **notez cette adresse dans votre fiche.** C'est l'adresse de votre campus.
 >
@@ -405,7 +406,7 @@ Une copie de secours horodatée de votre `.env.local` est faite à chaque fois.
 | Requêtes (Workers) | 100 000 / jour | Workers Paid 5 $/mois |
 | Base Turso | 9 Go, 500 bases | plan payant Turso |
 | Stockage R2 | 10 Go | 0,015 $/Go/mois |
-| E-mails (Apps Script) | ~100 / jour | relais payant |
+| E-mails (Apps Script actuellement) | quota du relais actif | relais HTTPS open source, gratuit ou payant après migration recettée |
 | Assistant (Groq + Gemini) | 1 000 + 1 500 questions / jour | les moteurs se relaient, puis palier payant |
 | Dictée vocale | 2 000 transcriptions / jour | repli automatique sur l'appareil de l'étudiant |
 

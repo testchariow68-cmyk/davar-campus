@@ -50,13 +50,14 @@ export function FormationInfos({ formation }: { formation: Formation }) {
           <input id="i-prix" className="inp" inputMode="numeric" value={prixCfa} onChange={(e) => setPrixCfa(e.target.value.replace(/[^0-9]/g, ''))} />
         </div>
         <div className="field">
-          <label htmlFor="i-produit">Identifiant produit Chariow</label>
-          <input id="i-produit" className="inp" value={chariowProductId} onChange={(e) => setChariowProductId(e.target.value)} />
+          <label htmlFor="i-produit">Identifiant Chariow historique</label>
+          <input id="i-produit" className="inp" value={chariowProductId} onChange={(e) => setChariowProductId(e.target.value)} placeholder="facultatif" />
         </div>
       </div>
       <div className="field">
-        <label htmlFor="i-url">Lien de paiement</label>
-        <input id="i-url" className="inp" value={buyUrl} onChange={(e) => setBuyUrl(e.target.value)} />
+        <label htmlFor="i-url">Lien externe historique (facultatif)</label>
+        <input id="i-url" className="inp" value={buyUrl} onChange={(e) => setBuyUrl(e.target.value)} placeholder="FedaPay utilise /achat/<identifiant>" />
+        <div className="hint">Le checkout actif est la page DAVAR /achat/{formation.id}. Aucun lien Chariow n&apos;est requis.</div>
       </div>
 
       <div className="eyebrow mt16 mb8">Ce que la carte du catalogue affiche</div>

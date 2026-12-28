@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { ConversationsSupervision } from '@/components/direction/ConversationsSupervision';
 import { sessionSection } from '@/lib/server/direction-access';
 import { compterEnAttente, toutesConversations } from '@/lib/server/echanges';
+import { lireRoles } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conversations — Direction' };
@@ -11,8 +12,16 @@ export default async function ConversationsPage() {
   const proprietaire = await sessionSection('conversations');
   if (!proprietaire) redirect('/direction');
 
+  const roles = proprietaire.reel.role === 'staff' ? await lireRoles(proprietaire.db, proprietaire.reel.id) : [];
+  const support = roles.includes('support');
+  const supportUniquement = support && roles.length === 1;
   const [fils, attente] = await Promise.all([
-    toutesConversations(proprietaire.db, { limite: 80 }),
+    toutesConversations(proprietaire.db, {
+      limite: 80,
+      supportStaffId: support ? proprietaire.reel.id : undefined,
+      supportUniquement,
+      exclureSupport: proprietaire.reel.role === 'staff' && !support && !roles.includes('manager'),
+    }),
     compterEnAttente(proprietaire.db),
   ]);
 
@@ -22,8 +31,8 @@ export default async function ConversationsPage() {
         <div>
           <h1 style={{ fontSize: 19 }}>Conversations</h1>
           <p>
-            L’assistant répond en premier niveau. Vous pouvez valider, corriger ou répondre à sa place —
-            et l’étudiant est notifié immédiatement.
+            Les discussions directes du support arrivent ici en temps réel. L’assistant répond en premier niveau ;
+            vous pouvez aussi valider, corriger ou répondre à sa place — l’étudiant est notifié immédiatement.
           </p>
         </div>
       </div>
@@ -51,6 +60,8 @@ export default async function ConversationsPage() {
           mode: fil.mode,
           resolue: fil.resolue,
           iaValidee: fil.iaValidee,
+          supportStaffId: fil.supportStaffId,
+          supportStaffNom: fil.supportStaffNom,
           dernierMessage: fil.dernierMessage,
           nbMessages: fil.nbMessages,
           atMs: fil.updatedAtMs,

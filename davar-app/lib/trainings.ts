@@ -2,20 +2,17 @@
  * Catalogue de référence : il est importé dans la table `trainings` de Turso
  * (voir `scripts/production-ops.mjs catalog`), qui reste la source de vérité.
  *
- * Décision du propriétaire (6 octobre 2026) : une seule formation est ouverte à
- * la vente — « Devenir un excellent orateur », dont le lien de checkout Chariow
- * existe déjà. Les trois autres ont été retirées du catalogue faute de lien
- * d'achat : une formation visible mais non achetable serait un mensonge.
+ * Décision du propriétaire (6 octobre 2026) : les formations publiées sont
+ * vendues par la page DAVAR `/achat/<identifiant>`, avec FedaPay comme voie
+ * active. Le prix, la devise et l'identifiant de formation sont relus côté
+ * serveur ; la page externe n'a besoin d'aucun secret.
  *
- * PRIX (propriétaire, 6 octobre 2026) : 39 900 FCFA. Ce prix sert à VOS DOSSIERS
- * et à votre page de vente — il n'est JAMAIS affiché dans l'application : la
- * personne achète sur votre page, puis entre ici avec son adresse d'achat.
+ * Les champs Chariow ci-dessous restent uniquement pour relire l'historique et
+ * migrer d'anciennes ventes. Chariow n'est pas requis pour publier une nouvelle
+ * formation et aucun chemin de paiement actif ne dépend de lui.
  *
- * LIEN D'ACHAT VÉRIFIÉ : le propriétaire a confirmé le 6 octobre 2026 que
- * `https://d-ueo.mychariow.co/prd_6wx1czzp/checkout` est bien le bon lien de
- * checkout de cette formation, et que `prd_6wx1czzp` est bien le produit qui lui
- * correspondra dans Chariow. Ne pas modifier l'un sans l'autre : c'est cet
- * identifiant `prd_` qui rattachera automatiquement une vente à la formation.
+ * PRIX (propriétaire, 6 octobre 2026) : 39 900 FCFA. La page publique DAVAR
+ * affiche le prix relu par le serveur ; le navigateur ne peut pas le choisir.
  */
 export interface Training {
   id: string;
@@ -28,7 +25,8 @@ export interface Training {
   hours: number;
   price: number; // FCFA net
   level: string;
-  chariowUrl?: string; // lien de checkout Chariow de la formation
+  /** Ancien lien Chariow, conservé pour les reprises historiques uniquement. */
+  chariowUrl?: string;
 }
 
 export const TRAININGS: Training[] = [
@@ -47,7 +45,7 @@ export const TRAININGS: Training[] = [
   },
 ];
 
-/** Coaching personnel — réservation via Chariow (lien modifiable côté admin en Phase 1). */
+/** Coaching personnel — réservation externe séparée des ventes FedaPay de formations. */
 export const COACHING_BOOKING_URL = "https://d-ueo.mychariow.co/prd_ma8xximn/booking";
 
 /** Intégrations Google Apps Script (modifiables dans le dashboard admin). */
@@ -57,7 +55,3 @@ export const APPS_SCRIPT = {
   certUrl:
     "https://script.google.com/macros/s/AKfycbyQ3KuAXQHjPliEMCWjq_seH1enje5G3Jv1P2Y3wUVLSwhTvLhH1RslpZGqwRYigfBX/exec",
 };
-
-// CinetPay conservé en secours uniquement (l'utilisateur n'a pas de registre de commerce).
-export const AGG_RATE = { af: 0.025, int: 0.035 }; // taux indicatifs CinetPay
-export const XOF_PER_EUR = 655.957; // parité fixe

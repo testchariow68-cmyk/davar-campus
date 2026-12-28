@@ -38,7 +38,7 @@ test('la santé technique ne dit « relié » que pour ce qui l’est', async ()
 
   const base = etat.services.find((service) => service.cle === 'base');
   assert.equal(base.etat, 'relie', 'la base répond, elle est reliée');
-  assert.match(base.detail, /58 tables/, 'les migrations ont laissé leurs 58 tables (028 ajoute l’activité des ressources multimédias)');
+  assert.match(base.detail, /66 tables/, 'les migrations ont laissé leurs 66 tables (039 ajoute l’appairage QR)');
 
   const stockage = etat.services.find((service) => service.cle === 'stockage');
   assert.equal(stockage.etat, 'en_attente', 'sans clés R2, le stockage est annoncé en attente');
@@ -54,6 +54,32 @@ test('la santé technique ne dit « relié » que pour ce qui l’est', async ()
   assert.ok(etat.quotas.length >= 4);
   assert.ok(etat.quotas.every((quota) => quota.limit > 0 && quota.verdict));
   await db.close();
+});
+
+test('la santé nomme le fournisseur e-mail sélectionné sans exposer sa configuration', async () => {
+  const db = await baseVide();
+  const avant = {
+    MAILER_KIND: process.env.MAILER_KIND,
+    MAILER_HTTP_URL: process.env.MAILER_HTTP_URL,
+    MAILER_HTTP_TOKEN: process.env.MAILER_HTTP_TOKEN,
+  };
+  process.env.MAILER_KIND = 'http';
+  process.env.MAILER_HTTP_URL = 'https://adaptateur.example/send';
+  process.env.MAILER_HTTP_TOKEN = 'jeton-http-assez-long';
+  try {
+    const etat = await santeTechnique(db, MAINTENANT);
+    const email = etat.services.find((service) => service.cle === 'email');
+    assert.equal(email.nom, 'E-mails (relais HTTPS sélectionné)');
+    assert.equal(email.etat, 'relie');
+    assert.match(email.detail, /relais HTTPS sélectionné/);
+    assert.doesNotMatch(JSON.stringify(email), /jeton-http|adaptateur\.example/);
+  } finally {
+    for (const cle of ['MAILER_KIND', 'MAILER_HTTP_URL', 'MAILER_HTTP_TOKEN']) {
+      if (avant[cle] === undefined) delete process.env[cle];
+      else process.env[cle] = avant[cle];
+    }
+    await db.close();
+  }
 });
 
 test('« qui répond » suit la chaîne : le premier au clair, puis le suivant si le quota tombe', async () => {

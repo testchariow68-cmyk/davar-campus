@@ -23,15 +23,37 @@ export function octetsVersBase64url(octets: ArrayBuffer | Uint8Array): string {
   return btoa(binaire).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Le nom de l'appareil, tel que le prototype l'annonce à la personne. */
+/**
+ * Nom lisible du contexte de navigation. Ce n'est ni un identifiant matériel
+ * ni une preuve de sécurité : le User-Agent peut être réduit, modifié ou
+ * identique sur plusieurs machines.
+ */
 export function nomAppareil(): string {
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad (iOS)';
-  if (/Android/i.test(ua)) return /Tablet|SM-T|GT-P/i.test(ua) ? 'tablette Android' : 'téléphone Android';
-  if (/Windows/i.test(ua)) return 'PC Windows';
-  if (/Mac OS X|Macintosh/i.test(ua)) return 'Mac (Apple)';
-  if (/Linux/i.test(ua)) return 'machine Linux';
-  return 'cet appareil';
+  const navigateur = /Edg\//i.test(ua)
+    ? 'Edge'
+    : /SamsungBrowser/i.test(ua)
+      ? 'Samsung Internet'
+      : /Firefox\//i.test(ua)
+        ? 'Firefox'
+        : /CriOS\//i.test(ua) || /Chrome\//i.test(ua)
+          ? 'Chrome'
+          : /Safari\//i.test(ua)
+            ? 'Safari'
+            : 'Navigateur';
+
+  if (/iPhone/i.test(ua)) return `${navigateur} sur iPhone`;
+  if (/iPad/i.test(ua)) return `${navigateur} sur iPad`;
+  if (/iPod/i.test(ua)) return `${navigateur} sur iPod`;
+  if (/Android/i.test(ua)) {
+    const modele = ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build[\/]?[^)]*)?[;)]/i)?.[1]?.trim();
+    const type = /Tablet|SM-T|GT-P/i.test(ua) ? 'tablette Android' : 'téléphone Android';
+    return `${navigateur} sur ${modele && modele.length <= 40 ? modele : type}`;
+  }
+  if (/Windows/i.test(ua)) return `${navigateur} sur Windows`;
+  if (/Mac OS X|Macintosh/i.test(ua)) return `${navigateur} sur macOS`;
+  if (/Linux/i.test(ua)) return `${navigateur} sur Linux`;
+  return `${navigateur} sur cet appareil`;
 }
 
 export type Capacite = { api: boolean; authentifie: boolean };

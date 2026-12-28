@@ -59,7 +59,7 @@ envoyez pas** : ils se saisissent dans votre terminal et dans le tableau de bord
 Ensuite, créez un **second jeton, lecture-écriture, limité à cette base**, qui servira de secret
 applicatif au Worker. Le jeton de migration, lui, se supprime.
 
-### b) L'envoi des e-mails — votre choix : Google Apps Script
+### b) L'envoi des e-mails — fournisseur actuellement choisi : Google Apps Script
 Sans relais d'e-mail, **l'inscription est refusée en 503** : c'est volontaire, on ne crée pas un
 compte dont on ne peut pas confirmer l'adresse.
 
@@ -77,7 +77,9 @@ compte dont on ne peut pas confirmer l'adresse.
 
 Puis, dans le tableau de bord Cloudflare, en **Secret** :
 `MAIL_APPS_SCRIPT_URL` (l'URL `/exec`) et `MAIL_APPS_SCRIPT_TOKEN` (la valeur de l'étape 3).
-Le `MAILER_KIND` est déjà réglé sur `apps_script` dans la configuration.
+Le `MAILER_KIND` est réglé sur `apps_script` par défaut. Si une migration est décidée plus tard,
+`DAVAR_MAILER=http` sélectionnera un adaptateur HTTPS configuré avec `MAILER_HTTP_URL` et
+`MAILER_HTTP_TOKEN`, après recette du contrat et préparation d’un retour vers Apps Script.
 
 Le script fourni : refuse tout appel sans le bon jeton (comparaison à durée constante), vérifie
 l'adresse du destinataire, applique un **plafond de 250 envois par jour** pour ne jamais faire
@@ -113,12 +115,12 @@ npm test                         # 178 tests — doivent tous passer
 # 2. Déployer le Worker public (Worker DISTINCT de la recette)
 $env:DAVAR_DEPLOY_TARGET = 'production'
 $env:DAVAR_PRODUCTION_DB_HOST = '<hôte exact de votre base de production>'
-$env:DAVAR_PUBLIC_ORIGIN = 'https://davar-campus-production-2026.<votre-sous-domaine>.workers.dev'
+$env:DAVAR_PUBLIC_ORIGIN = 'https://campus-davar.<votre-sous-domaine>.workers.dev'
 npx cf deploy --dry-run          # construit sans rien envoyer
 npx cf deploy                    # publication réelle
 ```
 
-Puis, dans le tableau de bord Cloudflare → Worker `davar-campus-production-2026` →
+Puis, dans le tableau de bord Cloudflare → Worker `campus-davar` →
 **Settings → Variables and Secrets**, à saisir en **Secret** :
 
 | Nom | Contenu | Obligatoire pour |
@@ -129,7 +131,9 @@ Puis, dans le tableau de bord Cloudflare → Worker `davar-campus-production-202
 | `AUTH_VERIFIER_PEPPER` | chaîne aléatoire de 16 caractères minimum | les comptes |
 | `APP_DIAGNOSTIC_TOKEN` | chaîne aléatoire de 32 caractères minimum | le diagnostic |
 | `MAIL_APPS_SCRIPT_URL` | l'URL `/exec` de votre script Google Apps Script (étape 3b) | l'inscription |
-| `MAIL_APPS_SCRIPT_TOKEN` | le secret `DAVAR_MAIL_SECRET` de ce script (**32 caractères minimum** : le script Google refuse en dessous) | l'inscription |
+| `MAIL_APPS_SCRIPT_TOKEN` | le secret `DAVAR_MAIL_SECRET` de ce script (**32 caractères minimum** : le script Google refuse en dessous) | l'inscription avec Apps Script |
+| `MAILER_HTTP_URL` | l'URL HTTPS du relais d’adaptation choisi, uniquement lors d’une migration | l'inscription avec `MAILER_KIND=http` |
+| `MAILER_HTTP_TOKEN` | le jeton Bearer du relais d’adaptation, uniquement lors d’une migration | l'inscription avec `MAILER_KIND=http` |
 | `R2_ACCOUNT_ID` | l'identifiant de compte Cloudflare : **32 caractères hexadécimaux** (ni le nom du compte, ni un jeton d'API) | livres, audios, photos |
 | `R2_ACCESS_KEY_ID` | une **clé d'API S3** R2 (R2 → Manage API Tokens), pas un jeton d'API Cloudflare | livres, audios, photos |
 | `R2_SECRET_ACCESS_KEY` | le secret de cette clé S3 (affiché **une seule fois** à sa création) | livres, audios, photos |
@@ -143,13 +147,14 @@ Puis, dans le tableau de bord Cloudflare → Worker `davar-campus-production-202
 
 **Ne saisissez PAS `MAILER_KIND` ni `APP_PUBLIC_ORIGIN` dans le tableau de bord** : ces deux
 valeurs sont écrites par la configuration au moment du déploiement, à partir de `DAVAR_MAILER` et
-`DAVAR_PUBLIC_ORIGIN` (voir la commande ci-dessus). `MAILER_KIND` vaut `apps_script` par défaut,
-sans rien régler ; `DAVAR_MAILER` n'existe que pour repasser à Brevo un jour, et une valeur
-inconnue fait **échouer la construction** plutôt que d'envoyer un e-mail par un chemin non prévu.
+`DAVAR_PUBLIC_ORIGIN` (voir la commande ci-dessus). `MAILER_KIND` vaut `apps_script` par défaut.
+La configuration accepte actuellement `apps_script` et `http` ; une valeur inconnue fait
+**échouer la construction** plutôt que d’envoyer un e-mail par un chemin non prévu.
 `CHARIOW_ENABLE_PULSE` reste `false` : on l'ouvrira après la recette sur le compte marchand.
 
-`BREVO_API_KEY` et `MAIL_FROM_EMAIL` ne servent **que** si vous repassez à Brevo : avec le relais
-Google Apps Script, laissez-les vides.
+Pour le choix actuel, posez `MAIL_APPS_SCRIPT_URL` et `MAIL_APPS_SCRIPT_TOKEN`. Pour une migration,
+posez à la place `MAILER_HTTP_URL` et `MAILER_HTTP_TOKEN`, vérifiez l’adaptateur HTTPS, puis
+conservez Apps Script comme retour arrière jusqu’à la fin de la recette.
 
 ### Vérifier vos branchements vous-même — `npm run recette:services`
 
@@ -196,6 +201,45 @@ Worker : faites-le avant la recette finale, puis recontrôlez.
 ⚠️ Pour la recette locale, `.env.local` doit contenir `MAILER_KIND=apps_script` en plus des deux
 valeurs du relais : c'est ce qui autorise le script à parler au relais (sans quoi il se tairait,
 comme en développement où l'envoi réel est volontairement éteint).
+
+## 3 bis. Mises à jour sans interruption et PWA
+
+Une publication ne change **pas** l'adresse publique : le Worker de production garde le même nom
+et le même lien. Cloudflare sert la nouvelle version de façon atomique ; les requêtes déjà en cours
+terminent leur réponse et les nouvelles requêtes utilisent la version publiée. Il n'y a donc pas de
+page « maintenance » ni de lien à renvoyer aux étudiants.
+
+Le campus est une **PWA réseau**, pas une application native hors ligne :
+
+- le service worker ne met aucune page ni aucun bundle en cache ;
+- `sw.js` et le manifeste sont envoyés avec `Cache-Control: no-store` ;
+- les bundles applicatifs sont nommés avec un hash de build ;
+- un simple rechargement de la PWA demande le document courant et affiche la nouvelle version.
+
+On ne force jamais un rechargement automatique pendant un cours, une saisie ou un paiement. Après
+la publication, demandez seulement aux utilisateurs de recharger quand ils terminent leur action en
+cours.
+
+### Sessions pendant une publication
+
+Par défaut, une mise à jour ne supprime **aucune** session : les cookies restent valides et la table
+Turso est persistante. Pour cette publication, une réinitialisation globale a été prévue séparément,
+mais elle doit être lancée explicitement, après le déploiement, depuis une machine connectée à la
+base de production :
+
+```powershell
+$env:DAVAR_OPS_TARGET = 'production'
+$env:TURSO_DATABASE_URL = 'libsql://<hote-production>.turso.io'
+$env:TURSO_AUTH_TOKEN = '<jeton-limite-a-la-base>'
+$env:TURSO_EXPECTED_HOST = '<hote-production>.turso.io'
+node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS
+node --experimental-strip-types scripts/production-ops.mjs reset-sessions --confirm RESET_SESSIONS --apply
+```
+
+La première commande est un aperçu et vérifie le nombre avant l’écriture ; seule la seconde supprime
+les empreintes de session puis vérifie que le nombre restant est bien zéro. Elle ne supprime ni compte,
+ni achat, ni progression, ni préférence. Tous les navigateurs devront simplement se reconnecter. Les
+valeurs ci-dessus restent sur votre machine et ne doivent pas être envoyées dans le chat.
 
 ## 3 ter. La page de vente Chariow, telle qu'elle répond (vérifiée le 6 octobre 2026)
 

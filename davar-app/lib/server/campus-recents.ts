@@ -40,17 +40,17 @@ export async function modulesConsultes(db: Db, userId: string, limite = 3): Prom
 }
 
 /**
- * L’emoji de salutation suit le même découpage horaire que le texte : nuit,
- * matin, après-midi puis soirée. La valeur reste un vrai emoji pour les
- * appareils qui le dessinent nativement ; `Emoji` lui associe un visuel local
- * quand la police emoji du navigateur n’est pas disponible.
+ * L’emoji de salutation suit les plages du prototype : nuit profonde avant
+ * l’aube et après 23 h, main métissée le matin, ciel clair l’après-midi,
+ * puis lune souriante en début de nuit. La valeur métier reste un vrai emoji ;
+ * `Emoji` lui associe un visuel local quand la police du navigateur varie.
  */
 export function emojiSalutation(maintenantMs = Date.now()): string {
   const heure = new Date(maintenantMs).getHours();
-  if (heure < 5) return '🌙';
-  if (heure < 12) return '☀️';
+  if (heure < 5 || heure >= 23) return '🌚';
+  if (heure < 12) return '👋🏽';
   if (heure < 18) return '🌤️';
-  return '🌇';
+  return '🌛';
 }
 
 /** « il y a 3 jours », comme le prototype — sans dépendance externe. */

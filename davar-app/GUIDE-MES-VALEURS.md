@@ -98,18 +98,21 @@ présente : il ne fait que compléter ce qui manque.)
 
 ---
 
-## 0 bis. Les cinq noms qui ne se trouvent dans AUCUN tableau de bord
+## 0 bis. Les noms qui ne se trouvent pas tous dans un tableau de bord
 
-Si vous cherchez ces cinq-là sans les trouver, c'est normal : **quatre ne se
-copient nulle part, il faut les fabriquer.** Voici d'où vient chacun.
+Si vous cherchez ces valeurs sans les trouver, c'est normal : certaines se
+fabriquent, et le fournisseur d’e-mail actif est sélectionné par configuration.
+Voici d'où vient chacun.
 
 | Nom | D'où il vient, exactement | Où il va |
 |---|---|---|
 | `AUTH_PARAMS_SECRET` | **Fabriqué** par `npm run env:local` (64 caractères). C'est le sel qui rend une adresse inconnue indiscernable d'une adresse connue. Minimum 32 caractères. | `.env.local`, puis Cloudflare en **Secret** |
 | `AUTH_VERIFIER_PEPPER` | **Fabriqué** par `npm run env:local`. Sans lui, une fuite de la base seule suffirait à retrouver les mots de passe : il les protège. Minimum 16 caractères. | `.env.local`, puis Cloudflare en **Secret** |
 | `APP_DIAGNOSTIC_TOKEN` | **Fabriqué** par `npm run env:local`. Il ouvre les deux adresses de diagnostic (`/api/internal/…`). Minimum 32 caractères. | `.env.local`, puis Cloudflare en **Secret** |
-| `MAILER_KIND` | **Ce n'est pas un secret, et on ne le cherche nulle part** : c'est le mot **`apps_script`**. `npm run env:local` l'écrit pour vous dans `.env.local` ; à la publication, **le déploiement l'écrit lui-même dans Cloudflare** — vous ne le saisissez jamais. | `.env.local` (automatique) |
-| `MAIL_APPS_SCRIPT_TOKEN` | **Le seul des cinq à aller chercher** : c'est votre propriété `DAVAR_MAIL_SECRET` dans Apps Script — voir §2 ci-dessous. **Minimum 32 caractères** : le script Google refuse en dessous (erreur 500). | `.env.local`, puis Cloudflare en **Secret** |
+| `MAILER_KIND` | **Ce n'est pas un secret, et on ne le cherche nulle part** : `apps_script` est le choix actuellement branché. `npm run env:local` l'écrit pour vous ; une migration recettée peut sélectionner `http`. | `.env.local` (automatique) |
+| `MAIL_APPS_SCRIPT_TOKEN` | La propriété `DAVAR_MAIL_SECRET` dans Apps Script — voir §2 ci-dessous. **Minimum 32 caractères** : le script Google refuse en dessous (erreur 500). | `.env.local`, puis Cloudflare en **Secret** |
+| `MAILER_HTTP_URL` *(migration)* | URL HTTPS du relais d’adaptation choisi, seulement si `MAILER_KIND=http`. | `.env.local`, puis Cloudflare en **Secret** |
+| `MAILER_HTTP_TOKEN` *(migration)* | Jeton Bearer du relais d’adaptation, seulement si `MAILER_KIND=http`. | `.env.local`, puis Cloudflare en **Secret** |
 
 > **Si votre script n'a pas encore de propriété `DAVAR_MAIL_SECRET`** : dans
 > l'éditeur Apps Script, **⚙️ Paramètres du projet** → tout en bas **« Propriétés
@@ -164,9 +167,12 @@ exemple : mon-campus-davar-42.aws-eu-west-1.turso.io
 
 ---
 
-## 2. Google Apps Script — les e-mails (2 valeurs)
+## 2. Google Apps Script — le fournisseur actuellement actif (2 valeurs)
 
-Vous avez déjà le script. Il reste à retrouver ses deux valeurs.
+Vous avez déjà le script. Il reste à retrouver ses deux valeurs. Si vous migrez
+plus tard vers un fournisseur open source, gratuit ou payant, son relais
+HTTPS d’adaptation remplacera ces deux valeurs sans modifier les modèles ni les
+jetons de récupération.
 
 **Où** : <https://script.google.com> avec **le compte Google de l'académie**
 (`davaracademie@gmail.com` si c'est lui qui porte le script) → ouvrez votre projet
@@ -183,6 +189,22 @@ refuse tout :
 - **Déployer → Gérer les déploiements → ✏️ (modifier)** → *« Exécuter en tant que »* :
   **Moi** ; *« Qui a accès »* : **Tout le monde**. Puis **Déployer**.
 - L'URL doit finir par **`/exec`** (une URL qui finit par `/dev` ne marche pas).
+
+### Si la recette affiche « GET Apps Script HTTP 400 »
+
+La sonde GET `/exec` est un diagnostic humain, pas le contrat d'envoi. Google peut
+retourner HTTP 400 à cette requête après la redirection de l'application Web alors
+que `doPost` est joignable. La recette exécute ensuite une sonde POST sans envoi :
+le secret correct avec le destinataire volontairement invalide doit répondre
+**« destinataire invalide »**. Si elle affiche **« jeton reconnu — aucun e-mail réel
+n'est parti »**, le relais est utilisable et le GET 400 est documenté comme
+non bloquant. Si le jeton est refusé, republiez le fichier complet
+`apps-script/Relais-E-mail.gs` en version **/exec**, avec « Tout le monde », puis
+recopiez l'URL du déploiement actif. La preuve finale d'envoi reste :
+
+```powershell
+npm run recette:services -- --email vous@exemple.com
+```
 
 ---
 
@@ -277,6 +299,17 @@ Gérer → Créer un jeton de compte ».
 > La recette vous dira nommément si le format de l'identifiant ou du nom de seau
 > ne convient pas — le plus souvent parce qu'un jeton Cloudflare a été copié à la
 > place de la clé S3.
+
+### Si R2 répond HTTP 400 malgré quatre valeurs posées
+
+La recette écrit un petit fichier puis le relit avec une URL AWS Signature V4.
+La signature finale doit être un HMAC de **64 caractères hexadécimaux minuscules** ;
+la version actuelle du code corrige ce point (un encodage base64url provoquait
+HTTP 400). Mettez à jour la copie Windows avant de remplacer les clés : ne recréez
+pas de seau et ne relancez aucune migration pour cette erreur. Si l'échec persiste
+après la mise à jour, vérifiez seulement que le compte, le seau et le couple
+**Access Key ID / Secret Access Key** appartiennent au même seau autorisé en lecture
+et écriture.
 
 ---
 
@@ -438,12 +471,13 @@ Après `npm run env:local`, trois sont **déjà écrites** (fabriquées). Il vou
 | 14 | `CHARIOW_API_KEY` | Chariow | |
 | 15 | `CHARIOW_STORE_ID` | Chariow | |
 | 16 | `GROQ_API_KEY` *(puis `GEMINI_API_KEY`)* | assistant | |
-| — | `MAILER_KIND` | écrit automatiquement = `apps_script` | ✅ (rien à faire) |
+| — | `MAILER_KIND` | écrit automatiquement = `apps_script` actuellement ; `http` lors d’une migration recettée | ✅ (rien à faire) |
+| — | `MAILER_HTTP_URL` / `MAILER_HTTP_TOKEN` | uniquement lors d’une migration vers un relais HTTPS | à configurer alors |
 
 **Longueurs minimales vérifiées par la recette** : `AUTH_PARAMS_SECRET` 32,
 `AUTH_VERIFIER_PEPPER` 16, `APP_DIAGNOSTIC_TOKEN` 32,
 `MAIL_APPS_SCRIPT_TOKEN` **32** (le script Google refuse en dessous, même si
-l'application se contenterait de 16).
+l'application se contenterait de 16) ; le jeton HTTP de migration fait au moins 16 caractères.
 
 **Un nom déjà présent dans le fichier ne doit pas être dupliqué** : modifiez la
 ligne existante (`NOM=votre-valeur`), sans guillemets ni espace autour du `=`.

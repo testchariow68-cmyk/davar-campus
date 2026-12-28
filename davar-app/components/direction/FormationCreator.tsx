@@ -66,15 +66,15 @@ export function FormationCreator() {
           <input id="f-prix" className="inp" inputMode="numeric" value={prixCfa} onChange={(e) => setPrixCfa(e.target.value.replace(/[^0-9]/g, ''))} placeholder="45000" />
         </div>
         <div className="field">
-          <label htmlFor="f-produit">Identifiant du produit Chariow (facultatif)</label>
-          <input id="f-produit" className="inp" value={chariowProductId} onChange={(e) => setChariowProductId(e.target.value)} placeholder="prd_xxxxxxx" />
-          <div className="hint">C&apos;est lui qui rattache automatiquement les achats Chariow à cette formation.</div>
+          <label htmlFor="f-produit">Identifiant Chariow historique (facultatif)</label>
+          <input id="f-produit" className="inp" value={chariowProductId} onChange={(e) => setChariowProductId(e.target.value)} placeholder="facultatif · prd_xxxxxxx" />
+          <div className="hint">FedaPay utilise l&apos;identifiant de la page /achat ; ce champ ne sert qu&apos;à conserver une ancienne vente Chariow.</div>
         </div>
       </div>
       <div className="field">
         <label htmlFor="f-url">Lien de paiement (facultatif)</label>
         <input id="f-url" className="inp" value={buyUrl} onChange={(e) => setBuyUrl(e.target.value)} placeholder="https://…" />
-        <div className="hint">Sans lien, l&apos;étudiant ne verra jamais un bouton « Acheter » qui ne mène nulle part.</div>
+        <div className="hint">Le paiement FedaPay passe par la page publique /achat/<code>identifiant</code>. Ce lien externe reste facultatif et historique.</div>
       </div>
       {bilan && (
         <div className={`banner ${bilan.ok ? 'ok' : 'err'} mb16`} role="status">

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { BadgeSymbole } from '@/components/campus/BadgeSymbole';
 import { RecompensesOutils } from '@/components/direction/RecompensesOutils';
 import { sessionSection } from '@/lib/server/direction-access';
 import { lireReglagesAssiduite } from '@/lib/server/assiduite';
+import { etatGenerationBadge } from '@/lib/server/badge-assets';
 import { catalogueBadges } from '@/lib/server/recompenses';
 import { listerEtudiants } from '@/lib/server/direction';
 
@@ -13,6 +15,7 @@ const CATEGORIES: Array<{ cle: string; titre: string }> = [
   { cle: 'parcours', titre: 'Badges de parcours' },
   { cle: 'accomplissement', titre: 'Badges d’accomplissement' },
   { cle: 'formation', titre: 'Badges de formation' },
+  { cle: 'personnalise', titre: 'Badges ajoutés' },
 ];
 
 /**
@@ -47,13 +50,13 @@ export default async function RecompensesPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head direction-page-head">
         <div>
-          <h1 style={{ fontSize: 19 }}>Récompenses</h1>
+          <div className="eyebrow">Récompenses</div>
+          <h1>Reconnaître un progrès réel</h1>
           <p>
-            Reconnaissance pédagogique et humaine — jamais un jeu. Le catalogue est <b>entièrement préconfiguré</b> :
-            l&apos;application n&apos;invente ni nom, ni icône, ni couleur. L&apos;attribution manuelle reste possible pour
-            une situation exceptionnelle.
+            Les badges et récompenses du prototype restent exactement tels quels. Vous pouvez ajouter une distinction
+            supplémentaire en définissant vous-même son libellé, sa fonction, son moment et ses conditions.
           </p>
         </div>
       </div>
@@ -63,6 +66,7 @@ export default async function RecompensesPage() {
         etudiants={etudiants.map((etudiant) => ({ id: etudiant.id, nom: etudiant.nom }))}
         badges={catalogue.map((badge) => ({ id: badge.id, name: badge.name, cat: badge.cat }))}
         proprietaire={proprietaire}
+        generation={etatGenerationBadge()}
       />
 
       {CATEGORIES.map((categorie) => {
@@ -77,10 +81,30 @@ export default async function RecompensesPage() {
               {badges.map((badge) => {
                 const recus = comptes.get(badge.id) ?? 0;
                 return (
-                  <div key={badge.id} className="card card-pad">
-                    <b>{badge.name}</b>
-                    <div className="xs muted mt4">{badge.description ?? '—'}</div>
+                  <div key={badge.id} className="card card-pad badge-admin-card">
+                    <div className="badge-admin-card-head">
+                      <span className={`badge-admin-symbol${badge.personnalise ? ' is-custom' : ''}`}>
+                        <BadgeSymbole
+                          icon={badge.icon}
+                          assetSvg={badge.personnalise?.assetSvg}
+                          alt={badge.personnalise?.assetAlt ?? badge.name}
+                          taille={28}
+                        />
+                      </span>
+                      <div className="wrap">
+                        <b>{badge.name}</b>
+                        <div className="xs faint">{badge.personnalise ? 'Ajouté par la Direction' : 'Catalogue du prototype'}</div>
+                      </div>
+                    </div>
+                    <div className="xs muted mt8">{badge.description ?? '—'}</div>
                     {badge.shortText && <div className="xs faint mt4">« {badge.shortText} »</div>}
+                    {badge.personnalise && (
+                      <div className="badge-custom-details xs mt8">
+                        <div><b>Moment :</b> {badge.personnalise.moment}</div>
+                        <div><b>Conditions :</b> {badge.personnalise.conditions}</div>
+                        <div><b>Symbole :</b> {badge.personnalise.fournisseur === 'fallback' ? 'généré localement' : `généré avec ${badge.personnalise.fournisseur === 'gemini' ? 'Gemini' : 'Qwen'}`}</div>
+                      </div>
+                    )}
                     <div className="xs mt8">
                       {recus === 0 ? (
                         <span className="dv-tag closed">personne ne l’a encore reçu</span>

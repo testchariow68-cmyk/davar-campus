@@ -223,8 +223,86 @@ const MIGRATIONS = [
     ddl: 2, // dernière ouverture des ressources multimédias et son index
     creates: ['resource_activity'],
   },
+  {
+    version: 29,
+    file: '029_ressources_ordre_etudiant.sqlite.sql',
+    sha256: '6d4191d6c4ec18d2511a1cedab8323e0aec8e4de1303437cf947dded56a1c005',
+    ddl: 2, // ordre personnel des ressources, avec son index par étudiant et catégorie
+    creates: ['resource_user_order'],
+  },
+  {
+    version: 30,
+    file: '030_certificats_annulation.sqlite.sql',
+    sha256: 'fc4346fe19495ef1ff0311b5ba357bd6cafea5681bdbcedbf4e283be773d0e8e',
+    ddl: 1, // colonne additive : annulation explicitement demandée par l’étudiant
+    creates: [],
+  },
+  {
+    version: 31,
+    file: '031_code_secret_annulation.sqlite.sql',
+    sha256: '1442af9dc51f089b28e69ed2860bfd0e0d5e0dbd7a3fa7dc068658e67af48e2d',
+    ddl: 3, // historique empreinté du code précédent, avec deux index de purge/compte
+    creates: ['code_change_rollbacks'],
+  },
+  {
+    version: 32,
+    file: '032_support_affectation.sqlite.sql',
+    sha256: 'b54bf88f6f59270c092de8769f2844596238adea22ac5e2716dc0c9f1572244c',
+    ddl: 3, // deux colonnes d’affectation et l’index de rotation des fils Support
+    creates: [],
+  },
+  {
+    version: 33,
+    file: '033_badges_personnalises.sqlite.sql',
+    sha256: 'e3476b6307c96d4e3b56866cbdc9bd0ed35816c752971b740165dd4bfdbbddd7',
+    ddl: 2, // catalogue séparé des badges ajoutés et index de lecture chronologique
+    creates: ['badge_custom_defs'],
+  },
+  {
+    version: 34,
+    file: '034_securite_defense.sqlite.sql',
+    sha256: '9e80ef0ee4974143d68a93aec614949f1b2f97a63948c17b527b355aa25949cd',
+    ddl: 3, // journal de défense chaîné + deux index de lecture
+    creates: ['security_events'],
+  },
+  {
+    version: 35,
+    file: '035_fedapay_checkout.sqlite.sql',
+    sha256: '803b127fc10442ad8fe51359fa115d43f52efc030e83670164af02a5f7301c8a',
+    ddl: 7, // renommages conservateurs, nouvelles tables, reprise historique et index invité
+    creates: [],
+    renames: ['payment_events_legacy', 'payment_intents_legacy'],
+  },
+  {
+    version: 36,
+    file: '036_limite_appareils.sqlite.sql',
+    sha256: 'dc6eda214cc933190ea75e928b874b03aa8d9991d5a78592fa6cad85c0feed68',
+    ddl: 2, // reçu historique de production : empreinte opaque et index de contexte
+    creates: [],
+  },
+  {
+    version: 37,
+    file: '037_affectations_staff.sqlite.sql',
+    sha256: '0a62e8b0cea92be7f863de723a2082aa8cf1aab2a6fff42e1a660f62adaaa99f',
+    ddl: 2, // table d’affectation nominative et index de lecture par étudiant
+    creates: ['staff_student_assignments'],
+  },
+  {
+    version: 38,
+    file: '038_sessions_contexte_navigation.sqlite.sql',
+    sha256: '4cd2ca77b31bbe6c60b371ff69a2c24f21c94f7a7ab6bf2f4a7de22125aaafea',
+    ddl: 4, // quatre métadonnées descriptives, sans nouvelle table
+    creates: [],
+  },
+  {
+    version: 39,
+    file: '039_appairage_appareils.sqlite.sql',
+    sha256: '5f713ff73d2c74a30ca1daed87615c65e97c5f310a4bfedcc2dd9b90e71162bf',
+    ddl: 3, // défi QR à usage unique et deux index de purge/lecture
+    creates: ['device_pairing_challenges'],
+  },
 ];
-const EXPECTED_TABLE_COUNT = 58; // 027 ajoute les interactions, 028 la dernière ouverture des multimédias
+const EXPECTED_TABLE_COUNT = 66; // 039 ajoute le registre des défis d'appairage
 const FORBIDDEN = /\b(drop|truncate|delete\s+from)\b/i;
 
 const mode = process.argv[2];
@@ -267,12 +345,15 @@ function reviewed(migration) {
   if (ddl.length !== migration.ddl) throw Error(`REFUS : ${migration.file} — ${ddl.length} DDL au lieu de ${migration.ddl}`);
   for (const statement of ddl) {
     if (FORBIDDEN.test(statement)) throw Error('REFUS : instruction destructive détectée');
-    if (!/^(CREATE\s+(TABLE|INDEX)\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+ADD\s+COLUMN\s+[a-z_]+|INSERT\s+INTO\s+[a-z_]+\b|UPDATE\s+[a-z_]+\s+SET\b)/i.test(statement))
+    if (!/^(CREATE\s+(TABLE|INDEX)\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+ADD\s+COLUMN\s+[a-z_]+|ALTER\s+TABLE\s+[a-z_]+\s+RENAME\s+TO\s+[a-z_]+|INSERT\s+INTO\s+[a-z_]+\b|UPDATE\s+[a-z_]+\s+SET\b)/i.test(statement))
       throw Error(`REFUS : instruction inattendue dans ${migration.file}`);
   }
-  for (const table of migration.creates)
+  for (const table of migration.creates ?? [])
     if (!ddl.some(s => new RegExp(`^CREATE\\s+TABLE\\s+${table}\\b`,'i').test(s)))
       throw Error(`REFUS : ${migration.file} ne crée pas ${table}`);
+  for (const table of migration.renames ?? [])
+    if (!ddl.some(s => new RegExp(`^ALTER\\s+TABLE\\s+[a-z_]+\\s+RENAME\\s+TO\\s+${table}\\b`,'i').test(s)))
+      throw Error(`REFUS : ${migration.file} ne renomme pas vers ${table}`);
   return {sql: statements.filter(s => !pragmaLike(s)), hash, ddl: ddl.length};
 }
 function pragmaLike(statement) {return /^PRAGMA\b/i.test(statement);}
@@ -336,7 +417,10 @@ try {
     const after = await client.execute(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
     const names = after.rows.map(row => String(row.name));
-    const expected = MIGRATIONS.flatMap(migration => migration.creates);
+    const expected = [
+      ...MIGRATIONS.flatMap(migration => migration.creates ?? []),
+      ...MIGRATIONS.flatMap(migration => migration.renames ?? []),
+    ];
     if (names.length !== EXPECTED_TABLE_COUNT || expected.some(name => !names.includes(name)))
       throw Error('Contrôle post-migration à examiner');
     const receipt = await client.execute('SELECT version, checksum FROM schema_migrations ORDER BY version');

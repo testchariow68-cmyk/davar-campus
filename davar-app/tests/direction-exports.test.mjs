@@ -16,7 +16,13 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyAllMigrations } from './helpers/migrations.mjs';
-import { hashPassword } from '../lib/server/auth-core.ts';
+import {
+  CLIENT_KDF_ITERATIONS,
+  hashClientVerifier,
+  hashPassword,
+  randomClientSalt,
+} from '../lib/server/auth-core.ts';
+import { deriveClientKey } from '../lib/client/derive.ts';
 import {
   TYPES_EXPORT,
   cellule,
@@ -145,6 +151,23 @@ test('sortir des données exige le mot de passe du propriétaire, à l’instant
   assert.equal(await motDePasseProprietaireValide(db, proprietaire, 'presque-le-bon'), false);
   assert.equal(await motDePasseProprietaireValide(db, proprietaire, ''), false);
   assert.equal(await motDePasseProprietaireValide(db, 'usr_inconnu', 'MotDePasse!2026'), false);
+  await db.close();
+});
+
+test('les exports acceptent la preuve client-v1 et refusent le mot de passe en clair', async () => {
+  const db = await baseVide();
+  const motDePasse = 'MotDePasse-Client-2026!';
+  const sel = randomClientSalt();
+  const preuve = await deriveClientKey(motDePasse, { salt: sel, iterations: CLIENT_KDF_ITERATIONS });
+  const empreinte = await hashClientVerifier(preuve);
+  await db.execute({
+    sql: `INSERT INTO users(id,email_normalized,display_name,password_hash,email_verified_at_ms,role,kdf_scheme,client_salt,client_iterations,status,created_at_ms)
+          VALUES ('usr_client','client@davar.test','Propriétaire client-v1',?,?, 'admin','client-v1',?,?, 'active',?)`,
+    args: [empreinte, MAINTENANT, sel, CLIENT_KDF_ITERATIONS, MAINTENANT],
+  });
+
+  assert.equal(await motDePasseProprietaireValide(db, 'usr_client', preuve), true);
+  assert.equal(await motDePasseProprietaireValide(db, 'usr_client', motDePasse), false);
   await db.close();
 });
 
