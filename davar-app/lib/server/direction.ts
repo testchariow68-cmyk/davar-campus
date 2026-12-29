@@ -138,6 +138,22 @@ export type VuePilotage = {
 };
 
 /**
+ * Compteurs minimaux pour le rail Direction. Le layout et la page d'accueil
+ * sont rendus séparément par Next : le layout ne doit pas recalculer toute la
+ * vue de pilotage (une vingtaine de requêtes Turso) uniquement pour deux badges.
+ */
+export async function compteursDirection(db: Db): Promise<Pick<VuePilotage, 'copiesEnAttente' | 'questionsCoach'>> {
+  const [copies, questions] = await Promise.all([
+    db.execute("SELECT COUNT(*) AS n FROM submissions WHERE status = 'pending'"),
+    db.execute("SELECT COUNT(*) AS n FROM conversations WHERE resolved = 0 AND mode = 'coach'"),
+  ]);
+  return {
+    copiesEnAttente: nombre(copies.rows[0]?.n),
+    questionsCoach: nombre(questions.rows[0]?.n),
+  };
+}
+
+/**
  * LE TABLEAU DE BORD DU PROPRIETAIRE — `aOverviewPilotage()` du prototype.
  *
  * Quatre chiffres, puis ce qui attend une décision humaine, puis ce qui vient

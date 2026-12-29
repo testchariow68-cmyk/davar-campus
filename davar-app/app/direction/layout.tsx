@@ -13,7 +13,7 @@ import { currentSession } from '@/lib/server/auth';
 import { libellesDesRoles, lireRoles, sectionsPour } from '@/lib/server/equipe';
 import { listerComptesTest, peutTesterUneVue } from '@/lib/server/vue-test';
 import { compterNonLues, listerNotifications } from '@/lib/server/notifications';
-import { vuePilotage } from '@/lib/server/direction';
+import { compteursDirection } from '@/lib/server/direction';
 import { annoncesDepuisReglages, annonceViseLUtilisateur, plateformesNonSuivies } from '@/lib/server/social';
 import { lireReglages } from '@/lib/server/settings';
 
@@ -137,8 +137,8 @@ export default async function DirectionLayout({ children }: { children: React.Re
   const sections = estProprietaire
     ? GROUPES.flatMap(([, items]) => items.map(([section]) => section))
     : sectionsPour(roles);
-  const vue = await vuePilotage(session.db);
-  const groupes = ajouterParametresPersonnels(groupesPour(sections, vue.copiesEnAttente, vue.questionsCoach));
+  const compteurs = await compteursDirection(session.db);
+  const groupes = ajouterParametresPersonnels(groupesPour(sections, compteurs.copiesEnAttente, compteurs.questionsCoach));
 
   const vuesTest =
     !session.vueTest && peutTesterUneVue(session.reel)
