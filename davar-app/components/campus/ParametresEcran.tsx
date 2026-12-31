@@ -18,12 +18,12 @@ import {
 
 const ECHELLES = [0.9, 1, 1.1, 1.25];
 const MESSAGE_CODE_INDISPONIBLE = 'Nous ne pouvons pas changer votre code pour le moment.';
-export type SectionParametres = 'apparence' | 'notifications' | 'securite' | 'coordonnees' | 'assistance';
+export type SectionParametres = 'tous' | 'apparence' | 'notifications' | 'securite' | 'coordonnees' | 'assistance';
 
 /**
- * Une seule rubrique de paramètres à la fois. L’index et la navigation sont
- * rendus par la page serveur ; cette composante ne contient que les réglages de
- * la page ouverte, comme une page intérieure des paramètres d’un téléphone.
+ * Les réglages sont groupés par thème dans la page Paramètres. Le composant
+ * sait aussi masquer les autres groupes pour ses usages internes, mais l’écran
+ * public reste un centre de réglages unique.
  */
 export function ParametresEcran({
   section,
@@ -66,6 +66,7 @@ export function ParametresEcran({
   const [codeEnCours, setCodeEnCours] = useState(false);
   const paysRef = useRef<HTMLDivElement | null>(null);
   const recherchePaysRef = useRef<HTMLInputElement | null>(null);
+  const montre = (rubrique: Exclude<SectionParametres, 'tous'>) => section === 'tous' || section === rubrique;
 
   const paysFiltres = useMemo(() => {
     const recherche = texteRecherche(recherchePays.trim());
@@ -263,9 +264,9 @@ export function ParametresEcran({
     return message ? <p className="small settings-status" role="status" aria-live="polite">{message}</p> : null;
   }
 
-  const apparence = section === 'apparence' && (
-    <div className="settings-group">
-      <div className="settings-group-title">Apparence</div>
+  const apparence = montre('apparence') && (
+    <section className="settings-group settings-theme settings-theme-apparence" id="parametres-apparence" aria-labelledby="parametres-apparence-titre">
+      <div className="settings-group-title" id="parametres-apparence-titre">Apparence</div>
       <div className="settings-row settings-row-spaced">
         <div><b>Mode sombre</b><small>Confort de lecture dans les environnements peu éclairés.</small></div>
         <label className="switch"><input type="checkbox" checked={theme === 'dark'} onChange={basculerTheme} /><i /></label>
@@ -281,24 +282,24 @@ export function ParametresEcran({
         </div>
       </div>
       {messageEtat()}
-    </div>
+    </section>
   );
 
-  const notificationsSection = section === 'notifications' && (
-    <div className="settings-group">
-      <div className="settings-group-title">Notifications</div>
+  const notificationsSection = montre('notifications') && (
+    <section className="settings-group settings-theme settings-theme-notifications" id="parametres-notifications" aria-labelledby="parametres-notifications-titre">
+      <div className="settings-group-title" id="parametres-notifications-titre">Notifications</div>
       <div className="settings-row settings-row-spaced">
         <div><b>Activer les notifications</b><small>Réponses du coach, corrections, certificats et informations du campus.</small></div>
         <label className="switch"><input type="checkbox" checked={notifications} onChange={() => void basculerNotifications()} /><i /></label>
       </div>
       <p className="small faint">Les alertes essentielles liées à la sécurité du compte restent signalées.</p>
       {messageEtat()}
-    </div>
+    </section>
   );
 
-  const securite = section === 'securite' && (
-    <div className="settings-group">
-      <div className="settings-group-title">Sécurité</div>
+  const securite = montre('securite') && (
+    <section className="settings-group settings-theme settings-theme-securite" id="parametres-securite" aria-labelledby="parametres-securite-titre">
+      <div className="settings-group-title" id="parametres-securite-titre">Sécurité</div>
       <p className="small muted settings-intro">La biométrie est enregistrée sur cet appareil. DAVAR ne reçoit jamais votre empreinte ni votre visage.</p>
       <SecuriteEmpreinte activeInitiale={empreinteActive} utilisateurId={utilisateurId} />
       <div className="settings-subsection">
@@ -312,12 +313,12 @@ export function ParametresEcran({
         </button>
         {messageEtat()}
       </div>
-    </div>
+    </section>
   );
 
-  const coordonnees = section === 'coordonnees' && (
-    <div className="settings-group">
-      <div className="settings-group-title">Pays et téléphone</div>
+  const coordonnees = montre('coordonnees') && (
+    <section className="settings-group settings-theme settings-theme-coordonnees" id="parametres-coordonnees" aria-labelledby="parametres-coordonnees-titre">
+      <div className="settings-group-title" id="parametres-coordonnees-titre">Pays et téléphone</div>
       <p className="small muted settings-intro">Ces coordonnées servent aux paiements et aux rappels. Le téléphone reste facultatif.</p>
       <div className="field country-field" ref={paysRef}>
         <label htmlFor="campus-country-button">Pays du compte</label>
@@ -350,12 +351,12 @@ export function ParametresEcran({
         </div>
       </div>
       {messageEtat()}
-    </div>
+    </section>
   );
 
-  const assistance = assistanceAutorisee && section === 'assistance' && (
-    <div className="settings-group">
-      <div className="settings-group-title">Assistance</div>
+  const assistance = assistanceAutorisee && montre('assistance') && (
+    <section className="settings-group settings-theme settings-theme-assistance" id="parametres-assistance" aria-labelledby="parametres-assistance-titre">
+      <div className="settings-group-title" id="parametres-assistance-titre">Assistance</div>
       <p className="small muted settings-intro">Choisissez le canal qui vous convient pour joindre l’équipe. Le signalement d’un problème reste accessible depuis votre profil.</p>
       <div className="settings-action-list">
         <BoutonAide contacts={contacts} libelle="Discussion directe" icone="message" depart="discussion" />
@@ -364,7 +365,7 @@ export function ParametresEcran({
       </div>
       {canalOuvert && <p className="small settings-status" role="status" aria-live="polite">{canalOuvert}</p>}
       <div className="settings-about-row settings-about-row-detail"><button className="about-trigger" type="button" onClick={() => setAProposOuvert(true)} aria-label="À propos de Davar Académie" title="À propos de Davar Académie">?</button></div>
-    </div>
+    </section>
   );
 
   return (

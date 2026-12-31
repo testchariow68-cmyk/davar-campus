@@ -258,7 +258,12 @@ export function LoginForm({
           resetKey={securityResetKey}
         />
       )}
-      {error && <div className="banner err" role="alert"><span>{error}</span></div>}
+      {error && (
+        <div className="banner err login-device-banner" role="alert">
+          <span>{error}</span>
+          {error === MESSAGE_APPAREIL_QR && <Link href="/appairage" className="small">Ouvrir l’appairage QR</Link>}
+        </div>
+      )}
       {notice && <div className="banner info"><span style={{ wordBreak: 'break-all' }}>{notice}</span></div>}
       <label htmlFor="login-email">E-mail</label>
       <input

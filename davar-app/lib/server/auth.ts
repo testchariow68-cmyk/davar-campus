@@ -17,11 +17,18 @@ export const SESSION_COOKIE = 'davar_session';
 export const DEVICE_COOKIE = 'davar_device';
 const DEVICE_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
-/** Garantit un identifiant opaque de contexte navigateur sans exposer de secret. */
-export async function ensureDeviceCookie(): Promise<string> {
+/** Lit uniquement un identifiant de contexte déjà présenté par le navigateur. */
+export async function readDeviceCookie(): Promise<string | null> {
   const jar = await cookies();
   const existing = jar.get(DEVICE_COOKIE)?.value;
-  if (deviceCookieIsUsable(existing)) return existing;
+  return deviceCookieIsUsable(existing) ? existing : null;
+}
+
+/** Garantit un identifiant opaque de contexte navigateur sans exposer de secret. */
+export async function ensureDeviceCookie(): Promise<string> {
+  const existing = await readDeviceCookie();
+  if (existing) return existing;
+  const jar = await cookies();
   const value = newToken(32);
   try {
     jar.set(DEVICE_COOKIE, value, {

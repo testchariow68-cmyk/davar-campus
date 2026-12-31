@@ -641,6 +641,8 @@ export type LoginInput = {
   ipHash?: string;
   /** Valeur brute du cookie opaque, hachée avant stockage. */
   deviceKey?: string;
+  /** Faux si ce navigateur vient d’arriver : un second contexte doit passer par QR. */
+  deviceCookieWasPresented?: boolean;
   deviceName?: string;
   browserName?: string;
   operatingSystem?: string;
@@ -717,6 +719,16 @@ export async function loginUser(
       ? await hashClientVerifier(credential, options)
       : await kdf.hash(credential);
     await db.execute({ sql: 'UPDATE users SET password_hash = ? WHERE id = ?', args: [upgraded, user.id] });
+  }
+
+  // Une connexion directe n’est autorisée que pour le premier contexte ou pour
+  // un navigateur qui présente déjà son cookie de contexte. Un navigateur neuf
+  // ne peut donc pas contourner l’appairage QR avec le même mot de passe.
+  if (input.deviceCookieWasPresented === false) {
+    const activeDevices = await countActiveDeviceContexts(db, user.id, now);
+    if (activeDevices > 0) {
+      throw new AuthError(activeDevices >= MAX_ACTIVE_DEVICES ? 'device_limit_reached' : 'device_pairing_required');
+    }
   }
 
   const session = await createSession(db, user.id, now, input.sessionTtlMs ?? SESSION_IDLE_TIMEOUT_MS, {

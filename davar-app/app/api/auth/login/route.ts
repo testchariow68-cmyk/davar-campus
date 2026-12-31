@@ -1,6 +1,6 @@
 import { AuthError, httpStatusForAuthError, loginUser } from '@/lib/server/auth-core';
 import { clientIp, isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
-import { ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
+import { ensureDeviceCookie, readDeviceCookie, setSessionCookie } from '@/lib/server/auth';
 import { describeSessionDevice } from '@/lib/server/session-device';
 import { openDb } from '@/lib/server/turso';
 import { trackApiRequest } from '@/lib/server/quota';
@@ -18,7 +18,8 @@ export async function POST(request: Request) {
   const security = await protectSensitiveRequest(db, request, body, 'auth.login');
   if (!security.ok) return jsonNoStore({ error: security.error }, security.status);
   try {
-    const device = await ensureDeviceCookie();
+    const deviceCookie = await readDeviceCookie();
+    const device = deviceCookie ?? (await ensureDeviceCookie());
     const description = describeSessionDevice(request.headers.get('user-agent') ?? '');
     const session = await loginUser(
       db,
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
         verifier: typeof body.verifier === 'string' ? body.verifier : undefined,
         ipHash: clientIp(request),
         deviceKey: device,
+        deviceCookieWasPresented: Boolean(deviceCookie),
         deviceName: description.name,
         browserName: description.browser,
         operatingSystem: description.operatingSystem,

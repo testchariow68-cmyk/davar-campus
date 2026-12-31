@@ -112,18 +112,21 @@ test('le routage après connexion est strict pour les trois rôles', () => {
   assert.match(route, /return '\/connexion'/);
 });
 
-test('Profil reste personnel et les préférences sont rangées dans Paramètres', () => {
+test('le Campus garde un seul espace Paramètres, sans écran personnel autonome', () => {
   const profile = read('components/campus/ProfilReglages.tsx');
   const settings = read('components/campus/NavigationParametres.tsx');
-  assert.match(profile, /Préférences et sécurité/);
-  assert.match(profile, /Ouvrir Paramètres/);
+  const parametres = read('app/campus/parametres/page.tsx');
+  const menu = read('components/campus/MenuCampus.tsx');
+  assert.doesNotMatch(profile, /Préférences et sécurité|Ouvrir Paramètres/);
   assert.match(profile, /Signaler un problème/);
   assert.match(profile, /depart="report"/);
   assert.doesNotMatch(profile, /Mode sombre|Activer les notifications|Code secret actuel/);
+  assert.match(settings, /ENTREES_PARAMETRES/);
   assert.match(settings, /Appareils/);
   assert.match(settings, /Sécurité/);
+  const ancienLibelle = ['Paramètres', 'personnels'].join(' ');
   assert.doesNotMatch(settings, /signalement/);
-  const directionLayout = read('app/direction/layout.tsx');
-  assert.match(directionLayout, /Paramètres personnels/);
-  assert.match(directionLayout, /href: '\/campus\/parametres'/);
+  assert.equal(settings.includes(ancienLibelle), false);
+  assert.match(parametres, /Tous vos réglages/);
+  assert.equal(menu.includes(ancienLibelle), false);
 });

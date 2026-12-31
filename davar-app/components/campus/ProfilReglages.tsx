@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from './Icon';
 import { BoutonAide, type Contacts } from './PanneauAide';
@@ -161,12 +160,6 @@ export function ProfilReglages({
           <button className="btn btn-primary" onClick={() => void enregistrerNom()} disabled={enCours === 'nom'}>
             <Icon nom="check" taille={14} /> {enCours === 'nom' ? 'Enregistrement…' : 'Enregistrer le nom'}
           </button>
-        </div>
-
-        <div className="divider" />
-        <div className="profile-settings-link">
-          <div><b>Préférences et sécurité</b><small>Thème, notifications, code secret et appareils se trouvent dans Paramètres.</small></div>
-          <Link className="btn btn-sm" href="/campus/parametres">Ouvrir Paramètres <Icon nom="arrowR" taille={13} /></Link>
         </div>
 
         {assistanceAutorisee && (

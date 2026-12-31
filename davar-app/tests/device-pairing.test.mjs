@@ -87,6 +87,25 @@ test('le QR inversé est signé, temporaire et doit être autorisé par la sessi
   await db.close();
 });
 
+test('une nouvelle connexion directe exige un QR dès qu’un premier contexte existe', async () => {
+  const db = await freshDb();
+  const user = await verifiedUser(db, 'direct-neuf');
+  await firstSession(db, user.userId, 'device-a', 1_000);
+
+  await assert.rejects(
+    () => loginUser(db, {
+      email: user.email,
+      password: PASSWORD,
+      now: 1_001,
+      deviceKey: 'device-b',
+      deviceCookieWasPresented: false,
+    }),
+    (error) => error instanceof AuthError && error.code === 'device_pairing_required'
+  );
+  assert.equal(await countActiveDeviceContexts(db, user.userId, 1_002), 1);
+  await db.close();
+});
+
 test('l’appairage QR ouvre le deuxième appareil mais jamais un troisième', async () => {
   const db = await freshDb();
   const user = await verifiedUser(db);

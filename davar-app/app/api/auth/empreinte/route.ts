@@ -11,8 +11,8 @@
  * Aucune de ces portes ne reçoit une donnée biométrique : elles ne voient
  * jamais qu'une signature et une clé publique.
  */
-import { AuthError, createSession, httpStatusForAuthError, type Db } from '@/lib/server/auth-core';
-import { currentSession, ensureDeviceCookie, setSessionCookie } from '@/lib/server/auth';
+import { AuthError, countActiveDeviceContexts, createSession, httpStatusForAuthError, type Db } from '@/lib/server/auth-core';
+import { currentSession, ensureDeviceCookie, readDeviceCookie, setSessionCookie } from '@/lib/server/auth';
 import { describeSessionDevice } from '@/lib/server/session-device';
 import { isSameOrigin, jsonNoStore, linkOrigin, readJsonBody } from '@/lib/server/http';
 import { openDb } from '@/lib/server/turso';
@@ -67,7 +67,11 @@ export async function POST(request: Request) {
     const reponse = (body.reponse ?? {}) as Parameters<typeof verifierConnexion>[2];
     const userId = await verifierConnexion(db, defiId, reponse, identiteSite!, originePublique!);
     if (!userId) return jsonNoStore({ error: 'empreinte_refusee' }, 401);
-    const device = await ensureDeviceCookie();
+    const deviceCookie = await readDeviceCookie();
+    if (!deviceCookie && (await countActiveDeviceContexts(db, userId, Date.now())) > 0) {
+      return jsonNoStore({ error: 'device_pairing_required' }, 409);
+    }
+    const device = deviceCookie ?? (await ensureDeviceCookie());
     const description = describeSessionDevice(request.headers.get('user-agent') ?? '');
     try {
       const session = await createSession(db, userId, Date.now(), undefined, {

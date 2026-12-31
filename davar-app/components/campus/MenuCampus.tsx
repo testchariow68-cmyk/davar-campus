@@ -49,7 +49,6 @@ const ENTREES: Array<{ titre: string; lignes: Entree[] }> = [
     titre: 'Mon compte',
     lignes: [
       { href: '/campus/profil', icone: 'user', libelle: 'Mon profil', description: 'Nom, photo, informations' },
-      { href: '/campus/parametres', icone: 'settings', libelle: 'Paramètres', description: 'Thème, notifications, support' },
     ],
   },
 ];
