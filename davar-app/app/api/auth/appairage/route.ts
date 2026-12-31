@@ -139,6 +139,19 @@ export async function POST(request: Request) {
     return jsonNoStore({ ok: true, status: 'authorized', expiresAtMs: challenge.expiresAtMs });
   }
 
+  if (action === 'annuler') {
+    const session = await currentSession();
+    if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);
+    const code = typeof body.code === 'string' ? body.code : '';
+    if (!/^[A-Za-z0-9_-]{32,128}$/.test(code)) return jsonNoStore({ error: 'pairing_invalid' }, 400);
+    await session.db.execute({
+      sql: `DELETE FROM device_pairing_challenges
+             WHERE token_hash = ? AND source_session_hash = ? AND user_id = ? AND used_at_ms IS NULL`,
+      args: [await hashToken(code), await hashToken(session.token), session.reel.id],
+    });
+    return jsonNoStore({ ok: true });
+  }
+
   if (action === 'generer') {
     const session = await currentSession();
     if (!session) return jsonNoStore({ error: 'unauthorized' }, 401);

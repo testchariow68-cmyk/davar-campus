@@ -174,6 +174,22 @@ export async function lireRoles(db: Db, userId: string): Promise<RoleEquipe[]> {
   return normaliserRoles(typeof valeur === 'string' ? valeur : '');
 }
 
+/**
+ * Qui peut ouvrir le canal « Assistance » depuis son propre campus ?
+ * Le Super Admin gère le service mais ne s'écrit pas à lui-même ; un conseiller
+ * Support reçoit les messages et ne doit donc pas apparaître comme demandeur.
+ * Les étudiants et les autres fonctions de l'équipe gardent l'accès.
+ */
+export async function peutContacterSupport(
+  db: Db,
+  utilisateur: { id: string; role: string }
+): Promise<boolean> {
+  if (utilisateur.role === 'admin') return false;
+  if (utilisateur.role !== 'staff') return true;
+  const roles = await lireRoles(db, utilisateur.id);
+  return !roles.includes('support');
+}
+
 /** Un membre Support qui peut recevoir une discussion directe. */
 export type MembreSupportActif = { id: string; nom: string };
 

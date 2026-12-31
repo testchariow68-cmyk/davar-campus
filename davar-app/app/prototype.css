@@ -4126,3 +4126,23 @@ img, video, iframe, object { max-width: 100%; }
 .direction-settings-detail .col > .card + .card,
 .direction-settings-detail .card + .card { padding-top: 28px; }
 .direction-settings-detail .card:last-child { border-bottom: 0; }
+
+/* Appairage : écran volontairement sobre, sans grosse carte décorative. */
+.pairing-device-help-compact,
+.pairing-device-help { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 0 0; }
+.pairing-device-help .pairing-device-link { background: var(--bg); border-color: var(--line); font-size: 11px; }
+.pairing-qr-modal-backdrop { position: fixed; inset: 0; z-index: 160; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 12, 28, .52); backdrop-filter: blur(5px); }
+.pairing-qr-modal { width: min(440px, 100%); max-height: min(680px, calc(100vh - 40px)); overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow-lg); }
+.pairing-qr-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.pairing-qr-modal h3 { margin: 3px 0 0; font-size: 16px; }
+.pairing-qr-modal-intro { margin: 14px 0 18px; line-height: 1.5; }
+.pairing-qr-modal .pairing-qr-image { display: flex; width: fit-content; margin: 0 auto; padding: 12px; }
+.pairing-qr-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.pairing-qr-modal .pairing-refresh { width: auto; height: auto; min-height: 32px; padding: 7px 11px; border: 1px solid var(--violet-line); border-radius: 9px; background: var(--violet); color: #fff; gap: 6px; }
+.pairing-qr-modal .pairing-refresh:hover { background: var(--violet-deep); color: #fff; }
+@media (max-width: 520px) {
+  .pairing-qr-modal-backdrop { align-items: flex-end; padding: 10px; }
+  .pairing-qr-modal { border-radius: 16px 16px 12px 12px; padding: 16px; }
+  .pairing-qr-modal-actions { justify-content: stretch; }
+  .pairing-qr-modal-actions .btn { flex: 1; }
+}

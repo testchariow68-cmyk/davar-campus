@@ -10,6 +10,7 @@ import { lireConfig, nomAssistant } from '@/lib/server/assistant';
 import { lireCoursSocial } from '@/lib/server/social';
 import { pedagogieDeFormation } from '@/lib/server/pedagogie';
 import { lireReglages } from '@/lib/server/settings';
+import { peutContacterSupport } from '@/lib/server/equipe';
 import type { Chapitre, Module } from '@/lib/server/campus';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export default async function FormationPage({
   if (!session) redirect('/connexion');
   const { id } = await params;
   const { chapitre: chapitreDemande, module: moduleDemande, cours: coursDemande } = await searchParams;
+  const assistanceAutorisee = !session.vueTest && await peutContacterSupport(session.db, session.user);
 
   let training: Awaited<ReturnType<typeof getTrainingForUser>> = null;
   try {
@@ -234,11 +236,13 @@ export default async function FormationPage({
           );
         })()}
 
-        <SupportFab
-          whatsapp={reglages['support.whatsapp']}
-          telephone={reglages['support.phone']}
-          courriel={reglages['support.email']}
-        />
+        {assistanceAutorisee && (
+          <SupportFab
+            whatsapp={reglages['support.whatsapp']}
+            telephone={reglages['support.phone']}
+            courriel={reglages['support.email']}
+          />
+        )}
       </div>
     );
   }

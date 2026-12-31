@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Icon } from './Icon';
 
@@ -57,6 +57,31 @@ export function GestionSessions() {
   const [lienAppareil, setLienAppareil] = useState<string | null>(null);
   const [lienCopie, setLienCopie] = useState(false);
   const [partageDisponible, setPartageDisponible] = useState(false);
+  const qrFermerRef = useRef<HTMLButtonElement>(null);
+  const qrOuvertAvantRef = useRef(false);
+
+  async function annulerQrServeur(url = qrUrl) {
+    const code = url ? codeDepuisUrl(url) : null;
+    if (!code) return;
+    try {
+      await fetch('/api/auth/appairage', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'annuler', code }),
+      });
+    } catch {
+      // La fermeture visuelle reste immédiate ; le défi expire de toute façon
+      // rapidement si le réseau ne répond pas.
+    }
+  }
+
+  function fermerQr() {
+    void annulerQrServeur();
+    setQrUrl(null);
+    setQrExpireLe(null);
+    setQrExpire(false);
+    setQrActualise(false);
+  }
 
   async function charger(silencieux = false) {
     if (!silencieux) setChargement(true);
@@ -103,6 +128,26 @@ export function GestionSessions() {
     // QR utilisent ensuite le code précis affiché à l’écran.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const etaitOuvert = qrOuvertAvantRef.current;
+    qrOuvertAvantRef.current = Boolean(qrUrl);
+    if (!qrUrl) {
+      if (!etaitOuvert) return undefined;
+      const timer = window.setTimeout(() => {
+        document.querySelector<HTMLButtonElement>('[data-pairing-trigger="true"]')?.focus();
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    qrFermerRef.current?.focus();
+    const fermerAvecEchap = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') fermerQr();
+    };
+    document.addEventListener('keydown', fermerAvecEchap);
+    return () => document.removeEventListener('keydown', fermerAvecEchap);
+    // `fermerQr` lit le code courant et ne doit pas recréer l'écouteur à chaque rendu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qrUrl]);
 
   useEffect(() => {
     if (!qrUrl || !qrExpireLe || qrExpire) return undefined;
@@ -166,6 +211,7 @@ export function GestionSessions() {
   async function genererQr() {
     if (!peutAjouter || generation) return;
     setGeneration(true);
+    await annulerQrServeur();
     setQrActualise(false);
     try {
       const response = await fetch('/api/auth/appairage', {
@@ -301,7 +347,7 @@ export function GestionSessions() {
 
       {peutAjouter && !qrUrl && (
         <div className="settings-action-row mt16">
-          <button type="button" className="btn btn-primary" onClick={() => void genererQr()} disabled={generation}>
+          <button type="button" className="btn btn-primary" data-pairing-trigger="true" onClick={() => void genererQr()} disabled={generation}>
             {generation ? 'Préparation du QR…' : 'Ajouter un appareil'}
           </button>
           <p className="small faint">Téléphone ou tablette : générez un QR ici, puis scannez-le avec le nouvel appareil.</p>
@@ -309,7 +355,7 @@ export function GestionSessions() {
       )}
 
       {peutAjouter && !qrUrl && (
-        <div className="pairing-device-help mt16" aria-labelledby="appareil-sans-camera-titre">
+        <div className="pairing-device-help pairing-device-help-compact mt16" aria-labelledby="appareil-sans-camera-titre">
           <div className="eyebrow" id="appareil-sans-camera-titre">Appareil sans caméra arrière</div>
           <p className="small muted mt8">Ouvrez ce lien sur l’appareil à ajouter. Il affichera un QR à scanner avec ce téléphone.</p>
           <code className="pairing-device-link">{lienAppareil ?? 'Préparation du lien…'}</code>
@@ -332,31 +378,55 @@ export function GestionSessions() {
       )}
 
       {qrUrl && (
-        <div className="pairing-qr-panel mt20" aria-label="QR d’ajout d’un appareil">
-          <h3>Scannez ce QR avec le nouvel appareil</h3>
-          <p className="small muted mt8">Ce code est temporaire et ne peut être utilisé qu’une seule fois.</p>
-          <div className={`pairing-qr-image mt16${qrActualise ? ' is-updated' : ''}`}>
-            <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR pour ajouter un appareil" />
+        <div
+          className="pairing-qr-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) fermerQr();
+          }}
+        >
+          <div className="pairing-qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-ajout-titre">
+            <div className="pairing-qr-modal-head">
+              <div>
+                <div className="eyebrow">Ajout sécurisé</div>
+                <h3 id="qr-ajout-titre">Scannez avec le premier appareil</h3>
+              </div>
+              <button
+                ref={qrFermerRef}
+                type="button"
+                className="icon-btn"
+                onClick={fermerQr}
+                aria-label="Fermer le code QR"
+                title="Fermer"
+              >
+                <Icon nom="x" taille={18} />
+              </button>
+            </div>
+            <p className="small muted pairing-qr-modal-intro">
+              Le premier appareil déjà connecté scanne ce QR. Il est temporaire, à usage unique et protégé par votre session.
+            </p>
+            <div className={`pairing-qr-image${qrActualise ? ' is-updated' : ''}`}>
+              <QRCodeSVG value={qrUrl} size={220} includeMargin aria-label="Code QR pour ajouter un appareil" />
+            </div>
+            {qrExpire && <p className="small pairing-expired-note" role="status" aria-live="polite">Ce code QR a expiré.</p>}
+            <div className="pairing-qr-modal-actions">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={fermerQr}>Fermer</button>
+              <button
+                type="button"
+                className={`pairing-refresh mt12 btn btn-primary btn-sm${generation ? ' is-loading' : qrActualise ? ' is-updated' : ''}`}
+                onClick={() => void genererQr()}
+                disabled={generation}
+                aria-label="Actualiser le code QR"
+                aria-busy={generation}
+              >
+                <Icon nom="refresh" taille={22} /> Nouveau QR
+              </button>
+            </div>
           </div>
-          {qrExpire && <p className="small pairing-expired-note mt16" role="status" aria-live="polite">Ce code QR a expiré.</p>}
-          <button
-            type="button"
-            className={`pairing-refresh mt12${generation ? ' is-loading' : qrActualise ? ' is-updated' : ''}`}
-            onClick={() => void genererQr()}
-            disabled={generation}
-            aria-label="Actualiser le code QR"
-            title="Actualiser le code QR"
-            aria-busy={generation}
-          >
-            <Icon nom="refresh" taille={22} />
-          </button>
         </div>
       )}
 
       {message && <p className="small muted mt16" role="status" aria-live="polite">{message}</p>}
-      <p className="small faint mt16">
-        La déconnexion globale reste réservée à l’appareil actuel. La révocation de l’autre appareil se fait uniquement ici.
-      </p>
     </section>
   );
 }

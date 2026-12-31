@@ -1,15 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 
-export type VueTestItem = { id: string; libelle: string };
+export type VueTestItem = { id: string; libelle: string; role?: string };
 
 /**
  * « Tester une vue » — bouton du propriétaire, invisible pour tout le monde d'autre.
- * Le prototype (`viewAsBtnHTML`) affiche exactement ce bouton dans la barre du haut, avec
- * un menu qui rappelle la règle : des comptes test uniquement, jamais une vraie personne.
- * Il disparaît dès qu'une vue est ouverte — on revient par « Quitter » ou Échap.
+ * Le menu ouvre uniquement les comptes de test préparés depuis « Vues de test ».
  */
 export function VueTestMenu({ vues }: { vues: VueTestItem[] }) {
   const [ouvert, setOuvert] = useState(false);
@@ -25,18 +24,19 @@ export function VueTestMenu({ vues }: { vues: VueTestItem[] }) {
     return () => document.removeEventListener('click', fermer);
   }, [ouvert]);
 
-  if (vues.length === 0) return null;
-
-  async function entrer(id: string) {
+  async function entrer(vue: VueTestItem) {
     setEnCours(true);
     try {
       const reponse = await fetch('/api/direction/view-as', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'entrer', id }),
+        body: JSON.stringify({ action: 'entrer', id: vue.id }),
       });
       if (reponse.ok) {
-        window.location.reload();
+        // Une vue étudiant doit ouvrir le campus ; une vue d'équipe reste dans
+        // la coquille Direction. Rester sur l'ancienne route créait une fausse
+        // Direction vide pour la vue étudiant.
+        window.location.href = vue.role === 'student' ? '/campus' : '/direction';
         return;
       }
     } catch {
@@ -56,22 +56,38 @@ export function VueTestMenu({ vues }: { vues: VueTestItem[] }) {
         <Icon nom="eye" taille={14} /> Tester une vue
       </button>
       {ouvert && (
-        <div className="dd-menu view-dd" style={{ minWidth: 270, right: 0, left: 'auto' }}>
-          <div className="xs muted" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
-            Toutes les vues — étudiant et équipe — sur comptes test uniquement, jamais une vraie
-            personne. Vous gardez vos droits : Échap ou « Quitter » pour revenir.
-          </div>
-          {vues.map((vue) => (
-            <button
-              key={vue.id}
-              type="button"
-              className="dd-item"
-              style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left' }}
-              onClick={() => entrer(vue.id)}
-            >
-              <Icon nom="shield" taille={15} /> {vue.libelle}
-            </button>
-          ))}
+        <div className="dd-menu view-dd" style={{ minWidth: 290, right: 0, left: 'auto' }}>
+          {vues.length === 0 ? (
+            <div className="view-dd-empty" style={{ padding: '12px 14px' }}>
+              <div className="small"><b>Aucune vue préparée</b></div>
+              <div className="xs muted" style={{ marginTop: 5 }}>
+                Préparez les comptes de test pour voir le campus comme un étudiant ou comme chaque rôle de l’équipe.
+              </div>
+              <Link className="btn btn-primary btn-sm" style={{ marginTop: 10 }} href="/direction/vues-test" onClick={() => setOuvert(false)}>
+                Ouvrir Vues de test
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="xs muted" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
+                Comptes test uniquement. Vous gardez vos droits et revenez par « Quitter ».
+              </div>
+              {vues.map((vue) => (
+                <button
+                  key={vue.id}
+                  type="button"
+                  className="dd-item"
+                  style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left' }}
+                  onClick={() => void entrer(vue)}
+                >
+                  <Icon nom="eye" taille={15} /> {vue.libelle}
+                </button>
+              ))}
+              <Link className="dd-item" href="/direction/vues-test" onClick={() => setOuvert(false)}>
+                <Icon nom="settings" taille={15} /> Gérer les vues de test
+              </Link>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -20,11 +20,12 @@ export const ENTREES_PARAMETRES: EntreeReglage[] = [
   { href: '/campus/parametres/assistance', titre: 'Assistance', description: 'Discussion, WhatsApp et appel', icone: 'headset' },
 ];
 
-export function NavigationParametres({ compact = false }: { compact?: boolean }) {
+export function NavigationParametres({ compact = false, assistance = true }: { compact?: boolean; assistance?: boolean }) {
   const chemin = usePathname() ?? '/campus/parametres';
+  const entrees = assistance ? ENTREES_PARAMETRES : ENTREES_PARAMETRES.filter((entree) => entree.href !== '/campus/parametres/assistance');
   return (
     <nav className={`settings-navigation${compact ? ' settings-navigation-compact' : ''}`} aria-label="Navigation des paramètres">
-      {ENTREES_PARAMETRES.map((entree) => {
+      {entrees.map((entree) => {
         const active = chemin === entree.href;
         return (
           <Link className={`settings-navigation-item${active ? ' active' : ''}`} href={entree.href} key={entree.href} aria-current={active ? 'page' : undefined}>

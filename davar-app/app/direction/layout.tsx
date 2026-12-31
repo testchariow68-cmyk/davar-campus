@@ -63,6 +63,7 @@ const GROUPES: GroupDefinition[] = [
       ['assistant', 'Assistant virtuel', '/direction/assistant', 'sparkles'],
       ['emails', 'E-mails', '/direction/emails', 'mail'],
       ['equipe', 'Équipe', '/direction/equipe', 'shield'],
+      ['vues-test', 'Vues de test', '/direction/vues-test', 'eye'],
       ['reglages', 'Paramètres', '/direction/reglages', 'settings'],
     ],
   ],
@@ -81,25 +82,6 @@ function groupesPour(sections: string[], copies: number, questions: number): Sid
         compteur: section === 'devoirs' ? copies : section === 'conversations' ? questions : undefined,
       })),
   })).filter((groupe) => groupe.items.length > 0);
-}
-
-/**
- * Les réglages personnels ne dépendent d’aucun rôle métier. Ils restent
- * accessibles aux membres du staff et aux admins depuis la même zone de compte,
- * tandis que la Configuration de la plateforme reste réservée au propriétaire.
- */
-function ajouterParametresPersonnels(groupes: SidebarGroup[]): SidebarGroup[] {
-  const item: SidebarItem = {
-    section: 'parametres-personnels',
-    libelle: 'Paramètres personnels',
-    href: '/campus/parametres',
-    icone: 'settings',
-  };
-  const index = groupes.findIndex((groupe) => groupe.label === 'SYSTÈME');
-  if (index < 0) return [...groupes, { label: 'COMPTE', items: [item] }];
-  return groupes.map((groupe, groupeIndex) =>
-    groupeIndex === index ? { ...groupe, items: [...groupe.items, item] } : groupe
-  );
 }
 
 /**
@@ -138,11 +120,11 @@ export default async function DirectionLayout({ children }: { children: React.Re
     ? GROUPES.flatMap(([, items]) => items.map(([section]) => section))
     : sectionsPour(roles);
   const compteurs = await compteursDirection(session.db);
-  const groupes = ajouterParametresPersonnels(groupesPour(sections, compteurs.copiesEnAttente, compteurs.questionsCoach));
+  const groupes = groupesPour(sections, compteurs.copiesEnAttente, compteurs.questionsCoach);
 
   const vuesTest =
     !session.vueTest && peutTesterUneVue(session.reel)
-      ? (await listerComptesTest(session.db)).map((compte) => ({ id: compte.id, libelle: compte.libelle }))
+      ? (await listerComptesTest(session.db)).map((compte) => ({ id: compte.id, libelle: compte.libelle, role: compte.role }))
       : [];
   const notifications = await listerNotifications(session.db, affiche.id, Date.now(), 20);
   const nonLues = await compterNonLues(session.db, affiche.id, Date.now());
@@ -167,7 +149,7 @@ export default async function DirectionLayout({ children }: { children: React.Re
               roles={estMembre ? libellesDesRoles(roles) : []}
             />
             <div className="tb-right">
-              {vuesTest.length > 0 && <VueTestMenu vues={vuesTest} />}
+              {estProprietaire && <VueTestMenu vues={vuesTest} />}
               <ThemeButton />
               <BellMenu
                 initiales={notifications.map((notification) => ({
@@ -181,7 +163,13 @@ export default async function DirectionLayout({ children }: { children: React.Re
                 }))}
                 nonLuesInitiales={nonLues}
               />
-              <UserMenu nom={affiche.displayName} email={affiche.email} variante="avatar" couleur={couleur} />
+              <UserMenu
+                nom={affiche.displayName}
+                email={affiche.email}
+                variante="avatar"
+                couleur={couleur}
+                parametresHref={estProprietaire ? '/direction/reglages' : '/campus/parametres'}
+              />
             </div>
           </header>
 

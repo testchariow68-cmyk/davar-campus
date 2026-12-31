@@ -19,7 +19,7 @@ import { urlDepot } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
 
-/** Profil et paramètres personnels — écritures limitées au compte courant. */
+/** Profil et réglages du compte — écritures limitées au compte courant. */
 export async function POST(request: Request) {
   await trackApiRequest();
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
@@ -38,7 +38,10 @@ export async function POST(request: Request) {
           {
             ok: false,
             erreur: resultat.erreur,
-            message: 'Le nom doit faire entre 2 et 21 caractères — c’est celui qui apparaîtra sur vos certificats.',
+            message:
+              session.user.role === 'student'
+                ? 'Le nom doit faire entre 2 et 21 caractères — c’est celui qui apparaîtra sur vos certificats.'
+                : 'Le nom doit faire entre 2 et 21 caractères.',
           },
           400
         );

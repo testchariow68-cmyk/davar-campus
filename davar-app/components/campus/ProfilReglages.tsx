@@ -30,6 +30,8 @@ export function ProfilReglages({
   photoUrl,
   depotsPossibles,
   contacts,
+  nomSurCertificat = false,
+  assistanceAutorisee = true,
 }: {
   nomInitial: string;
   email: string;
@@ -37,6 +39,8 @@ export function ProfilReglages({
   photoUrl: string | null;
   depotsPossibles: boolean;
   contacts: Contacts;
+  nomSurCertificat?: boolean;
+  assistanceAutorisee?: boolean;
 }) {
   const [nom, setNom] = useState(nomInitial);
   const [photo, setPhoto] = useState(photoUrl);
@@ -95,7 +99,11 @@ export function ProfilReglages({
       return;
     }
     try {
-      const envoi = await fetch(signature.url, { method: 'PUT', body: fichier });
+      const envoi = await fetch(signature.url, {
+        method: 'PUT',
+        body: fichier,
+        headers: { 'content-type': fichier.type || 'application/octet-stream' },
+      });
       if (!envoi.ok) throw new Error('envoi refusé');
     } catch {
       setEnCours(null);
@@ -141,9 +149,14 @@ export function ProfilReglages({
             <div className="small faint" id="photo">Votre photo pourra être ajoutée ici prochainement. Vos initiales s’affichent en attendant.</div>
           )}
           <div className="field">
-            <label htmlFor="pfNom">Nom complet (ce nom apparaît sur vos certificats)</label>
+            <label htmlFor="pfNom">
+              {nomSurCertificat ? 'Nom complet (ce nom apparaîtra sur vos certificats)' : 'Nom complet'}
+            </label>
             <input className="inp" id="pfNom" maxLength={21} value={nom} onChange={(event) => setNom(event.target.value)} />
-            <div className="hint">21 caractères au plus.</div>
+            <div className="hint">
+              {nomSurCertificat ? 'Ce nom est repris tel quel sur vos certificats.' : 'Ce nom est affiché dans votre espace et vos échanges.'}
+              {' '}21 caractères au plus.
+            </div>
           </div>
           <button className="btn btn-primary" onClick={() => void enregistrerNom()} disabled={enCours === 'nom'}>
             <Icon nom="check" taille={14} /> {enCours === 'nom' ? 'Enregistrement…' : 'Enregistrer le nom'}
@@ -156,19 +169,21 @@ export function ProfilReglages({
           <Link className="btn btn-sm" href="/campus/parametres">Ouvrir Paramètres <Icon nom="arrowR" taille={13} /></Link>
         </div>
 
-        <div className="profile-support-link" aria-labelledby="profil-support-titre">
-          <div>
-            <b id="profil-support-titre">Support</b>
-            <small>Signalez un problème depuis votre profil ; l’équipe vous répondra dans les meilleurs délais.</small>
+        {assistanceAutorisee && (
+          <div className="profile-support-link" aria-labelledby="profil-support-titre">
+            <div>
+              <b id="profil-support-titre">Support</b>
+              <small>Signalez un problème depuis votre profil ; l’équipe vous répondra dans les meilleurs délais.</small>
+            </div>
+            <BoutonAide
+              contacts={contacts}
+              libelle="Signaler un problème"
+              icone="mail"
+              depart="report"
+              style={{ width: 'auto', marginBottom: 0 }}
+            />
           </div>
-          <BoutonAide
-            contacts={contacts}
-            libelle="Signaler un problème"
-            icone="mail"
-            depart="report"
-            style={{ width: 'auto', marginBottom: 0 }}
-          />
-        </div>
+        )}
       </section>
     </div>
   );

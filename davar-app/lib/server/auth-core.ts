@@ -1120,10 +1120,18 @@ export async function resolveSession(db: Db, token: string, now = Date.now()): P
   // inactive au plus trente minutes, sans transformer un cookie en preuve
   // permanente. La base reste l'autorité même si le cookie local survit.
   const renewedExpiresAtMs = now + SESSION_IDLE_TIMEOUT_MS;
-  await db.execute({
-    sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?',
-    args: [now, renewedExpiresAtMs, tokenHash],
-  });
+  try {
+    await db.execute({
+      sql: 'UPDATE sessions SET last_seen_at_ms = ?, expires_at_ms = ? WHERE token_hash = ?',
+      args: [now, renewedExpiresAtMs, tokenHash],
+    });
+  } catch {
+    // Le renouvellement est un confort, pas une condition d'authentification.
+    // Une écriture Turso momentanément indisponible ne doit pas transformer une
+    // session encore valide en redirection vers /connexion. La prochaine requête
+    // réessaiera le renouvellement ; la limite d'inactivité de la ligne reste
+    // l'autorité si elle est réellement dépassée.
+  }
   return { ...mapUser(row), sessionExpiresAtMs: renewedExpiresAtMs };
 }
 

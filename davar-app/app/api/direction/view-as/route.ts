@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!cible) return jsonNoStore({ error: 'vue_test_refusee' }, 403);
 
     await ouvrirVueTest(cible.id);
-    return jsonNoStore({ ok: true, vue: { id: cible.id, nom: cible.displayName } });
+    return jsonNoStore({ ok: true, vue: { id: cible.id, nom: cible.displayName, role: cible.role } });
   } catch {
     return jsonNoStore({ error: 'unavailable' }, 503);
   }

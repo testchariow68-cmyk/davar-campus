@@ -25,6 +25,7 @@ const TITRES: Record<string, string> = {
   '/direction/emails': 'E-mails',
   '/direction/activites': 'Activités',
   '/direction/equipe': 'Équipe',
+  '/direction/vues-test': 'Vues de test',
   '/direction/reglages': 'Paramètres',
 };
 

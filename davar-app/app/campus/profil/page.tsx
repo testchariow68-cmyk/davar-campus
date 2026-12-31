@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { ProfilReglages } from '@/components/campus/ProfilReglages';
 import { currentSession } from '@/lib/server/auth';
 import { lireProfil } from '@/lib/server/profil';
+import { peutContacterSupport } from '@/lib/server/equipe';
 import { lireReglages } from '@/lib/server/settings';
 import { stockagePret, urlLecture } from '@/lib/server/stockage';
 
@@ -12,9 +13,10 @@ export const metadata = { title: 'Mon profil — DAVAR ACADÉMIE' };
 export default async function ProfilPage() {
   const session = await currentSession();
   if (!session) redirect('/connexion');
-  const [profil, reglages] = await Promise.all([
+  const [profil, reglages, assistanceAutorisee] = await Promise.all([
     lireProfil(session.db, session.user.id),
     lireReglages(session.db),
+    session.vueTest ? Promise.resolve(false) : peutContacterSupport(session.db, session.user),
   ]);
   if (!profil) redirect('/connexion');
 
@@ -44,6 +46,8 @@ export default async function ProfilPage() {
         })}
         photoUrl={photoUrl}
         depotsPossibles={stockagePret()}
+        nomSurCertificat={session.user.role === 'student'}
+        assistanceAutorisee={assistanceAutorisee}
         contacts={{
           whatsapp: reglages['support.whatsapp'],
           telephone: reglages['support.phone'],

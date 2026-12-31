@@ -24,11 +24,13 @@ function codeDepuisUrl(value: string): string | null {
   }
 }
 
+const MESSAGE_QR =
+  'Pour ajouter cet appareil, utilisez votre premier appareil déjà connecté pour scanner son QR code. Si vous n’y avez plus accès, utilisez “Mot de passe oublié” : cela réinitialisera les connexions.';
+
 function messageErreur(code: string | undefined): string {
   if (code === 'device_limit_reached')
     return 'Deux appareils sont déjà enregistrés. Révoquez l’accès de l’autre appareil depuis Paramètres > Appareils.';
-  if (code === 'unauthorized')
-    return 'Ouvrez ce lien sur votre premier appareil déjà connecté au campus pour autoriser cet appareil.';
+  if (code === 'unauthorized' || code === 'pairing_invalid') return MESSAGE_QR;
   return 'Ce QR n’est plus valide. Demandez un nouveau code depuis l’appareil déjà connecté.';
 }
 
@@ -221,8 +223,7 @@ export function AppairageAppareil({ code, mode }: { code: string; mode: PairingM
       <>
         <h1>Ajouter cet appareil</h1>
         <p>
-          Cet appareil n’a pas besoin de caméra arrière. Laissez ce QR affiché, puis scannez-le avec votre premier appareil déjà connecté au campus.
-          Après votre confirmation sur le premier appareil, cet appareil sera connecté automatiquement.
+          {MESSAGE_QR} Après votre confirmation sur le premier appareil, cet appareil sera connecté automatiquement.
         </p>
         {qrUrl && etat !== 'expire' && (
           <div className="pairing-qr-panel mt20" aria-label="QR à autoriser depuis le premier appareil">

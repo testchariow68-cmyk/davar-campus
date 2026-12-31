@@ -22,7 +22,7 @@ export function VueTestBar({ nom }: { nom: string }) {
     } catch {
       /* même si le réseau échoue, on revient au campus : le cookie ne survivra pas au contrôle suivant */
     }
-    window.location.href = '/campus';
+    window.location.href = '/direction';
   }, []);
 
   useEffect(() => {

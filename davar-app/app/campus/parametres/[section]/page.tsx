@@ -6,6 +6,7 @@ import { currentSession } from '@/lib/server/auth';
 import { lireProfil } from '@/lib/server/profil';
 import { lireReglages } from '@/lib/server/settings';
 import { etatEmpreinte } from '@/lib/server/passkeys';
+import { peutContacterSupport } from '@/lib/server/equipe';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export default async function ParametreDetailPage({ params }: { params: Promise<
   const session = await currentSession();
   if (!session) redirect('/connexion');
   const { section } = await params;
+  const assistance = !session.vueTest && await peutContacterSupport(session.db, session.user);
 
   if (section === 'appareils') {
     return (
@@ -32,6 +34,7 @@ export default async function ParametreDetailPage({ params }: { params: Promise<
   }
 
   if (!(section in RUBRIQUES)) notFound();
+  if (section === 'assistance' && !assistance) redirect('/campus/parametres');
   const rubrique = RUBRIQUES[section as SectionParametres];
   const [profil, reglages, empreinte] = await Promise.all([
     lireProfil(session.db, session.user.id),
@@ -57,6 +60,7 @@ export default async function ParametreDetailPage({ params }: { params: Promise<
         telephoneInitial={profil.telephone}
         empreinteActive={empreinte.active}
         utilisateurId={session.reel.id}
+        assistanceAutorisee={assistance}
       />
     </div>
   );

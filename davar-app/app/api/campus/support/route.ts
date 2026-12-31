@@ -3,7 +3,7 @@ import { isSameOrigin, jsonNoStore, readJsonBody } from '@/lib/server/http';
 import { trackApiRequest } from '@/lib/server/quota';
 import { conversationSupportDeEtudiant, envoyerAuSupport, messagesDeConversation } from '@/lib/server/echanges';
 import { notifier, notifierProprietaire } from '@/lib/server/notifications';
-import { supportDisponible } from '@/lib/server/equipe';
+import { peutContacterSupport, supportDisponible } from '@/lib/server/equipe';
 import { clePropre, stockagePret, urlDepot } from '@/lib/server/stockage';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,9 @@ export async function GET() {
   await trackApiRequest();
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
+  if (!(await peutContacterSupport(session.db, session.user))) {
+    return jsonNoStore({ ok: true, disponible: false, messages: [] });
+  }
 
   try {
     const disponible = await supportDisponible(session.db);
@@ -56,6 +59,7 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) return jsonNoStore({ error: 'origin_refused' }, 403);
   const session = await currentSession();
   if (!session) return jsonNoStore({ error: 'unauthenticated' }, 401);
+  if (!(await peutContacterSupport(session.db, session.user))) return jsonNoStore({ error: 'support_non_concerne' }, 403);
   if (session.vueTest) return jsonNoStore({ error: 'vue_test_lecture_seule' }, 403);
 
   const body = await readJsonBody(request);

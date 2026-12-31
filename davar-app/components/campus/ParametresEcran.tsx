@@ -35,6 +35,7 @@ export function ParametresEcran({
   telephoneInitial,
   empreinteActive,
   utilisateurId,
+  assistanceAutorisee = true,
 }: {
   section: SectionParametres;
   contacts: Contacts;
@@ -45,6 +46,7 @@ export function ParametresEcran({
   telephoneInitial: string;
   empreinteActive: boolean;
   utilisateurId: string;
+  assistanceAutorisee?: boolean;
 }) {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [echelle, setEchelle] = useState(echelleInitiale);
@@ -351,7 +353,7 @@ export function ParametresEcran({
     </div>
   );
 
-  const assistance = section === 'assistance' && (
+  const assistance = assistanceAutorisee && section === 'assistance' && (
     <div className="settings-group">
       <div className="settings-group-title">Assistance</div>
       <p className="small muted settings-intro">Choisissez le canal qui vous convient pour joindre l’équipe. Le signalement d’un problème reste accessible depuis votre profil.</p>

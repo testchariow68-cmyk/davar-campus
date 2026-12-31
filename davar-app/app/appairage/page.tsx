@@ -16,7 +16,7 @@ export default async function AppairagePage({
       ? 'nouvel-appareil'
       : 'ordinateur';
   return (
-    <div className="login-glass">
+    <div className="login-glass pairing-public-page">
       <div className="lg-bloc">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="lg-anneau" src="/campus-anneau.svg" alt="DAVAR ACADÉMIE CAMPUS" />
